@@ -36,14 +36,19 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Ensure Internet, Location & Storage Permissions in AndroidManifest.xml
+      - name: Add Required Android Permissions Safely
         working-directory: ${{ matrix.target.dir }}
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           node -e '
             const fs = require("fs");
-            const p = process.argv[1];
-            let xml = fs.readFileSync(p, "utf8");
+            const filePath = process.argv[1];
+            let xml = fs.readFileSync(filePath, "utf8");
+
+            if (!xml.includes("xmlns:android=")) {
+              xml = xml.replace("<manifest", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"");
+            }
+
             const perms = [
               "android.permission.INTERNET",
               "android.permission.ACCESS_FINE_LOCATION",
@@ -52,12 +57,21 @@ jobs:
               "android.permission.READ_EXTERNAL_STORAGE",
               "android.permission.READ_MEDIA_IMAGES"
             ];
-            for (const perm of perms) {
-              if (!xml.includes(perm)) {
-                xml = xml.replace("<manifest", `<manifest xmlns:android="http://schemas.android.com/apk/res/android"`).replace(">", `>\n    <uses-permission android:name="${perm}" />`);
+
+            const toAdd = perms
+              .filter(p => !xml.includes(p))
+              .map(p => `    <uses-permission android:name="${p}" />`)
+              .join("\n");
+
+            if (toAdd) {
+              if (/<application[\s>]/.test(xml)) {
+                xml = xml.replace(/<application([\s>])/, `${toAdd}\n\n    <application$1`);
+              } else {
+                xml = xml.replace("</manifest>", `${toAdd}\n</manifest>`);
               }
             }
-            fs.writeFileSync(p, xml, "utf8");
+
+            fs.writeFileSync(filePath, xml, "utf8");
           ' "$MANIFEST"
 
       - name: Build Debug APK
