@@ -81,9 +81,12 @@
         <textarea id="promoDescInput" rows="2" placeholder="Keterangan singkat promo..." class="w-full px-3 py-2 text-xs border rounded-xl"></textarea>
       </div>
 
-      <div>
-        <label class="text-[11px] font-bold text-slate-700 block mb-1">URL Gambar Banner</label>
-        <input type="text" id="promoImageInput" placeholder="https://... (opsional)" class="w-full px-3 py-2 text-xs border rounded-xl" />
+      <!-- Upload Foto & Pratinjau Promo Banner -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+        <label class="text-[11px] font-extrabold text-slate-800 block">📷 Upload Foto Banner Promo</label>
+        <input type="file" id="promoImageFile" accept="image/*" onchange="handlePromoPhotoUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-100 file:text-orange-700" />
+        <input type="text" id="promoImageInput" oninput="syncPromoPreviewFromUrl()" placeholder="Atau tempel URL gambar banner (opsional)" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+        <img id="promoImagePreview" src="" alt="Pratinjau Foto Promo" class="hidden w-full max-h-40 object-cover rounded-xl border bg-white" />
       </div>
 
       <div class="grid grid-cols-2 gap-2">
@@ -141,7 +144,15 @@
         <input type="number" id="menuPriceInput" placeholder="Harga (Rp) *" class="px-3 py-2 text-xs border rounded-xl" />
       </div>
       <input type="text" id="menuDescInput" placeholder="Deskripsi singkat menu" class="w-full px-3 py-2 text-xs border rounded-xl" />
-      <input type="text" id="menuImageInput" placeholder="URL foto menu (opsional)" class="w-full px-3 py-2 text-xs border rounded-xl" />
+
+      <!-- Upload Foto & Pratinjau Menu -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+        <label class="text-[11px] font-extrabold text-slate-800 block">📷 Upload Foto Menu</label>
+        <input type="file" id="menuImageFile" accept="image/*" onchange="handleMenuPhotoUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-900 file:text-white" />
+        <input type="text" id="menuImageInput" oninput="syncMenuPreviewFromUrl()" placeholder="Atau tempel URL foto menu (opsional)" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+        <img id="menuImagePreview" src="" alt="Pratinjau Foto Menu" class="hidden w-28 h-28 object-cover rounded-xl border bg-white" />
+      </div>
+
       <button type="button" onclick="addMenuItem()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl text-xs">
         Tambah Menu
       </button>
@@ -287,6 +298,22 @@
     </div>
   </section>
 
+  <!-- Modal Pratinjau Bukti Transfer / QRIS -->
+  <div id="proofPreviewModal" onclick="closeProofPreviewModal()" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 id="proofModalTitle" class="font-extrabold text-xs text-slate-900">Pratinjau Bukti Transfer / QRIS</h3>
+        <button type="button" onclick="closeProofPreviewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <img id="proofModalImg" src="" alt="Pratinjau Bukti Pembayaran" class="w-full max-h-[68vh] object-contain rounded-2xl border bg-slate-50" />
+      <button type="button" onclick="closeProofPreviewModal()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl text-xs">
+        Tutup Pratinjau
+      </button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, push, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -313,6 +340,8 @@
     let ratingsMap = {};
     let knownOrderKeys = null;
     let soundEnabled = false;
+    let promoUploadedPhotoBase64 = "";
+    let menuUploadedPhotoBase64 = "";
 
     const daySelect = document.getElementById("filterDay");
     for (let i = 1; i <= 31; i++) {
@@ -322,6 +351,109 @@
       opt.textContent = dd;
       daySelect.appendChild(opt);
     }
+
+    function compressPhotoFile(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handlePromoPhotoUpload = async (event) => {
+      const file = event.target.files?.[0];
+      const prev = document.getElementById("promoImagePreview");
+      if (!file) {
+        promoUploadedPhotoBase64 = "";
+        syncPromoPreviewFromUrl();
+        return;
+      }
+      try {
+        promoUploadedPhotoBase64 = await compressPhotoFile(file, 800, 0.78);
+        prev.src = promoUploadedPhotoBase64;
+        prev.classList.remove("hidden");
+      } catch (err) {
+        alert("Gagal memproses foto promo.");
+      }
+    };
+
+    window.syncPromoPreviewFromUrl = () => {
+      const prev = document.getElementById("promoImagePreview");
+      if (promoUploadedPhotoBase64) {
+        prev.src = promoUploadedPhotoBase64;
+        prev.classList.remove("hidden");
+        return;
+      }
+      const url = document.getElementById("promoImageInput").value.trim();
+      if (url) {
+        prev.src = url;
+        prev.classList.remove("hidden");
+      } else {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
+    };
+
+    window.handleMenuPhotoUpload = async (event) => {
+      const file = event.target.files?.[0];
+      const prev = document.getElementById("menuImagePreview");
+      if (!file) {
+        menuUploadedPhotoBase64 = "";
+        syncMenuPreviewFromUrl();
+        return;
+      }
+      try {
+        menuUploadedPhotoBase64 = await compressPhotoFile(file, 700, 0.78);
+        prev.src = menuUploadedPhotoBase64;
+        prev.classList.remove("hidden");
+      } catch (err) {
+        alert("Gagal memproses foto menu.");
+      }
+    };
+
+    window.syncMenuPreviewFromUrl = () => {
+      const prev = document.getElementById("menuImagePreview");
+      if (menuUploadedPhotoBase64) {
+        prev.src = menuUploadedPhotoBase64;
+        prev.classList.remove("hidden");
+        return;
+      }
+      const url = document.getElementById("menuImageInput").value.trim();
+      if (url) {
+        prev.src = url;
+        prev.classList.remove("hidden");
+      } else {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
+    };
+
+    window.openProofPreviewModal = (orderCode, paymentMethod, encodedSrc) => {
+      const src = decodeURIComponent(encodedSrc || "");
+      if (!src) return;
+      document.getElementById("proofModalTitle").textContent = `Bukti ${paymentMethod || "Transfer / QRIS"} • ${orderCode || ""}`;
+      document.getElementById("proofModalImg").src = src;
+      document.getElementById("proofPreviewModal").classList.remove("hidden");
+    };
+
+    window.closeProofPreviewModal = () => {
+      document.getElementById("proofPreviewModal").classList.add("hidden");
+      document.getElementById("proofModalImg").src = "";
+    };
 
     function playNotificationSound() {
       try {
@@ -411,6 +543,10 @@
 
       listEl.innerHTML = entries.map(o => {
         const items = Array.isArray(o.items) ? o.items : [];
+        const isTransferQris = String(o.paymentMethod || "").includes("Transfer") || String(o.paymentMethod || "").includes("QRIS");
+        const proofSrc = o.paymentProof || o.proofImage || o.transferProof || "";
+        const encodedProof = encodeURIComponent(proofSrc);
+
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
             <div class="flex items-center justify-between gap-2">
@@ -429,7 +565,22 @@
                 <span>${formatRp(o.grandTotal)}</span>
               </div>
             </div>
-            ${o.paymentProof ? `<img src="${o.paymentProof}" alt="Bukti Bayar" class="w-full max-h-44 object-contain rounded-xl border bg-slate-50" />` : ''}
+            ${proofSrc
+              ? `<div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-2.5 space-y-2">
+                   <div class="flex items-center justify-between gap-2">
+                     <span class="text-[11px] font-extrabold text-emerald-900">🧾 Pratinjau Bukti Transfer / QRIS</span>
+                     <button type="button" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="bg-slate-900 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
+                       Perbesar Bukti
+                     </button>
+                   </div>
+                   <img src="${proofSrc}" alt="Bukti Transfer / QRIS" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="w-full max-h-48 object-contain rounded-xl border bg-white cursor-pointer" />
+                 </div>`
+              : (isTransferQris
+                  ? `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-2.5 py-2 text-[11px] font-bold">
+                       ⚠️ Pembayaran ${o.paymentMethod}: Bukti transfer / QRIS belum terlampir.
+                     </div>`
+                  : "")
+            }
           </div>
         `;
       }).join("");
@@ -443,7 +594,8 @@
       const title = document.getElementById("promoTitleInput").value.trim();
       const promoTypeLabel = document.getElementById("promoTypeCustomInput").value.trim();
       const description = document.getElementById("promoDescInput").value.trim();
-      const image = document.getElementById("promoImageInput").value.trim() || "https://placehold.co/600x300/ea580c/ffffff?text=Promo+Bikin+Nagih";
+      const imageUrl = document.getElementById("promoImageInput").value.trim();
+      const image = promoUploadedPhotoBase64 || imageUrl || "https://placehold.co/600x300/ea580c/ffffff?text=Promo+Bikin+Nagih";
       const rewardType = document.getElementById("promoRewardTypeInput").value;
       const rewardValue = Number(document.getElementById("promoRewardValueInput").value || 0);
       const minOrder = Number(document.getElementById("promoMinOrderInput").value || 0);
@@ -471,7 +623,10 @@
       document.getElementById("promoTitleInput").value = "";
       document.getElementById("promoTypeCustomInput").value = "";
       document.getElementById("promoDescInput").value = "";
+      document.getElementById("promoImageFile").value = "";
       document.getElementById("promoImageInput").value = "";
+      promoUploadedPhotoBase64 = "";
+      syncPromoPreviewFromUrl();
       document.getElementById("promoRewardValueInput").value = "";
       document.getElementById("promoMinOrderInput").value = "";
       document.getElementById("promoTargetAreaInput").value = "";
@@ -491,11 +646,14 @@
         return;
       }
       el.innerHTML = entries.map(([id, b]) => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${b.promoTypeLabel || b.rewardType}</span>
-            <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${b.title}</div>
-            <div class="text-[11px] text-slate-500 truncate">${b.description || ''}</div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${b.image ? `<img src="${b.image}" alt="${b.title}" class="w-14 h-14 rounded-xl object-cover border shrink-0 bg-slate-100" />` : ""}
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${b.promoTypeLabel || b.rewardType}</span>
+              <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${b.title}</div>
+              <div class="text-[11px] text-slate-500 truncate">${b.description || ''}</div>
+            </div>
           </div>
           <button type="button" onclick="deletePromoBanner('${id}')" class="bg-red-100 text-red-700 font-bold px-2.5 py-1.5 rounded-xl text-xs shrink-0">Hapus</button>
         </div>
@@ -507,7 +665,8 @@
       const category = document.getElementById("menuCategoryInput").value;
       const price = Number(document.getElementById("menuPriceInput").value || 0);
       const desc = document.getElementById("menuDescInput").value.trim();
-      const image = document.getElementById("menuImageInput").value.trim();
+      const imageUrl = document.getElementById("menuImageInput").value.trim();
+      const image = menuUploadedPhotoBase64 || imageUrl;
 
       if (!name || price <= 0) {
         alert("Nama menu dan harga wajib diisi!");
@@ -521,7 +680,10 @@
       document.getElementById("menuNameInput").value = "";
       document.getElementById("menuPriceInput").value = "";
       document.getElementById("menuDescInput").value = "";
+      document.getElementById("menuImageFile").value = "";
       document.getElementById("menuImageInput").value = "";
+      menuUploadedPhotoBase64 = "";
+      syncMenuPreviewFromUrl();
     };
 
     window.toggleMenuAvailable = async (id, current) => {
@@ -541,9 +703,12 @@
       }
       el.innerHTML = entries.map(([id, m]) => `
         <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-extrabold text-xs text-slate-900 truncate">${m.name} • ${formatRp(m.price)}</div>
-            <div class="text-[11px] text-slate-500">${m.category} • ${m.available !== false ? 'Tersedia' : 'Habis'}</div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${m.image ? `<img src="${m.image}" alt="${m.name}" class="w-12 h-12 rounded-xl object-cover border shrink-0 bg-slate-100" />` : ""}
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs text-slate-900 truncate">${m.name} • ${formatRp(m.price)}</div>
+              <div class="text-[11px] text-slate-500">${m.category} • ${m.available !== false ? 'Tersedia' : 'Habis'}</div>
+            </div>
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button type="button" onclick="toggleMenuAvailable('${id}', ${m.available !== false})" class="bg-slate-100 text-slate-800 font-bold px-2.5 py-1.5 rounded-xl text-xs">
