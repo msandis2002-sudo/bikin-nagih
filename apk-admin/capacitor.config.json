@@ -1,0 +1,8 @@
+{
+  "appId": "com.bikinnagih.admin",
+  "appName": "Admin Bikin Nagih",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
