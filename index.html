@@ -4,26 +4,67 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bikin Nagih - Pesan Makanan & Minuman</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <link href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css)" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <style>
-    @import url('[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .pop-animate { animation: popIn 0.22s ease-out forwards; }
   </style>
 </head>
 <body class="pb-28 max-w-md mx-auto bg-gray-50 min-h-screen shadow-xl relative">
 
+  <!-- Pop-up Sambutan Pembuka Aplikasi -->
+  <div id="welcomePopupModal" class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-5 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl space-y-4 pop-animate">
+      <div class="w-20 h-20 mx-auto rounded-2xl border-2 border-orange-200 bg-orange-50 flex items-center justify-center overflow-hidden shadow-inner">
+        <img id="welcomeBrandLogo" src="" alt="Logo Bikin Nagih" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/160x160/ea580c/ffffff?text=BN'" />
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="font-extrabold text-base text-gray-900 leading-snug">SELAMAT DATANG DI APP BIKIN NAGIH</h2>
+        <p class="text-xs text-gray-500">Pilih menu favoritmu, klaim promo, dan pesan dengan cepat.</p>
+      </div>
+      <button type="button" onclick="closeWelcomePopup()" class="w-full bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-lg transition">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <!-- Pop-up Ucapan Terima Kasih Setelah Checkout -->
+  <div id="orderSuccessPopupModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-5 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl space-y-4 pop-animate">
+      <div class="relative w-20 h-20 mx-auto rounded-full bg-amber-100 border-2 border-amber-300 flex items-center justify-center shadow-sm">
+        <span class="text-4xl leading-none select-none">🎂</span>
+        <span class="text-lg absolute -top-1.5 -right-1.5 select-none">🎉</span>
+      </div>
+      <div class="space-y-1.5">
+        <div id="successOrderCodeLabel" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 inline-block px-2.5 py-0.5 rounded-full"></div>
+        <h2 class="font-extrabold text-sm text-gray-900 leading-snug">TERIMA KASIH SUDAH ORDER PESANAN AKAN DI PROSES DAN DI ANTARKAN</h2>
+      </div>
+      <button type="button" onclick="closeOrderSuccessPopup()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-lg transition">
+        OK
+      </button>
+    </div>
+  </div>
+
   <!-- Header Toko -->
   <header class="bg-gradient-to-r from-orange-600 to-red-600 text-white p-4 sticky top-0 z-30 shadow-md rounded-b-2xl">
     <div class="flex justify-between items-center">
-      <div class="min-w-0 pr-2">
-        <div class="flex items-center gap-2">
-          <h1 class="text-xl font-extrabold tracking-tight">🔥 Bikin Nagih</h1>
-          <span id="storeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm">BUKA</span>
+      <div class="flex items-center gap-2.5 min-w-0 pr-2">
+        <img id="headerBrandLogo" src="" alt="Logo Toko" class="w-10 h-10 rounded-xl object-cover bg-white/20 border border-white/40 shrink-0 shadow-xs" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BN'" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight truncate">🔥 Bikin Nagih</h1>
+            <span id="storeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm shrink-0">BUKA</span>
+          </div>
+          <p id="promoBannerText" class="text-xs text-orange-100 mt-0.5 truncate">Kuliner Pedas, Gurih & Minuman Segar</p>
         </div>
-        <p id="promoBannerText" class="text-xs text-orange-100 mt-0.5 truncate">Kuliner Pedas, Gurih & Minuman Segar</p>
       </div>
       <button onclick="openOrdersModal()" class="relative bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 backdrop-blur-sm transition shrink-0">
         <i class="fa-solid fa-receipt"></i>
@@ -287,13 +328,13 @@
 
   <!-- Firebase SDK & App Logic -->
   <script type="module">
-    import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js)";
-    import { getDatabase, ref, onValue, push, set } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js)";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxxXHVBAIw0UkhEoeeW-9aJRUaF1W5tgY",
       authDomain: "bikinnagih-cb454.firebaseapp.com",
-      databaseURL: "[https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app](https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app)",
+      databaseURL: "https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "bikinnagih-cb454",
       storageBucket: "bikinnagih-cb454.firebasestorage.app",
       messagingSenderId: "880059329556",
@@ -304,6 +345,30 @@
     const db = getDatabase(app);
 
     const WA_ADMIN = "6283820880530";
+    // Ganti URL di bawah dengan link URL atau data:image logo Anda sendiri
+    const STORE_LOGO_URL = "https://placehold.co/160x160/ea580c/ffffff?text=BN";
+
+    function applyBrandLogos() {
+      const welcomeLogo = document.getElementById("welcomeBrandLogo");
+      const headerLogo = document.getElementById("headerBrandLogo");
+      if (welcomeLogo && STORE_LOGO_URL) welcomeLogo.src = STORE_LOGO_URL;
+      if (headerLogo && STORE_LOGO_URL) headerLogo.src = STORE_LOGO_URL;
+    }
+    applyBrandLogos();
+
+    window.closeWelcomePopup = () => {
+      document.getElementById("welcomePopupModal").classList.add("hidden");
+    };
+
+    window.openOrderSuccessPopup = (orderCode) => {
+      document.getElementById("successOrderCodeLabel").textContent = `No. Pesanan: ${orderCode}`;
+      document.getElementById("orderSuccessPopupModal").classList.remove("hidden");
+    };
+
+    window.closeOrderSuccessPopup = () => {
+      document.getElementById("orderSuccessPopupModal").classList.add("hidden");
+      openOrdersModal();
+    };
 
     let menus = {};
     let promos = {};
@@ -338,7 +403,7 @@
 
     function calculateDistanceKm(lat1, lon1, lat2, lon2) {
       const a = Number(lat1), b = Number(lon1), c = Number(lat2), d = Number(lon2);
-      if ([a, b, c, d].some(n => Number.isNaN(n) || n === 0 && (a === 0 && b === 0 || c === 0 && d === 0))) {
+      if ([a, b, c, d].some(n => Number.isNaN(n) || (a === 0 && b === 0) || (c === 0 && d === 0))) {
         return null;
       }
       const R = 6371;
@@ -620,7 +685,7 @@
         const isClaimed = claimedBannerId === b.id;
         return `
           <div onclick="openPromoPreview('${b.id}')" class="snap-center shrink-0 w-full bg-white overflow-hidden relative cursor-pointer">
-            <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-40 object-cover bg-gray-100" onerror="this.src='[https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih](https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih)'" />
+            <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-40 object-cover bg-gray-100" onerror="this.src='https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih'" />
             <div class="p-2.5 flex items-center justify-between gap-2 bg-white border-t border-gray-100">
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-extrabold text-gray-900 truncate">${b.title || 'Promo Spesial'}</div>
@@ -815,10 +880,10 @@
       const badge = document.getElementById("storeStatusBadge");
       if (settings.isOpen) {
         badge.textContent = "BUKA";
-        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm";
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm shrink-0";
       } else {
         badge.textContent = "TUTUP";
-        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-800 text-red-300 shadow-sm";
+        badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-800 text-red-300 shadow-sm shrink-0";
       }
       document.getElementById("promoBannerText").textContent = settings.bannerText || "Kuliner Pedas, Gurih & Minuman Segar";
       document.getElementById("infoFlatOngkir").textContent = formatRp(settings.flatOngkir);
@@ -861,11 +926,11 @@
       listEl.innerHTML = filtered.map(([id, item]) => {
         const qty = cart[id]?.qty || 0;
         const isAvailable = item.available !== false;
-        const imgUrl = item.image || "[https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80](https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80)";
+        const imgUrl = item.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80";
 
         return `
           <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-xs flex gap-3 items-center ${!isAvailable ? 'opacity-60' : ''}">
-            <img src="${imgUrl}" alt="${item.name}" class="w-20 h-20 rounded-xl object-cover bg-gray-100 shrink-0" onerror="this.src='[https://placehold.co/150x150/orange/white?text=Bikin+Nagih](https://placehold.co/150x150/orange/white?text=Bikin+Nagih)'" />
+            <img src="${imgUrl}" alt="${item.name}" class="w-20 h-20 rounded-xl object-cover bg-gray-100 shrink-0" onerror="this.src='https://placehold.co/150x150/orange/white?text=Bikin+Nagih'" />
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">${item.category}</span>
@@ -1205,7 +1270,7 @@
         customerPhone: phone,
         address,
         distanceKm: totals.distanceKm !== null ? Number(totals.distanceKm.toFixed(2)) : null,
-        mapsLink: userCoords ? `[https://maps.google.com/?q=$](https://maps.google.com/?q=$){userCoords}` : "",
+        mapsLink: userCoords ? `https://maps.google.com/?q=${userCoords}` : "",
         paymentMethod: payment,
         paymentProof: payment === "QRIS / Transfer Bank" ? proofBase64 : "",
         paymentProofName: payment === "QRIS / Transfer Bank" ? proofName : "",
@@ -1267,9 +1332,9 @@
         updateCartUI();
         closeCheckoutModal();
 
-        const waUrl = `[https://wa.me/$](https://wa.me/$){WA_ADMIN}?text=${encodeURIComponent(waText)}`;
+        const waUrl = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(waText)}`;
         window.open(waUrl, "_blank");
-        openOrdersModal();
+        openOrderSuccessPopup(orderCode);
       } catch (err) {
         alert("Terjadi kesalahan koneksi: " + err.message);
       } finally {
