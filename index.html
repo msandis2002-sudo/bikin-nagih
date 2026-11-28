@@ -18,14 +18,14 @@
   <!-- Header Toko -->
   <header class="bg-gradient-to-r from-orange-600 to-red-600 text-white p-4 sticky top-0 z-30 shadow-md rounded-b-2xl">
     <div class="flex justify-between items-center">
-      <div>
+      <div class="min-w-0 pr-2">
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-extrabold tracking-tight">🔥 Bikin Nagih</h1>
           <span id="storeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm">BUKA</span>
         </div>
         <p id="promoBannerText" class="text-xs text-orange-100 mt-0.5 truncate">Kuliner Pedas, Gurih & Minuman Segar</p>
       </div>
-      <button onclick="openOrdersModal()" class="relative bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 backdrop-blur-sm transition">
+      <button onclick="openOrdersModal()" class="relative bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 backdrop-blur-sm transition shrink-0">
         <i class="fa-solid fa-receipt"></i>
         <span>Pesanan</span>
         <span id="activeOrderBadge" class="hidden absolute -top-1.5 -right-1.5 bg-yellow-400 text-red-900 text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
@@ -33,15 +33,29 @@
     </div>
   </header>
 
-  <!-- Carousel Promo Bergambar Gaya Shopee -->
+  <!-- Pemberitahuan Promosi Aktif untuk Pembeli -->
+  <div id="promoAlertBanner" class="hidden mx-4 mt-3 bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-3 shadow-2xs">
+    <div class="flex items-start gap-2.5">
+      <span class="w-7 h-7 rounded-xl bg-amber-400/30 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+        <i class="fa-solid fa-gift text-sm"></i>
+      </span>
+      <div class="flex-1 min-w-0">
+        <div id="promoAlertTitle" class="text-xs font-extrabold text-amber-900">Ada Promo Spesial dari Admin!</div>
+        <div id="promoAlertList" class="text-[11px] text-amber-800 mt-0.5 space-y-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carousel Promo Bergambar Pas di Layar & Auto-Slide -->
   <div id="promoCarouselSection" class="hidden px-4 pt-3.5">
     <div class="flex items-center justify-between mb-1.5">
       <span class="text-xs font-extrabold text-gray-800 flex items-center gap-1.5">
         <i class="fa-solid fa-fire text-orange-600"></i> Promo Spesial Pilihan
       </span>
-      <span class="text-[10px] text-gray-400 font-semibold">Geser &rarr;</span>
+      <span id="promoSlideCounter" class="text-[10px] text-orange-600 font-bold">1/1</span>
     </div>
-    <div id="promoBannerSlider" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"></div>
+    <div id="promoBannerSlider" onscroll="handleSliderScroll()" ontouchstart="pauseAutoSlide()" ontouchend="resumeAutoSlide()" class="w-full flex overflow-x-auto no-scrollbar snap-x snap-mandatory rounded-2xl shadow-sm"></div>
+    <div id="promoSlideDots" class="flex justify-center gap-1.5 mt-2"></div>
   </div>
 
   <!-- Search & Filter Kategori -->
@@ -116,13 +130,14 @@
         <div id="checkoutItemsList" class="space-y-2.5"></div>
 
         <!-- Kode Promo / Voucher -->
-        <div class="bg-orange-50/70 p-3 rounded-xl border border-orange-200">
-          <label class="text-xs font-bold text-gray-700 block mb-1.5">🎟️ Punya Kode Promo?</label>
+        <div class="bg-orange-50/70 p-3 rounded-xl border border-orange-200 space-y-2">
+          <label class="text-xs font-bold text-gray-700 block">🎟️ Punya Kode Promo?</label>
           <div class="flex gap-2">
             <input type="text" id="voucherInput" placeholder="Masukkan kode voucher..." class="flex-1 uppercase px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 font-bold" />
             <button onclick="applyVoucher()" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-800">Pakai</button>
           </div>
-          <p id="voucherMessage" class="text-[11px] mt-1.5 hidden"></p>
+          <div id="eligiblePromoChips" class="flex flex-wrap gap-1.5"></div>
+          <p id="voucherMessage" class="text-[11px] hidden"></p>
         </div>
 
         <!-- Data Pengiriman -->
@@ -154,14 +169,14 @@
               <img id="qrisBuyerImg" src="" alt="QRIS Pembayaran" class="w-40 h-40 object-contain mx-auto rounded-xl border bg-white p-1.5" />
             </div>
 
-            <div class="bg-white border border-blue-300 rounded-xl p-2.5 space-y-1.5">
+            <div class="bg-white border border-blue-300 rounded-xl p-2.5 space-y-2">
               <label class="text-[11px] font-extrabold text-red-600 block">⚠️ Wajib Upload Bukti Transfer / QRIS *</label>
               <input type="file" id="proofImageFile" accept="image/*" onchange="handleProofUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-100 file:text-blue-700" />
-              <div id="proofPreviewBox" class="hidden flex items-center gap-2.5 pt-1">
-                <img id="proofPreviewImg" src="" alt="Bukti Bayar" class="w-16 h-16 rounded-lg object-cover border" />
-                <div class="flex-1">
+              <div id="proofPreviewBox" class="hidden space-y-1.5 pt-1">
+                <img id="proofPreviewImg" onclick="openBuyerProofModal()" src="" alt="Bukti Bayar" class="w-full max-h-44 object-contain rounded-xl border bg-slate-50 cursor-zoom-in" />
+                <div class="flex items-center justify-between gap-2">
                   <p id="proofFileName" class="text-[11px] font-bold text-emerald-700 truncate"></p>
-                  <button type="button" onclick="clearProofUpload()" class="text-[10px] text-red-600 font-bold underline">Ganti Bukti</button>
+                  <button type="button" onclick="clearProofUpload()" class="text-[10px] text-red-600 font-bold underline shrink-0">Ganti Bukti</button>
                 </div>
               </div>
             </div>
@@ -211,6 +226,18 @@
     </div>
   </div>
 
+  <!-- Modal Lihat Bukti Pembayaran Pembeli -->
+  <div id="buyerProofModal" onclick="closeBuyerProofModal()" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white max-w-sm w-full rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-sm text-gray-900">Pratinjau Bukti Transfer / QRIS</h3>
+        <button onclick="closeBuyerProofModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <img id="buyerProofModalImg" src="" alt="Bukti Pembayaran" class="w-full max-h-[65vh] object-contain rounded-xl border bg-slate-50" />
+      <button onclick="closeBuyerProofModal()" class="w-full bg-gray-900 text-white font-bold py-2 rounded-xl text-xs">Tutup</button>
+    </div>
+  </div>
+
   <!-- Firebase SDK & App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -252,10 +279,13 @@
     let proofName = "";
     let myOrderIds = JSON.parse(localStorage.getItem("bn_my_orders") || "[]");
     let allOrders = {};
+    let slideTimer = null;
+    let currentSlideIdx = 0;
+    let slideCount = 0;
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-    function compressImage(file, maxWidth = 700, quality = 0.72) {
+    function compressImage(file, maxWidth = 750, quality = 0.74) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -281,9 +311,10 @@
       const file = event.target.files?.[0];
       if (!file) return;
       try {
-        proofBase64 = await compressImage(file, 700, 0.75);
+        proofBase64 = await compressImage(file, 750, 0.75);
         proofName = file.name || "bukti-pembayaran.jpg";
         document.getElementById("proofPreviewImg").src = proofBase64;
+        document.getElementById("buyerProofModalImg").src = proofBase64;
         document.getElementById("proofFileName").textContent = "✅ " + proofName;
         document.getElementById("proofPreviewBox").classList.remove("hidden");
       } catch (err) {
@@ -298,16 +329,28 @@
       document.getElementById("proofPreviewBox").classList.add("hidden");
     };
 
+    window.openBuyerProofModal = () => {
+      if (!proofBase64) return;
+      document.getElementById("buyerProofModalImg").src = proofBase64;
+      document.getElementById("buyerProofModal").classList.remove("hidden");
+    };
+
+    window.closeBuyerProofModal = () => {
+      document.getElementById("buyerProofModal").classList.add("hidden");
+    };
+
     onValue(ref(db, "settings"), (snap) => {
       if (snap.exists()) settings = { ...settings, ...snap.val() };
       updateStoreUI();
       updateCartUI();
       togglePaymentDetails();
+      renderPromoAlerts();
     });
 
     onValue(ref(db, "promoBanners"), (snap) => {
       promoBanners = snap.val() || {};
       renderPromoBanners();
+      renderPromoAlerts();
     });
 
     onValue(ref(db, "menus"), (snap) => {
@@ -318,6 +361,9 @@
 
     onValue(ref(db, "promos"), (snap) => {
       promos = snap.val() || {};
+      renderPromoAlerts();
+      renderEligiblePromoChips();
+      autoEvaluatePromo();
     });
 
     onValue(ref(db, "orders"), (snap) => {
@@ -325,34 +371,172 @@
       renderMyOrders();
     });
 
-    function renderPromoBanners() {
-      const section = document.getElementById("promoCarouselSection");
-      const slider = document.getElementById("promoBannerSlider");
-      const list = Object.values(promoBanners).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    function renderPromoAlerts() {
+      const alertBox = document.getElementById("promoAlertBanner");
+      const alertTitle = document.getElementById("promoAlertTitle");
+      const alertList = document.getElementById("promoAlertList");
 
-      if (list.length === 0) {
-        section.classList.add("hidden");
+      const activeVouchers = Object.values(promos).filter(p => p.active !== false);
+      const activeBanners = Object.values(promoBanners);
+      const minFree = Number(settings.minFreeOngkir || 50000);
+
+      const lines = [];
+      if (minFree > 0) {
+        lines.push(`• <b>Gratis Ongkir</b> otomatis untuk belanja minimal <b>${formatRp(minFree)}</b>.`);
+      }
+      activeVouchers.forEach(v => {
+        const discLabel = v.type === "percent" ? `Diskon ${v.value}%` : `Potongan ${formatRp(v.value)}`;
+        lines.push(`• Kode <b>${v.code}</b>: ${discLabel} (min. belanja ${formatRp(v.minOrder || 0)}).`);
+      });
+      activeBanners.forEach(b => {
+        if (b.title) {
+          lines.push(`• Promo <b>${b.title}</b>${b.voucherCode ? ` — pakai kode <b>${b.voucherCode}</b>` : ''}.`);
+        }
+      });
+
+      if (lines.length === 0) {
+        alertBox.classList.add("hidden");
         return;
       }
 
+      alertTitle.textContent = `🎉 Ada ${lines.length} Info Promo Aktif untuk Anda!`;
+      alertList.innerHTML = lines.join("");
+      alertBox.classList.remove("hidden");
+    }
+
+    function renderEligiblePromoChips() {
+      const chipBox = document.getElementById("eligiblePromoChips");
+      const { subtotal } = getCartTotals();
+      const activeVouchers = Object.values(promos).filter(p => p.active !== false);
+
+      if (activeVouchers.length === 0) {
+        chipBox.innerHTML = "";
+        return;
+      }
+
+      chipBox.innerHTML = activeVouchers.map(v => {
+        const minOrder = Number(v.minOrder || 0);
+        const eligible = subtotal >= minOrder;
+        const label = v.type === "percent" ? `${v.value}%` : formatRp(v.value);
+        return `
+          <button type="button" onclick="quickApplyVoucher('${v.code}')" class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${eligible ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-gray-100 border-gray-200 text-gray-500'}">
+            ${v.code} (${label}${minOrder > 0 ? ` • min ${formatRp(minOrder)}` : ''})
+          </button>
+        `;
+      }).join("");
+    }
+
+    function autoEvaluatePromo() {
+      if (!appliedPromo) return;
+      const latest = Object.values(promos).find(p => p.code.toUpperCase() === appliedPromo.code.toUpperCase() && p.active !== false);
+      const { subtotal } = getCartTotals();
+      if (!latest || subtotal < Number(latest.minOrder || 0)) {
+        appliedPromo = null;
+        const msgEl = document.getElementById("voucherMessage");
+        if (!msgEl.classList.contains("hidden")) {
+          msgEl.textContent = "ℹ️ Promo disesuaikan karena total belanja belum memenuhi syarat.";
+          msgEl.className = "text-[11px] mt-1.5 text-amber-700 font-semibold";
+        }
+      } else {
+        appliedPromo = latest;
+      }
+      updateSummaryUI();
+    }
+
+    function renderPromoBanners() {
+      const section = document.getElementById("promoCarouselSection");
+      const slider = document.getElementById("promoBannerSlider");
+      const dotsEl = document.getElementById("promoSlideDots");
+      const counterEl = document.getElementById("promoSlideCounter");
+      const list = Object.values(promoBanners).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      stopAutoSlide();
+
+      if (list.length === 0) {
+        section.classList.add("hidden");
+        slideCount = 0;
+        return;
+      }
+
+      slideCount = list.length;
+      currentSlideIdx = 0;
       section.classList.remove("hidden");
+
       slider.innerHTML = list.map((b) => `
-        <div onclick="${b.voucherCode ? `quickApplyVoucher('${b.voucherCode}')` : ''}" class="snap-start shrink-0 w-72 rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-xs relative ${b.voucherCode ? 'cursor-pointer active:scale-[0.99]' : ''}">
-          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-32 object-cover bg-gray-100" onerror="this.src='https://placehold.co/400x160/orange/white?text=Promo+Bikin+Nagih'" />
-          <div class="p-2.5 flex items-center justify-between gap-2 bg-white">
+        <div onclick="${b.voucherCode ? `quickApplyVoucher('${b.voucherCode}')` : ''}" class="snap-center shrink-0 w-full bg-white overflow-hidden relative ${b.voucherCode ? 'cursor-pointer' : ''}">
+          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-40 object-cover bg-gray-100" onerror="this.src='https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih'" />
+          <div class="p-2.5 flex items-center justify-between gap-2 bg-white border-t border-gray-100">
             <span class="text-xs font-extrabold text-gray-800 truncate">${b.title || 'Promo Spesial'}</span>
-            ${b.voucherCode ? `<span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full shrink-0">${b.voucherCode}</span>` : ''}
+            ${b.voucherCode ? `<span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full shrink-0">Pakai: ${b.voucherCode}</span>` : ''}
           </div>
         </div>
       `).join("");
+
+      slider.scrollTo({ left: 0, behavior: "auto" });
+      updateSlideIndicators();
+
+      if (slideCount > 1) {
+        startAutoSlide();
+      } else {
+        dotsEl.innerHTML = "";
+        counterEl.textContent = "1/1";
+      }
     }
+
+    function updateSlideIndicators() {
+      const dotsEl = document.getElementById("promoSlideDots");
+      const counterEl = document.getElementById("promoSlideCounter");
+      if (slideCount <= 1) return;
+      counterEl.textContent = `${currentSlideIdx + 1}/${slideCount}`;
+      dotsEl.innerHTML = Array.from({ length: slideCount }, (_, idx) => `
+        <button type="button" onclick="goToSlide(${idx})" class="h-1.5 rounded-full transition-all ${idx === currentSlideIdx ? 'w-5 bg-orange-600' : 'w-1.5 bg-gray-300'}"></button>
+      `).join("");
+    }
+
+    window.goToSlide = (idx) => {
+      const slider = document.getElementById("promoBannerSlider");
+      if (!slider || slideCount === 0) return;
+      currentSlideIdx = ((idx % slideCount) + slideCount) % slideCount;
+      slider.scrollTo({ left: currentSlideIdx * slider.clientWidth, behavior: "smooth" });
+      updateSlideIndicators();
+    };
+
+    window.handleSliderScroll = () => {
+      const slider = document.getElementById("promoBannerSlider");
+      if (!slider || slider.clientWidth === 0 || slideCount <= 1) return;
+      const idx = Math.round(slider.scrollLeft / slider.clientWidth);
+      if (idx !== currentSlideIdx && idx >= 0 && idx < slideCount) {
+        currentSlideIdx = idx;
+        updateSlideIndicators();
+      }
+    };
+
+    function startAutoSlide() {
+      stopAutoSlide();
+      if (slideCount <= 1) return;
+      slideTimer = setInterval(() => {
+        goToSlide(currentSlideIdx + 1);
+      }, 3800);
+    }
+
+    function stopAutoSlide() {
+      if (slideTimer) {
+        clearInterval(slideTimer);
+        slideTimer = null;
+      }
+    }
+
+    window.pauseAutoSlide = () => stopAutoSlide();
+    window.resumeAutoSlide = () => {
+      if (slideCount > 1) startAutoSlide();
+    };
 
     window.quickApplyVoucher = (code) => {
       document.getElementById("voucherInput").value = code;
       if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
         applyVoucher();
       } else {
-        alert(`Kode voucher ${code} siap dipakai! Tambahkan menu ke keranjang lalu tekan "Pakai" saat checkout.`);
+        alert(`Kode promo ${code} dipilih! Tambahkan menu ke keranjang lalu tekan "Pakai" saat checkout.`);
       }
     };
 
@@ -541,6 +725,7 @@
 
     window.openCheckoutModal = () => {
       renderCheckoutItems();
+      renderEligiblePromoChips();
       togglePaymentDetails();
       document.getElementById("checkoutModal").classList.remove("hidden");
     };
@@ -578,6 +763,7 @@
         `;
       }).join("");
 
+      renderEligiblePromoChips();
       updateSummaryUI();
     }
 
@@ -626,8 +812,8 @@
       } else {
         appliedPromo = found;
         const label = found.type === "percent" ? `${found.value}%` : formatRp(found.value);
-        msgEl.textContent = `✅ Kode ${found.code} berhasil dipakai! Hemat ${label}.`;
-        msgEl.className = "text-[11px] mt-1.5 text-emerald-600 font-bold";
+        msgEl.textContent = `🎉 Selamat! Anda mendapat promo ${found.code} (${label} off).`;
+        msgEl.className = "text-[11px] mt-1.5 text-emerald-700 font-bold";
       }
       updateSummaryUI();
     };
@@ -793,6 +979,7 @@
           <div class="text-[11px] text-gray-600 space-y-0.5">
             ${(o.items || []).map(i => `<div>• ${i.name} (${i.qty}x)</div>`).join("")}
           </div>
+          ${Number(o.discount || 0) > 0 ? `<div class="text-[11px] font-bold text-emerald-700">🎉 Promo ${o.voucherCode || 'Diskon'} diterapkan (-${formatRp(o.discount)})</div>` : ''}
           <div class="border-t pt-2 flex justify-between items-center text-xs">
             <span class="text-gray-500">${new Date(o.createdAt).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})} WIB</span>
             <span class="font-extrabold text-orange-600">${formatRp(o.grandTotal)}</span>
