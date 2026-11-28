@@ -90,24 +90,46 @@
       </div>
     </div>
 
-    <!-- Statistik Tugas Kurir -->
+    <!-- Rekap Paket & Ongkir Harian, Mingguan, Bulanan -->
     <div class="grid grid-cols-3 gap-2 mt-3">
-      <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-        <span class="text-[10px] text-slate-400 block">Sedang Diantar</span>
-        <span id="statDeliveringCount" class="text-sm font-extrabold text-amber-400">0 Tugas</span>
+      <!-- Harian -->
+      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+        <span class="text-[10px] font-bold text-slate-400 block">Harian</span>
+        <span id="pkgDailyCount" class="text-xs font-extrabold text-emerald-400 block">0 Paket</span>
+        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 flex justify-between gap-1">
+          <span>Ongkir:</span>
+          <span id="ongkirDailyTotal" class="font-bold text-sky-300">Rp 0</span>
+        </div>
       </div>
-      <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-        <span class="text-[10px] text-slate-400 block">Selesai Hari Ini</span>
-        <span id="statCompletedToday" class="text-sm font-extrabold text-emerald-400">0 Paket</span>
+
+      <!-- Mingguan -->
+      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+        <span class="text-[10px] font-bold text-slate-400 block">Mingguan</span>
+        <span id="pkgWeeklyCount" class="text-xs font-extrabold text-emerald-400 block">0 Paket</span>
+        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 flex justify-between gap-1">
+          <span>Ongkir:</span>
+          <span id="ongkirWeeklyTotal" class="font-bold text-sky-300">Rp 0</span>
+        </div>
       </div>
-      <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-        <span class="text-[10px] text-slate-400 block">Total Ongkir Hari Ini</span>
-        <span id="statOngkirToday" class="text-sm font-extrabold text-sky-400">Rp 0</span>
+
+      <!-- Bulanan (Awal s/d Akhir Bulan) -->
+      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+        <span id="pkgMonthlyLabel" class="text-[10px] font-bold text-slate-400 block truncate">Bulanan</span>
+        <span id="pkgMonthlyCount" class="text-xs font-extrabold text-emerald-400 block">0 Paket</span>
+        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 flex justify-between gap-1">
+          <span>Ongkir:</span>
+          <span id="ongkirMonthlyTotal" class="font-bold text-sky-300">Rp 0</span>
+        </div>
       </div>
     </div>
 
+    <div class="mt-2 flex items-center justify-between bg-slate-800/70 px-2.5 py-1.5 rounded-lg border border-slate-700/60 text-[10px] text-slate-300">
+      <span>Sedang Diantar: <b id="statDeliveringCount" class="text-amber-400">0 Tugas</b></span>
+      <span id="courierMonthRange" class="text-slate-400">Bulan Ini</span>
+    </div>
+
     <!-- Filter Tugas -->
-    <div class="flex gap-2 mt-3 overflow-x-auto">
+    <div class="flex gap-2 mt-2.5 overflow-x-auto">
       <button onclick="setCourierFilter('active')" id="filterActiveBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-600 text-white whitespace-nowrap">
         Tugas Diantar
       </button>
@@ -183,6 +205,29 @@
 
     function isCodOrder(order) {
       return String(order?.paymentMethod || "").toUpperCase().includes("COD");
+    }
+
+    function getPeriodBoundaries(now = new Date()) {
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+
+      const dayOfWeek = now.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0, 0).getTime();
+      const endOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + 6, 23, 59, 59, 999).getTime();
+
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).getTime();
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+
+      return { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, now };
+    }
+
+    function updateCourierMonthLabels(now = new Date()) {
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const mName = monthNames[now.getMonth()];
+      document.getElementById("pkgMonthlyLabel").textContent = `Bulanan (${mName})`;
+      document.getElementById("courierMonthRange").textContent = `Periode: 1 - ${lastDay} ${mName} ${now.getFullYear()}`;
     }
 
     function syncCourierPinScreen() {
@@ -335,23 +380,46 @@
         .map(([id, val]) => ({ id, ...val }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      const todayStr = new Date().toDateString();
-      const dispatchedOrders = list.filter(o => o.status === "Diantar Kurir");
-      const completedByCourier = list.filter(o => o.status === "Selesai" && (o.deliveredAt || o.codCollected !== undefined));
+      const { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, now } = getPeriodBoundaries(new Date());
+      updateCourierMonthLabels(now);
 
-      let completedToday = 0;
-      let ongkirToday = 0;
+      const dispatchedOrders = list.filter(o => o.status === "Diantar Kurir");
+      const completedByCourier = list.filter(o => o.status === "Selesai");
+
+      const stats = {
+        daily: { pkg: 0, ongkir: 0 },
+        weekly: { pkg: 0, ongkir: 0 },
+        monthly: { pkg: 0, ongkir: 0 }
+      };
+
       completedByCourier.forEach(o => {
-        const refTime = o.deliveredAt || o.createdAt;
-        if (refTime && new Date(refTime).toDateString() === todayStr) {
-          completedToday++;
-          ongkirToday += Number(o.ongkir || 0);
+        const ts = Number(o.deliveredAt || o.createdAt || 0);
+        const ongkirAmt = Number(o.ongkir || 0);
+
+        if (ts >= startOfDay && ts <= endOfDay) {
+          stats.daily.pkg += 1;
+          stats.daily.ongkir += ongkirAmt;
+        }
+        if (ts >= startOfWeek && ts <= endOfWeek) {
+          stats.weekly.pkg += 1;
+          stats.weekly.ongkir += ongkirAmt;
+        }
+        if (ts >= startOfMonth && ts <= endOfMonth) {
+          stats.monthly.pkg += 1;
+          stats.monthly.ongkir += ongkirAmt;
         }
       });
 
       document.getElementById("statDeliveringCount").textContent = dispatchedOrders.length + " Tugas";
-      document.getElementById("statCompletedToday").textContent = completedToday + " Paket";
-      document.getElementById("statOngkirToday").textContent = formatRp(ongkirToday);
+
+      document.getElementById("pkgDailyCount").textContent = stats.daily.pkg + " Paket";
+      document.getElementById("ongkirDailyTotal").textContent = formatRp(stats.daily.ongkir);
+
+      document.getElementById("pkgWeeklyCount").textContent = stats.weekly.pkg + " Paket";
+      document.getElementById("ongkirWeeklyTotal").textContent = formatRp(stats.weekly.ongkir);
+
+      document.getElementById("pkgMonthlyCount").textContent = stats.monthly.pkg + " Paket";
+      document.getElementById("ongkirMonthlyTotal").textContent = formatRp(stats.monthly.ongkir);
 
       const displayed = currentFilter === "active" ? dispatchedOrders : completedByCourier;
       const container = document.getElementById("courierOrdersList");
