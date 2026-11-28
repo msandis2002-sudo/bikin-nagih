@@ -23,7 +23,7 @@
           <h1 class="text-xl font-extrabold tracking-tight">🔥 Bikin Nagih</h1>
           <span id="storeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm">BUKA</span>
         </div>
-        <p class="text-xs text-orange-100 mt-0.5">Kuliner Pedas, Gurih & Minuman Segar</p>
+        <p id="promoBannerText" class="text-xs text-orange-100 mt-0.5 truncate">Kuliner Pedas, Gurih & Minuman Segar</p>
       </div>
       <button onclick="openOrdersModal()" class="relative bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 backdrop-blur-sm transition">
         <i class="fa-solid fa-receipt"></i>
@@ -31,16 +31,21 @@
         <span id="activeOrderBadge" class="hidden absolute -top-1.5 -right-1.5 bg-yellow-400 text-red-900 text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
       </button>
     </div>
-
-    <!-- Banner Info Promo Dinamis dari Admin -->
-    <div id="promoBannerBox" class="mt-3 bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl px-3 py-2 flex items-center gap-2 text-xs">
-      <i class="fa-solid fa-bullhorn text-yellow-300 text-sm"></i>
-      <span id="promoBannerText" class="font-medium text-white truncate">Memuat info promo terbaru...</span>
-    </div>
   </header>
 
+  <!-- Carousel Promo Bergambar Gaya Shopee -->
+  <div id="promoCarouselSection" class="hidden px-4 pt-3.5">
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="text-xs font-extrabold text-gray-800 flex items-center gap-1.5">
+        <i class="fa-solid fa-fire text-orange-600"></i> Promo Spesial Pilihan
+      </span>
+      <span class="text-[10px] text-gray-400 font-semibold">Geser &rarr;</span>
+    </div>
+    <div id="promoBannerSlider" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1"></div>
+  </div>
+
   <!-- Search & Filter Kategori -->
-  <div class="px-4 pt-4">
+  <div class="px-4 pt-3">
     <div class="relative">
       <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
       <input type="text" id="searchInput" oninput="renderMenu()" placeholder="Cari ayam geprek, kopi susu, seblak..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 shadow-sm" />
@@ -138,15 +143,27 @@
           <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">💳 Metode Pembayaran</h3>
           <select id="paymentMethod" onchange="togglePaymentDetails()" class="w-full px-3 py-2.5 text-xs border border-gray-300 rounded-xl bg-white font-semibold focus:outline-none focus:border-orange-500">
             <option value="COD (Bayar di Tempat)">💵 COD (Bayar Tunai saat Makanan Sampai)</option>
-            <option value="QRIS / Transfer Bank">📱 QRIS / Transfer Bank (Kirim Bukti di WA)</option>
+            <option value="QRIS / Transfer Bank">📱 QRIS / Transfer Bank (Wajib Upload Bukti)</option>
           </select>
 
-          <!-- Info Rekening & QRIS Dinamis -->
-          <div id="paymentDetailsBox" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl p-3 space-y-2 text-xs">
+          <!-- Info Rekening, QRIS & Wajib Upload Bukti Pembayaran -->
+          <div id="paymentDetailsBox" class="hidden bg-blue-50/80 border border-blue-200 rounded-xl p-3 space-y-2.5 text-xs">
             <div id="bankInfoText" class="text-slate-800 leading-relaxed"></div>
             <div id="qrisDisplayBox" class="hidden pt-1 text-center">
               <p class="text-[11px] font-bold text-slate-700 mb-1.5">Scan QRIS Toko:</p>
               <img id="qrisBuyerImg" src="" alt="QRIS Pembayaran" class="w-40 h-40 object-contain mx-auto rounded-xl border bg-white p-1.5" />
+            </div>
+
+            <div class="bg-white border border-blue-300 rounded-xl p-2.5 space-y-1.5">
+              <label class="text-[11px] font-extrabold text-red-600 block">⚠️ Wajib Upload Bukti Transfer / QRIS *</label>
+              <input type="file" id="proofImageFile" accept="image/*" onchange="handleProofUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-100 file:text-blue-700" />
+              <div id="proofPreviewBox" class="hidden flex items-center gap-2.5 pt-1">
+                <img id="proofPreviewImg" src="" alt="Bukti Bayar" class="w-16 h-16 rounded-lg object-cover border" />
+                <div class="flex-1">
+                  <p id="proofFileName" class="text-[11px] font-bold text-emerald-700 truncate"></p>
+                  <button type="button" onclick="clearProofUpload()" class="text-[10px] text-red-600 font-bold underline">Ganti Bukti</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -216,11 +233,12 @@
 
     let menus = {};
     let promos = {};
+    let promoBanners = {};
     let settings = {
       isOpen: true,
       flatOngkir: 5000,
       minFreeOngkir: 50000,
-      bannerText: "Selamat datang di Bikin Nagih! Gratis ongkir belanja min. Rp 50.000!",
+      bannerText: "Kuliner Pedas, Gurih & Minuman Segar",
       bankName: "",
       bankAccount: "",
       bankHolder: "",
@@ -230,16 +248,66 @@
     let selectedCategory = "Semua";
     let appliedPromo = null;
     let userCoords = null;
+    let proofBase64 = "";
+    let proofName = "";
     let myOrderIds = JSON.parse(localStorage.getItem("bn_my_orders") || "[]");
     let allOrders = {};
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function compressImage(file, maxWidth = 700, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleProofUpload = async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        proofBase64 = await compressImage(file, 700, 0.75);
+        proofName = file.name || "bukti-pembayaran.jpg";
+        document.getElementById("proofPreviewImg").src = proofBase64;
+        document.getElementById("proofFileName").textContent = "✅ " + proofName;
+        document.getElementById("proofPreviewBox").classList.remove("hidden");
+      } catch (err) {
+        alert("Gagal memproses gambar bukti pembayaran.");
+      }
+    };
+
+    window.clearProofUpload = () => {
+      proofBase64 = "";
+      proofName = "";
+      document.getElementById("proofImageFile").value = "";
+      document.getElementById("proofPreviewBox").classList.add("hidden");
+    };
 
     onValue(ref(db, "settings"), (snap) => {
       if (snap.exists()) settings = { ...settings, ...snap.val() };
       updateStoreUI();
       updateCartUI();
       togglePaymentDetails();
+    });
+
+    onValue(ref(db, "promoBanners"), (snap) => {
+      promoBanners = snap.val() || {};
+      renderPromoBanners();
     });
 
     onValue(ref(db, "menus"), (snap) => {
@@ -256,6 +324,37 @@
       allOrders = snap.val() || {};
       renderMyOrders();
     });
+
+    function renderPromoBanners() {
+      const section = document.getElementById("promoCarouselSection");
+      const slider = document.getElementById("promoBannerSlider");
+      const list = Object.values(promoBanners).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (list.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      slider.innerHTML = list.map((b) => `
+        <div onclick="${b.voucherCode ? `quickApplyVoucher('${b.voucherCode}')` : ''}" class="snap-start shrink-0 w-72 rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-xs relative ${b.voucherCode ? 'cursor-pointer active:scale-[0.99]' : ''}">
+          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-32 object-cover bg-gray-100" onerror="this.src='https://placehold.co/400x160/orange/white?text=Promo+Bikin+Nagih'" />
+          <div class="p-2.5 flex items-center justify-between gap-2 bg-white">
+            <span class="text-xs font-extrabold text-gray-800 truncate">${b.title || 'Promo Spesial'}</span>
+            ${b.voucherCode ? `<span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full shrink-0">${b.voucherCode}</span>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.quickApplyVoucher = (code) => {
+      document.getElementById("voucherInput").value = code;
+      if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
+        applyVoucher();
+      } else {
+        alert(`Kode voucher ${code} siap dipakai! Tambahkan menu ke keranjang lalu tekan "Pakai" saat checkout.`);
+      }
+    };
 
     window.togglePaymentDetails = () => {
       const method = document.getElementById("paymentMethod").value;
@@ -276,7 +375,7 @@
            <div>Bank/Akun: <b>${settings.bankName || '-'}</b></div>
            <div>No. Rek: <b class="select-all">${settings.bankAccount || '-'}</b></div>
            <div>Atas Nama: <b>${settings.bankHolder || '-'}</b></div>`
-        : `<div class="text-slate-600">Silakan konfirmasi detail rekening/QRIS ke admin via WhatsApp.</div>`;
+        : `<div class="text-slate-600">Silakan cek QRIS di bawah atau konfirmasi detail rekening ke admin via WhatsApp.</div>`;
 
       if (settings.qrisImage) {
         qrisImg.src = settings.qrisImage;
@@ -295,7 +394,7 @@
         badge.textContent = "TUTUP";
         badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-800 text-red-300 shadow-sm";
       }
-      document.getElementById("promoBannerText").textContent = settings.bannerText || "Pesan sekarang sebelum kehabisan!";
+      document.getElementById("promoBannerText").textContent = settings.bannerText || "Kuliner Pedas, Gurih & Minuman Segar";
       document.getElementById("infoFlatOngkir").textContent = formatRp(settings.flatOngkir);
       document.getElementById("infoMinFree").textContent = formatRp(settings.minFreeOngkir);
     }
@@ -562,6 +661,11 @@
         return;
       }
 
+      if (payment === "QRIS / Transfer Bank" && !proofBase64) {
+        alert("Wajib mengunggah foto bukti transfer atau QRIS terlebih dahulu sebelum memesan!");
+        return;
+      }
+
       const totals = getCartTotals();
       const itemsArray = Object.entries(cart).map(([id, c]) => ({
         id,
@@ -579,6 +683,8 @@
         address,
         mapsLink: userCoords ? `https://maps.google.com/?q=${userCoords}` : "",
         paymentMethod: payment,
+        paymentProof: payment === "QRIS / Transfer Bank" ? proofBase64 : "",
+        paymentProofName: payment === "QRIS / Transfer Bank" ? proofName : "",
         items: itemsArray,
         subtotal: totals.subtotal,
         ongkir: totals.ongkir,
@@ -615,10 +721,14 @@
         waText += `Ongkir: ${totals.ongkir === 0 ? "GRATIS" : formatRp(totals.ongkir)}\n`;
         if (totals.discount > 0) waText += `Diskon (${appliedPromo.code}): -${formatRp(totals.discount)}\n`;
         waText += `*TOTAL BAYAR: ${formatRp(totals.grandTotal)}*\n`;
-        waText += `Pembayaran: *${payment}*`;
+        waText += `Pembayaran: *${payment}*\n`;
+        if (payment === "QRIS / Transfer Bank") {
+          waText += `Bukti Transfer/QRIS: *Sudah diunggah di aplikasi (${proofName})* — foto bukti akan saya lampirkan juga di chat ini.`;
+        }
 
         cart = {};
         appliedPromo = null;
+        clearProofUpload();
         document.getElementById("voucherInput").value = "";
         document.getElementById("voucherMessage").classList.add("hidden");
         renderMenu();
