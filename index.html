@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bikin Nagih - Pesan Makanan & Minuman</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css)" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)');
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -122,6 +122,7 @@
           <div class="font-extrabold text-orange-900">📋 Syarat & Ketentuan Promo:</div>
           <div id="modalPromoMinOrder" class="text-gray-700"></div>
           <div id="modalPromoReqItem" class="text-gray-700"></div>
+          <div id="modalPromoExtraCond" class="text-gray-700"></div>
           <div id="modalPromoAutoStatus" class="text-[11px] font-bold pt-1"></div>
         </div>
 
@@ -191,11 +192,11 @@
           <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">📍 Data Pengiriman</h3>
           <input type="text" id="custName" placeholder="Nama Lengkap Anda *" class="w-full px-3 py-2.5 text-xs border border-gray-300 rounded-xl focus:outline-none focus:border-orange-500" />
           <input type="tel" id="custPhone" placeholder="Nomor WhatsApp Aktif (08xxx) *" class="w-full px-3 py-2.5 text-xs border border-gray-300 rounded-xl focus:outline-none focus:border-orange-500" />
-          <textarea id="custAddress" rows="2" placeholder="Alamat Lengkap / Patokan Rumah *" class="w-full px-3 py-2.5 text-xs border border-gray-300 rounded-xl focus:outline-none focus:border-orange-500"></textarea>
+          <textarea id="custAddress" rows="2" oninput="updateSummaryUI()" placeholder="Alamat Lengkap / Daerah / Patokan Rumah *" class="w-full px-3 py-2.5 text-xs border border-gray-300 rounded-xl focus:outline-none focus:border-orange-500"></textarea>
 
-          <div class="flex items-center justify-between bg-blue-50 p-2.5 rounded-xl border border-blue-200">
+          <div class="flex items-center justify-between bg-blue-50 p-2.5 rounded-xl border border-blue-200 gap-2">
             <span id="gpsStatus" class="text-[11px] text-blue-800 font-medium"><i class="fa-solid fa-location-dot mr-1"></i> Titik lokasi belum disematkan</span>
-            <button type="button" onclick="getLocation()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Ambil Lokasi GPS</button>
+            <button type="button" onclick="getLocation()" class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shrink-0">Ambil Lokasi GPS</button>
           </div>
         </div>
 
@@ -286,13 +287,13 @@
 
   <!-- Firebase SDK & App Logic -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js)";
+    import { getDatabase, ref, onValue, push, set } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js)";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxxXHVBAIw0UkhEoeeW-9aJRUaF1W5tgY",
       authDomain: "bikinnagih-cb454.firebaseapp.com",
-      databaseURL: "https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app",
+      databaseURL: "[https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app](https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app)",
       projectId: "bikinnagih-cb454",
       storageBucket: "bikinnagih-cb454.firebasestorage.app",
       messagingSenderId: "880059329556",
@@ -312,6 +313,8 @@
       flatOngkir: 5000,
       minFreeOngkir: 50000,
       bannerText: "Kuliner Pedas, Gurih & Minuman Segar",
+      storeLat: "",
+      storeLng: "",
       bankName: "",
       bankAccount: "",
       bankHolder: "",
@@ -333,6 +336,29 @@
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const a = Number(lat1), b = Number(lon1), c = Number(lat2), d = Number(lon2);
+      if ([a, b, c, d].some(n => Number.isNaN(n) || n === 0 && (a === 0 && b === 0 || c === 0 && d === 0))) {
+        return null;
+      }
+      const R = 6371;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(c - a);
+      const dLon = toRad(d - b);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a)) * Math.cos(toRad(c)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+    }
+
+    function getBuyerDistanceKm() {
+      if (!userCoords || !settings.storeLat || !settings.storeLng) return null;
+      const [uLat, uLng] = String(userCoords).split(",");
+      return calculateDistanceKm(settings.storeLat, settings.storeLng, uLat, uLng);
+    }
+
+    function getAddressText() {
+      return (document.getElementById("custAddress")?.value || "").toLowerCase();
+    }
+
     function getRequiredMenuLabel(banner) {
       if (!banner) return "";
       if (banner.requiredMenuId && menus[banner.requiredMenuId]) {
@@ -345,11 +371,21 @@
       if (!banner) return "Promo";
       if (banner.rewardType === "free_ongkir") return "Gratis Ongkir";
       if (banner.rewardType === "percent") return `Diskon ${banner.rewardValue || 0}%`;
+      if (banner.rewardType === "per_km") {
+        const maxTxt = Number(banner.maxKm || 0) > 0 ? ` (maks. ${banner.maxKm} KM)` : "";
+        return `Diskon ${formatRp(banner.ratePerKm || 0)}/KM${maxTxt}`;
+      }
+      if (banner.rewardType === "per_area") {
+        const benefitTxt = banner.areaBenefitType === "free_ongkir"
+          ? "Gratis Ongkir"
+          : (banner.areaBenefitType === "percent" ? `Diskon ${banner.areaBenefitValue || 0}%` : `Potongan ${formatRp(banner.areaBenefitValue || 0)}`);
+        return `Daerah ${banner.targetArea || '-'}: ${benefitTxt}`;
+      }
       return `Potongan ${formatRp(banner.rewardValue || 0)}`;
     }
 
-    function isBannerEligible(banner) {
-      if (!banner) return { ok: false, reason: "" };
+    function evaluateBannerEligibility(banner) {
+      if (!banner) return { ok: false, reason: "", distanceKm: null };
       let totalQty = 0;
       let subtotal = 0;
       for (const [id, c] of Object.entries(cart)) {
@@ -363,15 +399,40 @@
       const reqName = getRequiredMenuLabel(banner);
 
       if (totalQty === 0) {
-        return { ok: false, reason: "Keranjang masih kosong." };
+        return { ok: false, reason: "Keranjang masih kosong.", distanceKm: null };
       }
       if (reqId && (!cart[reqId] || cart[reqId].qty <= 0)) {
-        return { ok: false, reason: `Wajib membeli menu: ${reqName || 'item syarat'}.` };
+        return { ok: false, reason: `Wajib membeli menu: ${reqName || 'item syarat'}.`, distanceKm: null };
       }
       if (subtotal < minOrder) {
-        return { ok: false, reason: `Minimal belanja ${formatRp(minOrder)} (kurang ${formatRp(minOrder - subtotal)}).` };
+        return { ok: false, reason: `Minimal belanja ${formatRp(minOrder)} (kurang ${formatRp(minOrder - subtotal)}).`, distanceKm: null };
       }
-      return { ok: true, reason: "Syarat promo terpenuhi — otomatis terpakai!" };
+
+      if (banner.rewardType === "per_km") {
+        const distKm = getBuyerDistanceKm();
+        if (distKm === null) {
+          return { ok: false, reason: "Klik 'Ambil Lokasi GPS' untuk menghitung jarak per KM.", distanceKm: null };
+        }
+        const maxKm = Number(banner.maxKm || 0);
+        if (maxKm > 0 && distKm > maxKm) {
+          return { ok: false, reason: `Jarak Anda ${distKm.toFixed(1)} KM (melebihi batas promo ${maxKm} KM).`, distanceKm: distKm };
+        }
+        return { ok: true, reason: `Jarak ${distKm.toFixed(1)} KM — promo jarak per KM aktif!`, distanceKm: distKm };
+      }
+
+      if (banner.rewardType === "per_area") {
+        const target = (banner.targetArea || "").trim().toLowerCase();
+        const addr = getAddressText();
+        if (!target) {
+          return { ok: false, reason: "Daerah promo belum diatur admin.", distanceKm: null };
+        }
+        if (!addr || !addr.includes(target)) {
+          return { ok: false, reason: `Isi alamat pengiriman yang mengandung daerah "${banner.targetArea}".`, distanceKm: null };
+        }
+        return { ok: true, reason: `Daerah "${banner.targetArea}" cocok — promo daerah aktif!`, distanceKm: null };
+      }
+
+      return { ok: true, reason: "Syarat promo terpenuhi — otomatis terpakai!", distanceKm: null };
     }
 
     function compressImage(file, maxWidth = 750, quality = 0.74) {
@@ -559,7 +620,7 @@
         const isClaimed = claimedBannerId === b.id;
         return `
           <div onclick="openPromoPreview('${b.id}')" class="snap-center shrink-0 w-full bg-white overflow-hidden relative cursor-pointer">
-            <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-40 object-cover bg-gray-100" onerror="this.src='https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih'" />
+            <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-40 object-cover bg-gray-100" onerror="this.src='[https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih](https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih)'" />
             <div class="p-2.5 flex items-center justify-between gap-2 bg-white border-t border-gray-100">
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-extrabold text-gray-900 truncate">${b.title || 'Promo Spesial'}</div>
@@ -592,7 +653,7 @@
 
       const reqName = getRequiredMenuLabel(b);
       const minOrder = Number(b.minOrder || 0);
-      const elig = isBannerEligible(b);
+      const elig = evaluateBannerEligibility(b);
 
       document.getElementById("modalPromoImg").src = b.image;
       document.getElementById("modalPromoRewardBadge").textContent = getRewardLabel(b);
@@ -601,9 +662,19 @@
       document.getElementById("modalPromoMinOrder").innerHTML = `• Minimal pembelian: <b>${minOrder > 0 ? formatRp(minOrder) : 'Tanpa minimal belanja'}</b>`;
       document.getElementById("modalPromoReqItem").innerHTML = `• Syarat menu: <b>${reqName ? `Wajib beli ${reqName}` : 'Boleh menu apa saja'}</b>`;
 
+      const extraEl = document.getElementById("modalPromoExtraCond");
+      if (b.rewardType === "per_km") {
+        const maxTxt = Number(b.maxKm || 0) > 0 ? `maks. ${b.maxKm} KM` : "tanpa batas jarak";
+        extraEl.innerHTML = `• Ketentuan jarak: <b>${formatRp(b.ratePerKm || 0)} per KM (${maxTxt})</b>`;
+      } else if (b.rewardType === "per_area") {
+        extraEl.innerHTML = `• Ketentuan daerah: <b>Khusus area/alamat "${b.targetArea || '-'}"</b>`;
+      } else {
+        extraEl.innerHTML = "";
+      }
+
       const statusEl = document.getElementById("modalPromoAutoStatus");
       if (elig.ok) {
-        statusEl.textContent = "✅ Syarat sudah terpenuhi di keranjang Anda (Auto-Claim aktif).";
+        statusEl.textContent = `✅ ${elig.reason}`;
         statusEl.className = "text-[11px] font-bold pt-1 text-emerald-700";
       } else {
         statusEl.textContent = `ℹ️ ${elig.reason} Klik "Pakai Promo Sekarang" untuk menyiapkan pesanan.`;
@@ -630,7 +701,6 @@
 
       claimedBannerId = previewingBannerId;
 
-      // Jika promo mensyaratkan item tertentu dan belum ada di keranjang, tambahkan otomatis ke keranjang
       const reqId = b.requiredMenuId || "";
       if (reqId && menus[reqId] && menus[reqId].available !== false && (!cart[reqId] || cart[reqId].qty <= 0)) {
         cart[reqId] = { qty: 1, note: "" };
@@ -640,7 +710,6 @@
       renderMenu();
       updateCartUI();
 
-      // Arahkan langsung ke checkout jika sudah ada item di keranjang, atau scroll ke daftar menu jika keranjang kosong
       const totals = getCartTotals();
       if (totals.totalQty > 0) {
         openCheckoutModal();
@@ -792,11 +861,11 @@
       listEl.innerHTML = filtered.map(([id, item]) => {
         const qty = cart[id]?.qty || 0;
         const isAvailable = item.available !== false;
-        const imgUrl = item.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80";
+        const imgUrl = item.image || "[https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80](https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80)";
 
         return `
           <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-xs flex gap-3 items-center ${!isAvailable ? 'opacity-60' : ''}">
-            <img src="${imgUrl}" alt="${item.name}" class="w-20 h-20 rounded-xl object-cover bg-gray-100 shrink-0" onerror="this.src='https://placehold.co/150x150/orange/white?text=Bikin+Nagih'" />
+            <img src="${imgUrl}" alt="${item.name}" class="w-20 h-20 rounded-xl object-cover bg-gray-100 shrink-0" onerror="this.src='[https://placehold.co/150x150/orange/white?text=Bikin+Nagih](https://placehold.co/150x150/orange/white?text=Bikin+Nagih)'" />
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">${item.category}</span>
@@ -856,24 +925,33 @@
       }
 
       const claimedBanner = claimedBannerId ? promoBanners[claimedBannerId] : null;
-      const bannerElig = claimedBanner ? isBannerEligible(claimedBanner) : { ok: false, reason: "" };
+      const bannerElig = claimedBanner ? evaluateBannerEligibility(claimedBanner) : { ok: false, reason: "", distanceKm: null };
       const isBannerAutoClaimed = Boolean(claimedBanner && bannerElig.ok);
-
-      const freeBySubtotal = subtotal >= Number(settings.minFreeOngkir || 50000);
-      const freeByBanner = isBannerAutoClaimed && claimedBanner.rewardType === "free_ongkir";
-      const isFreeOngkir = freeBySubtotal || freeByBanner;
-      const ongkir = totalQty === 0 ? 0 : (isFreeOngkir ? 0 : Number(settings.flatOngkir || 5000));
 
       let discount = 0;
       let promoLabel = "";
+      let freeByBanner = false;
 
       if (isBannerAutoClaimed) {
+        promoLabel = claimedBanner.title || "Promo Banner";
         if (claimedBanner.rewardType === "percent") {
           discount = Math.round((subtotal * Number(claimedBanner.rewardValue || 0)) / 100);
         } else if (claimedBanner.rewardType === "nominal") {
           discount = Number(claimedBanner.rewardValue || 0);
+        } else if (claimedBanner.rewardType === "free_ongkir") {
+          freeByBanner = true;
+        } else if (claimedBanner.rewardType === "per_km") {
+          const roundedKm = Math.max(1, Math.round(Number(bannerElig.distanceKm || 1)));
+          discount = roundedKm * Number(claimedBanner.ratePerKm || 0);
+        } else if (claimedBanner.rewardType === "per_area") {
+          if (claimedBanner.areaBenefitType === "free_ongkir") {
+            freeByBanner = true;
+          } else if (claimedBanner.areaBenefitType === "percent") {
+            discount = Math.round((subtotal * Number(claimedBanner.areaBenefitValue || 0)) / 100);
+          } else {
+            discount = Number(claimedBanner.areaBenefitValue || 0);
+          }
         }
-        promoLabel = claimedBanner.title || "Promo Banner";
       } else if (appliedVoucher && subtotal >= Number(appliedVoucher.minOrder || 0)) {
         if (appliedVoucher.type === "percent") {
           discount = Math.round((subtotal * Number(appliedVoucher.value || 0)) / 100);
@@ -882,6 +960,10 @@
         }
         promoLabel = appliedVoucher.code;
       }
+
+      const freeBySubtotal = subtotal >= Number(settings.minFreeOngkir || 50000);
+      const isFreeOngkir = freeBySubtotal || freeByBanner;
+      const ongkir = totalQty === 0 ? 0 : (isFreeOngkir ? 0 : Number(settings.flatOngkir || 5000));
 
       discount = Math.min(subtotal, Math.max(0, discount));
       const grandTotal = Math.max(0, subtotal + ongkir - discount);
@@ -898,6 +980,7 @@
         claimedBanner,
         isBannerAutoClaimed,
         bannerReason: bannerElig.reason,
+        distanceKm: bannerElig.distanceKm ?? getBuyerDistanceKm(),
         grandTotal
       };
     }
@@ -917,9 +1000,11 @@
 
       const bTitle = totals.claimedBanner.title || "Promo Banner";
       if (totals.isBannerAutoClaimed) {
-        const benefitText = totals.claimedBanner.rewardType === "free_ongkir"
-          ? "Gratis Ongkir aktif"
-          : `Hemat ${formatRp(totals.discount)}`;
+        const benefitParts = [];
+        if (totals.discount > 0) benefitParts.push(`Hemat ${formatRp(totals.discount)}`);
+        if (totals.freeByBanner) benefitParts.push("Gratis Ongkir aktif");
+        const benefitText = benefitParts.join(" + ") || "Promo aktif";
+
         summaryEl.textContent = `🎉 Auto-Claim: ${bTitle} (${benefitText})`;
         barEl.className = "mx-4 mt-2.5 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs";
         barEl.classList.remove("hidden");
@@ -1013,7 +1098,7 @@
       updateSummaryUI();
     }
 
-    function updateSummaryUI() {
+    window.updateSummaryUI = () => {
       const totals = getCartTotals();
       updateClaimedBannerUI(totals);
       document.getElementById("summarySubtotal").textContent = formatRp(totals.subtotal);
@@ -1030,7 +1115,7 @@
       }
 
       document.getElementById("summaryGrandTotal").textContent = formatRp(totals.grandTotal);
-    }
+    };
 
     window.applyVoucher = () => {
       const code = document.getElementById("voucherInput").value.trim().toUpperCase();
@@ -1075,7 +1160,12 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           userCoords = `${pos.coords.latitude},${pos.coords.longitude}`;
-          statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Lokasi GPS berhasil dikunci!`;
+          const dist = getBuyerDistanceKm();
+          statusEl.innerHTML = dist !== null
+            ? `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Lokasi terkunci (${dist.toFixed(1)} KM)`
+            : `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Lokasi GPS berhasil dikunci!`;
+          updateCartUI();
+          updateSummaryUI();
         },
         () => {
           statusEl.textContent = "Gagal mengambil GPS. Pastikan izin lokasi aktif.";
@@ -1114,7 +1204,8 @@
         customerName: name,
         customerPhone: phone,
         address,
-        mapsLink: userCoords ? `https://maps.google.com/?q=${userCoords}` : "",
+        distanceKm: totals.distanceKm !== null ? Number(totals.distanceKm.toFixed(2)) : null,
+        mapsLink: userCoords ? `[https://maps.google.com/?q=$](https://maps.google.com/?q=$){userCoords}` : "",
         paymentMethod: payment,
         paymentProof: payment === "QRIS / Transfer Bank" ? proofBase64 : "",
         paymentProofName: payment === "QRIS / Transfer Bank" ? proofName : "",
@@ -1145,6 +1236,7 @@
         waText += `Nama: ${name}\n`;
         waText += `No. WA: ${phone}\n`;
         waText += `Alamat: ${address}\n`;
+        if (totals.distanceKm !== null) waText += `Jarak: *${totals.distanceKm.toFixed(1)} KM*\n`;
         if (orderData.mapsLink) waText += `Maps: ${orderData.mapsLink}\n`;
         waText += `\n*Rincian Menu:*\n`;
         itemsArray.forEach((it, idx) => {
@@ -1175,7 +1267,7 @@
         updateCartUI();
         closeCheckoutModal();
 
-        const waUrl = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(waText)}`;
+        const waUrl = `[https://wa.me/$](https://wa.me/$){WA_ADMIN}?text=${encodeURIComponent(waText)}`;
         window.open(waUrl, "_blank");
         openOrdersModal();
       } catch (err) {
