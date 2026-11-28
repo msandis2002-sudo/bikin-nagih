@@ -132,11 +132,39 @@
         <button onclick="saveSettings()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Update Pengaturan Toko</button>
       </div>
 
-      <!-- Kelola Banner Promo Bergambar (Auto-Slide di Beranda) -->
+      <!-- Kelola Promo Banner Auto-Claim & Syarat -->
       <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
-        <h2 class="font-extrabold text-sm text-slate-800">🖼️ Promo Banner Bergambar di Beranda</h2>
-        <input type="text" id="bannerTitle" placeholder="Judul Promo (misal: Paket Hemat Makan Siang)" class="w-full px-3 py-2 text-xs border rounded-xl" />
-        <input type="text" id="bannerVoucherCode" placeholder="Kode Voucher terkait (opsional, misal: NAGIH10)" class="uppercase w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+        <h2 class="font-extrabold text-sm text-slate-800">🖼️ Buat Promo Banner (Auto-Claim)</h2>
+        <input type="text" id="bannerTitle" placeholder="Judul Promo (misal: Paket Hemat Ayam + Es Kopi)" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+        <textarea id="bannerDesc" rows="2" placeholder="Deskripsi promo & keuntungan untuk pembeli..." class="w-full px-3 py-2 text-xs border rounded-xl"></textarea>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-slate-600 block mb-1">Minimal Pembelian (Rp)</label>
+            <input type="number" id="bannerMinOrder" placeholder="0" class="w-full px-3 py-2 text-xs border rounded-xl" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-600 block mb-1">Item Wajib Dibeli (Syarat)</label>
+            <select id="bannerRequiredMenu" class="w-full px-3 py-2 text-xs border rounded-xl bg-white">
+              <option value="">Bebas Item Apa Saja</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-slate-600 block mb-1">Jenis Manfaat Promo</label>
+            <select id="bannerRewardType" class="w-full px-3 py-2 text-xs border rounded-xl bg-white">
+              <option value="nominal">Potongan Rupiah (Rp)</option>
+              <option value="percent">Diskon Persen (%)</option>
+              <option value="free_ongkir">Gratis Ongkir</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-600 block mb-1">Nilai Diskon (Rp / %)</label>
+            <input type="number" id="bannerRewardValue" placeholder="Contoh: 5000 atau 15" class="w-full px-3 py-2 text-xs border rounded-xl" />
+          </div>
+        </div>
 
         <div class="bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300 space-y-2">
           <label class="text-[11px] font-bold text-slate-700 block">📷 Upload Foto Banner Promo *</label>
@@ -148,7 +176,7 @@
           </div>
         </div>
 
-        <button onclick="addPromoBanner()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs">Tambahkan ke Beranda Pembeli</button>
+        <button onclick="addPromoBanner()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs">Tambahkan Promo Banner</button>
 
         <div id="adminPromoBannersList" class="space-y-2.5 pt-2 border-t"></div>
       </div>
@@ -492,32 +520,64 @@
       alert("✅ Nomor rekening & QRIS berhasil disimpan ke aplikasi pembeli!");
     };
 
-    // Kelola Banner Promo Bergambar
+    function refreshMenuDropdownForPromo() {
+      const sel = document.getElementById("bannerRequiredMenu");
+      const currentVal = sel.value;
+      const options = [`<option value="">Bebas Item Apa Saja</option>`];
+      Object.entries(menus).forEach(([id, m]) => {
+        options.push(`<option value="${id}">${m.name} (${formatRp(m.price)})</option>`);
+      });
+      sel.innerHTML = options.join("");
+      sel.value = currentVal;
+    }
+
+    function formatRewardBadge(b) {
+      if (b.rewardType === "free_ongkir") return "Gratis Ongkir";
+      if (b.rewardType === "percent") return `Diskon ${b.rewardValue || 0}%`;
+      return `Potongan ${formatRp(b.rewardValue || 0)}`;
+    }
+
+    // Kelola Promo Banner Auto-Claim
     onValue(ref(db, "promoBanners"), (snap) => {
       const data = snap.val() || {};
       const entries = Object.entries(data);
       const container = document.getElementById("adminPromoBannersList");
 
       if (entries.length === 0) {
-        container.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Belum ada banner promo bergambar.</p>`;
+        container.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Belum ada promo banner aktif.</p>`;
         return;
       }
 
-      container.innerHTML = entries.map(([id, b]) => `
-        <div class="bg-slate-50 p-2.5 rounded-xl border flex items-center gap-2.5">
-          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-20 h-12 rounded-lg object-cover border bg-white shrink-0" />
-          <div class="flex-1 min-w-0">
-            <h4 class="text-xs font-extrabold text-slate-900 truncate">${b.title || 'Promo Spesial'}</h4>
-            ${b.voucherCode ? `<span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">Kode: ${b.voucherCode}</span>` : `<span class="text-[10px] text-slate-400">Tanpa kode</span>`}
+      container.innerHTML = entries.map(([id, b]) => {
+        const reqMenuName = b.requiredMenuId && menus[b.requiredMenuId] ? menus[b.requiredMenuId].name : (b.requiredMenuName || "");
+        return `
+          <div class="bg-slate-50 p-2.5 rounded-xl border space-y-1.5">
+            <div class="flex items-center gap-2.5">
+              <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-20 h-14 rounded-lg object-cover border bg-white shrink-0" />
+              <div class="flex-1 min-w-0">
+                <h4 class="text-xs font-extrabold text-slate-900 truncate">${b.title || 'Promo Spesial'}</h4>
+                <div class="flex flex-wrap gap-1 mt-1">
+                  <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">${formatRewardBadge(b)}</span>
+                  <span class="text-[10px] font-semibold bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded">Min. ${formatRp(b.minOrder || 0)}</span>
+                </div>
+                ${reqMenuName ? `<div class="text-[10px] text-blue-700 font-bold mt-0.5 truncate">Wajib beli: ${reqMenuName}</div>` : ''}
+              </div>
+              <button onclick="deletePromoBanner('${id}')" class="text-red-500 p-2 shrink-0"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            ${b.description ? `<p class="text-[11px] text-slate-600 line-clamp-2">${b.description}</p>` : ''}
           </div>
-          <button onclick="deletePromoBanner('${id}')" class="text-red-500 p-2"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     });
 
     window.addPromoBanner = () => {
       const title = document.getElementById("bannerTitle").value.trim();
-      const voucherCode = document.getElementById("bannerVoucherCode").value.trim().toUpperCase();
+      const description = document.getElementById("bannerDesc").value.trim();
+      const minOrder = Number(document.getElementById("bannerMinOrder").value) || 0;
+      const requiredMenuId = document.getElementById("bannerRequiredMenu").value;
+      const requiredMenuName = requiredMenuId && menus[requiredMenuId] ? menus[requiredMenuId].name : "";
+      const rewardType = document.getElementById("bannerRewardType").value;
+      const rewardValue = rewardType === "free_ongkir" ? 0 : (Number(document.getElementById("bannerRewardValue").value) || 0);
       const urlVal = document.getElementById("promoBannerUrl").value.trim();
       const finalImage = promoBannerBase64 || urlVal;
 
@@ -526,21 +586,34 @@
         return;
       }
 
+      if (rewardType !== "free_ongkir" && rewardValue <= 0) {
+        alert("Masukkan nilai diskon/potongan promo terlebih dahulu!");
+        return;
+      }
+
       set(push(ref(db, "promoBanners")), {
         title: title || "Promo Spesial Bikin Nagih",
-        voucherCode,
+        description: description || "Nikmati promo spesial pilihan toko Bikin Nagih.",
+        minOrder,
+        requiredMenuId,
+        requiredMenuName,
+        rewardType,
+        rewardValue,
         image: finalImage,
         createdAt: Date.now()
       });
 
       document.getElementById("bannerTitle").value = "";
-      document.getElementById("bannerVoucherCode").value = "";
+      document.getElementById("bannerDesc").value = "";
+      document.getElementById("bannerMinOrder").value = "";
+      document.getElementById("bannerRequiredMenu").value = "";
+      document.getElementById("bannerRewardValue").value = "";
       clearPromoBannerImage();
-      alert("✅ Banner promo berhasil ditambahkan & otomatis tampil di beranda pembeli!");
+      alert("✅ Promo banner berhasil ditambahkan & otomatis tampil di beranda pembeli!");
     };
 
     window.deletePromoBanner = (id) => {
-      if (confirm("Hapus banner promo ini?")) remove(ref(db, `promoBanners/${id}`));
+      if (confirm("Hapus promo banner ini?")) remove(ref(db, `promoBanners/${id}`));
     };
 
     onValue(ref(db, "orders"), (snap) => {
@@ -576,13 +649,18 @@
 
       container.innerHTML = list.map(o => {
         const items = Array.isArray(o.items) ? o.items : [];
+        const hasFreeOngkir = Number(o.ongkir || 0) === 0 && Number(o.subtotal || 0) > 0;
+        const promoUsedTitle = o.claimedPromoTitle || o.voucherCode || "";
+        const discountVal = Number(o.discount || 0);
+
         return `
           <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-slate-200 space-y-2.5">
             <div class="flex justify-between items-start">
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-extrabold text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${o.orderCode}</span>
-                  ${o.voucherCode ? `<span class="font-bold text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">Promo: ${o.voucherCode}</span>` : ''}
+                  ${promoUsedTitle ? `<span class="font-bold text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">Promo: ${promoUsedTitle}</span>` : ''}
+                  ${hasFreeOngkir ? `<span class="font-bold text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded">Gratis Ongkir</span>` : ''}
                 </div>
                 <h3 class="font-extrabold text-sm text-slate-900 mt-1">${o.customerName}</h3>
                 <p class="text-[11px] text-slate-600 font-medium">${o.customerPhone || '-'}</p>
@@ -593,6 +671,16 @@
                 <i class="fa-brands fa-whatsapp"></i> Chat
               </a>
             </div>
+
+            <!-- Info Promo & Gratis Ongkir yang Didapat Pembeli -->
+            ${(promoUsedTitle || discountVal > 0 || hasFreeOngkir) ? `
+              <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2 text-[11px] text-amber-950 space-y-0.5">
+                <div class="font-extrabold text-amber-900"><i class="fa-solid fa-award mr-1"></i> Benefit Promo Pembeli:</div>
+                ${promoUsedTitle ? `<div>• Promo terpakai: <b>${promoUsedTitle}</b></div>` : ''}
+                ${discountVal > 0 ? `<div>• Potongan diskon: <b class="text-emerald-700">-${formatRp(discountVal)}</b></div>` : ''}
+                <div>• Ongkos kirim: <b class="${hasFreeOngkir ? 'text-emerald-700' : 'text-slate-800'}">${hasFreeOngkir ? 'GRATIS ONGKIR' : formatRp(o.ongkir || 0)}</b></div>
+              </div>
+            ` : ''}
 
             <!-- Detail Per Item -->
             <div class="bg-slate-50 p-2.5 rounded-xl text-xs space-y-2 border border-slate-100">
@@ -622,8 +710,8 @@
 
               <div class="border-t pt-2 mt-1 space-y-1 text-[11px] text-slate-600">
                 <div class="flex justify-between"><span>Subtotal</span><span>${formatRp(o.subtotal)}</span></div>
-                <div class="flex justify-between"><span>Ongkir</span><span>${Number(o.ongkir || 0) === 0 ? 'GRATIS' : formatRp(o.ongkir)}</span></div>
-                ${Number(o.discount || 0) > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Diskon (${o.voucherCode || 'Promo'})</span><span>- ${formatRp(o.discount)}</span></div>` : ''}
+                <div class="flex justify-between"><span>Ongkir</span><span class="${hasFreeOngkir ? 'text-emerald-700 font-bold' : ''}">${hasFreeOngkir ? 'GRATIS' : formatRp(o.ongkir)}</span></div>
+                ${discountVal > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Diskon (${promoUsedTitle || 'Promo'})</span><span>- ${formatRp(discountVal)}</span></div>` : ''}
                 <div class="flex justify-between font-extrabold text-xs text-slate-900 pt-1 border-t">
                   <span>Total (${o.paymentMethod})</span>
                   <span class="text-orange-600">${formatRp(o.grandTotal)}</span>
@@ -692,6 +780,7 @@
 
     onValue(ref(db, "menus"), (snap) => {
       menus = snap.val() || {};
+      refreshMenuDropdownForPromo();
       const container = document.getElementById("adminMenuList");
       const entries = Object.entries(menus);
 
