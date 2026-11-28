@@ -132,7 +132,7 @@
         <button onclick="saveSettings()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Update Pengaturan Toko</button>
       </div>
 
-      <!-- Kelola Banner Promo Bergambar (Gaya Shopee) -->
+      <!-- Kelola Banner Promo Bergambar (Auto-Slide di Beranda) -->
       <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
         <h2 class="font-extrabold text-sm text-slate-800">🖼️ Promo Banner Bergambar di Beranda</h2>
         <input type="text" id="bannerTitle" placeholder="Judul Promo (misal: Paket Hemat Makan Siang)" class="w-full px-3 py-2 text-xs border rounded-xl" />
@@ -143,7 +143,7 @@
           <input type="file" id="promoBannerFile" accept="image/*" onchange="handlePromoBannerUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-100 file:text-orange-700" />
           <input type="url" id="promoBannerUrl" oninput="previewPromoBannerUrl()" placeholder="Atau tempel link URL foto banner" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
           <div id="promoBannerPreviewBox" class="hidden space-y-1.5 pt-1">
-            <img id="promoBannerPreviewImg" src="" alt="Preview Promo" class="w-full h-28 rounded-xl object-cover border bg-white" />
+            <img id="promoBannerPreviewImg" src="" alt="Preview Promo" class="w-full h-32 rounded-xl object-cover border bg-white" />
             <button type="button" onclick="clearPromoBannerImage()" class="text-[11px] text-red-600 font-bold underline">Hapus Foto Banner</button>
           </div>
         </div>
@@ -195,6 +195,21 @@
     </section>
 
   </main>
+
+  <!-- Modal Viewer Foto Bukti Transfer -->
+  <div id="proofViewerModal" onclick="closeProofViewer()" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white max-w-sm w-full rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 id="proofViewerTitle" class="font-extrabold text-sm text-slate-900">Bukti Pembayaran</h3>
+        <button onclick="closeProofViewer()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <img id="proofViewerImg" src="" alt="Bukti Transfer" class="w-full max-h-[65vh] object-contain rounded-xl border bg-slate-50" />
+      <div class="flex gap-2">
+        <a id="proofOpenNewTab" href="#" target="_blank" class="flex-1 text-center bg-blue-600 text-white font-bold py-2 rounded-xl text-xs">Buka Ukuran Penuh</a>
+        <button onclick="closeProofViewer()" class="bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">Tutup</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Navigasi Bawah Admin -->
   <nav class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-slate-200 flex justify-around py-2.5 z-30 shadow-lg">
@@ -250,7 +265,7 @@
     let qrisImageBase64 = "";
     let promoBannerBase64 = "";
 
-    function compressImage(file, maxWidth = 720, quality = 0.72) {
+    function compressImage(file, maxWidth = 800, quality = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -271,6 +286,19 @@
         reader.readAsDataURL(file);
       });
     }
+
+    window.openProofViewer = (orderId) => {
+      const order = ordersMap[orderId];
+      if (!order || !order.paymentProof) return;
+      document.getElementById("proofViewerTitle").textContent = `Bukti Bayar - ${order.orderCode} (${order.customerName})`;
+      document.getElementById("proofViewerImg").src = order.paymentProof;
+      document.getElementById("proofOpenNewTab").href = order.paymentProof;
+      document.getElementById("proofViewerModal").classList.remove("hidden");
+    };
+
+    window.closeProofViewer = () => {
+      document.getElementById("proofViewerModal").classList.add("hidden");
+    };
 
     function setMenuPreview(src) {
       const box = document.getElementById("menuImagePreviewBox");
@@ -329,7 +357,7 @@
       const file = event.target.files?.[0];
       if (!file) return;
       try {
-        promoBannerBase64 = await compressImage(file, 800, 0.75);
+        promoBannerBase64 = await compressImage(file, 850, 0.78);
         document.getElementById("promoBannerUrl").value = "";
         setPromoBannerPreview(promoBannerBase64);
       } catch (err) {
@@ -477,7 +505,7 @@
 
       container.innerHTML = entries.map(([id, b]) => `
         <div class="bg-slate-50 p-2.5 rounded-xl border flex items-center gap-2.5">
-          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-16 h-12 rounded-lg object-cover border bg-white shrink-0" />
+          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-20 h-12 rounded-lg object-cover border bg-white shrink-0" />
           <div class="flex-1 min-w-0">
             <h4 class="text-xs font-extrabold text-slate-900 truncate">${b.title || 'Promo Spesial'}</h4>
             ${b.voucherCode ? `<span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">Kode: ${b.voucherCode}</span>` : `<span class="text-[10px] text-slate-400">Tanpa kode</span>`}
@@ -508,7 +536,7 @@
       document.getElementById("bannerTitle").value = "";
       document.getElementById("bannerVoucherCode").value = "";
       clearPromoBannerImage();
-      alert("✅ Banner promo berhasil ditambahkan ke beranda pembeli!");
+      alert("✅ Banner promo berhasil ditambahkan & otomatis tampil di beranda pembeli!");
     };
 
     window.deletePromoBanner = (id) => {
@@ -552,44 +580,65 @@
           <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-slate-200 space-y-2.5">
             <div class="flex justify-between items-start">
               <div>
-                <span class="font-extrabold text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${o.orderCode}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${o.orderCode}</span>
+                  ${o.voucherCode ? `<span class="font-bold text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">Promo: ${o.voucherCode}</span>` : ''}
+                </div>
                 <h3 class="font-extrabold text-sm text-slate-900 mt-1">${o.customerName}</h3>
+                <p class="text-[11px] text-slate-600 font-medium">${o.customerPhone || '-'}</p>
                 <p class="text-[11px] text-slate-500">${o.address}</p>
                 ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="text-[11px] text-blue-600 font-bold underline"><i class="fa-solid fa-location-dot"></i> Buka Google Maps</a>` : ''}
               </div>
-              <a href="https://wa.me/${String(o.customerPhone || '').replace(/^0/, '62')}" target="_blank" class="bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+              <a href="https://wa.me/${String(o.customerPhone || '').replace(/^0/, '62')}" target="_blank" class="bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0">
                 <i class="fa-brands fa-whatsapp"></i> Chat
               </a>
             </div>
 
-            <div class="bg-slate-50 p-2.5 rounded-xl text-xs space-y-1.5 border border-slate-100">
+            <!-- Detail Per Item -->
+            <div class="bg-slate-50 p-2.5 rounded-xl text-xs space-y-2 border border-slate-100">
+              <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Detail Item Pesanan (${items.length})</div>
               ${items.length === 0 ? `<div class="text-red-500 text-[11px]">Semua item dalam pesanan ini sudah dihapus.</div>` :
-                items.map((i, idx) => `
-                  <div class="flex justify-between items-center gap-2 py-0.5 border-b last:border-b-0 border-slate-200/60">
-                    <div class="min-w-0 flex-1">
-                      <span><b>${i.qty}x</b> ${i.name} ${i.note && i.note !== '-' ? `<i class="text-slate-400">(${i.note})</i>` : ''}</span>
+                items.map((i, idx) => {
+                  const unitPrice = Number(i.price || 0);
+                  const qty = Number(i.qty || 0);
+                  const rowTotal = unitPrice * qty;
+                  return `
+                    <div class="bg-white p-2 rounded-lg border border-slate-200/70 flex justify-between items-start gap-2">
+                      <div class="min-w-0 flex-1">
+                        <div class="font-bold text-slate-900">${idx + 1}. ${i.name}</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">Jumlah: <b>${qty}x</b> &times; ${formatRp(unitPrice)}</div>
+                        ${i.note && i.note !== '-' ? `<div class="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded mt-1 inline-block">Catatan: ${i.note}</div>` : ''}
+                      </div>
+                      <div class="flex flex-col items-end gap-1.5 shrink-0">
+                        <span class="font-extrabold text-slate-900">${formatRp(rowTotal)}</span>
+                        <button type="button" onclick="deleteOrderItem('${o.id}', ${idx})" title="Hapus item ini" class="text-red-600 bg-red-50 hover:bg-red-100 px-2 py-0.5 rounded-md text-[10px] font-bold">
+                          <i class="fa-solid fa-trash mr-1"></i>Hapus Item
+                        </button>
+                      </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <span class="font-semibold">${formatRp(i.price * i.qty)}</span>
-                      <button type="button" onclick="deleteOrderItem('${o.id}', ${idx})" title="Hapus item ini" class="text-red-500 hover:bg-red-100 px-1.5 py-0.5 rounded text-[11px]">
-                        <i class="fa-solid fa-trash"></i>
-                      </button>
-                    </div>
-                  </div>
-                `).join("")
+                  `;
+                }).join("")
               }
-              <div class="border-t pt-1.5 mt-1.5 flex justify-between font-extrabold text-slate-900">
-                <span>Total (${o.paymentMethod})</span>
-                <span class="text-orange-600">${formatRp(o.grandTotal)}</span>
+
+              <div class="border-t pt-2 mt-1 space-y-1 text-[11px] text-slate-600">
+                <div class="flex justify-between"><span>Subtotal</span><span>${formatRp(o.subtotal)}</span></div>
+                <div class="flex justify-between"><span>Ongkir</span><span>${Number(o.ongkir || 0) === 0 ? 'GRATIS' : formatRp(o.ongkir)}</span></div>
+                ${Number(o.discount || 0) > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Diskon (${o.voucherCode || 'Promo'})</span><span>- ${formatRp(o.discount)}</span></div>` : ''}
+                <div class="flex justify-between font-extrabold text-xs text-slate-900 pt-1 border-t">
+                  <span>Total (${o.paymentMethod})</span>
+                  <span class="text-orange-600">${formatRp(o.grandTotal)}</span>
+                </div>
               </div>
             </div>
 
+            <!-- Foto Bukti Transfer / QRIS -->
             ${o.paymentProof ? `
-              <div class="bg-emerald-50/70 border border-emerald-200 p-2.5 rounded-xl space-y-1.5">
-                <span class="text-[11px] font-bold text-emerald-800 block"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Bukti Transfer / QRIS:</span>
-                <a href="${o.paymentProof}" target="_blank">
-                  <img src="${o.paymentProof}" alt="Bukti Pembayaran" class="w-32 h-32 object-cover rounded-xl border bg-white" />
-                </a>
+              <div class="bg-emerald-50/80 border border-emerald-200 p-2.5 rounded-xl space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-emerald-800"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Bukti Transfer / QRIS</span>
+                  <button type="button" onclick="openProofViewer('${o.id}')" class="text-[11px] font-bold text-blue-700 underline">Lihat Penuh</button>
+                </div>
+                <img src="${o.paymentProof}" onclick="openProofViewer('${o.id}')" alt="Bukti Pembayaran" class="w-full max-h-48 object-contain rounded-xl border bg-white cursor-zoom-in" />
               </div>
             ` : ''}
 
@@ -770,6 +819,7 @@
       document.getElementById("promoCode").value = "";
       document.getElementById("promoValue").value = "";
       document.getElementById("promoMinOrder").value = "";
+      alert("✅ Kode promo aktif dan pemberitahuan promosi tampil ke pembeli!");
     };
 
     window.deletePromo = (id) => {
