@@ -46,16 +46,24 @@
     </div>
   </div>
 
-  <!-- Carousel Promo Bergambar Pas di Layar & Auto-Slide -->
+  <!-- Carousel Promo Banner Bergambar Pas di Layar & Auto-Slide -->
   <div id="promoCarouselSection" class="hidden px-4 pt-3.5">
     <div class="flex items-center justify-between mb-1.5">
       <span class="text-xs font-extrabold text-gray-800 flex items-center gap-1.5">
-        <i class="fa-solid fa-fire text-orange-600"></i> Promo Spesial Pilihan
+        <i class="fa-solid fa-fire text-orange-600"></i> Promo Spesial (Ketuk untuk Pratinjau)
       </span>
       <span id="promoSlideCounter" class="text-[10px] text-orange-600 font-bold">1/1</span>
     </div>
     <div id="promoBannerSlider" onscroll="handleSliderScroll()" ontouchstart="pauseAutoSlide()" ontouchend="resumeAutoSlide()" class="w-full flex overflow-x-auto no-scrollbar snap-x snap-mandatory rounded-2xl shadow-sm"></div>
     <div id="promoSlideDots" class="flex justify-center gap-1.5 mt-2"></div>
+  </div>
+
+  <!-- Banner Status Promo Auto-Claim Aktif -->
+  <div id="activeClaimedBannerBar" class="hidden mx-4 mt-2.5 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+    <div class="min-w-0 flex-1">
+      <span id="claimedBannerSummary" class="font-bold text-emerald-900 block truncate">Promo aktif terpasang</span>
+    </div>
+    <button type="button" onclick="clearClaimedBanner()" class="text-[10px] font-extrabold text-red-600 underline shrink-0">Lepas</button>
   </div>
 
   <!-- Search & Filter Kategori -->
@@ -95,6 +103,35 @@
     </div>
   </main>
 
+  <!-- Modal Pratinjau Detail Promo Banner -->
+  <div id="promoPreviewModal" onclick="closePromoPreviewModal()" class="hidden fixed inset-0 bg-black/70 z-50 flex items-end sm:items-center justify-center p-3">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+      <div class="relative">
+        <img id="modalPromoImg" src="" alt="Pratinjau Promo" class="w-full h-48 object-cover bg-gray-100" />
+        <button onclick="closePromoPreviewModal()" class="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center absolute top-3 right-3"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div>
+          <span id="modalPromoRewardBadge" class="text-[11px] font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full">Promo</span>
+          <h3 id="modalPromoTitle" class="font-extrabold text-base text-gray-900 mt-1.5"></h3>
+          <p id="modalPromoDesc" class="text-xs text-gray-600 mt-1 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-orange-50/80 border border-orange-200 rounded-2xl p-3 space-y-1.5 text-xs">
+          <div class="font-extrabold text-orange-900">📋 Syarat & Ketentuan Promo:</div>
+          <div id="modalPromoMinOrder" class="text-gray-700"></div>
+          <div id="modalPromoReqItem" class="text-gray-700"></div>
+          <div id="modalPromoAutoStatus" class="text-[11px] font-bold pt-1"></div>
+        </div>
+
+        <button id="btnUsePromoNow" onclick="useSelectedPromo()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg transition">
+          Pakai Promo Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Cart Bar -->
   <div id="floatingCart" class="hidden fixed bottom-4 left-0 right-0 max-w-md mx-auto px-4 z-30">
     <div class="bg-gray-900 text-white rounded-2xl p-3.5 shadow-2xl border border-gray-800">
@@ -129,9 +166,18 @@
       <div class="p-4 overflow-y-auto space-y-4 flex-1">
         <div id="checkoutItemsList" class="space-y-2.5"></div>
 
+        <!-- Info Promo Auto-Claim di Checkout -->
+        <div id="checkoutClaimedPromoBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span id="checkoutClaimedTitle" class="font-extrabold text-emerald-900"></span>
+            <button type="button" onclick="clearClaimedBanner()" class="text-[10px] font-bold text-red-600 underline">Lepas</button>
+          </div>
+          <p id="checkoutClaimedStatus" class="text-[11px] font-semibold"></p>
+        </div>
+
         <!-- Kode Promo / Voucher -->
         <div class="bg-orange-50/70 p-3 rounded-xl border border-orange-200 space-y-2">
-          <label class="text-xs font-bold text-gray-700 block">🎟️ Punya Kode Promo?</label>
+          <label class="text-xs font-bold text-gray-700 block">🎟️ Punya Kode Voucher?</label>
           <div class="flex gap-2">
             <input type="text" id="voucherInput" placeholder="Masukkan kode voucher..." class="flex-1 uppercase px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500 font-bold" />
             <button onclick="applyVoucher()" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-800">Pakai</button>
@@ -194,7 +240,7 @@
             <span id="summaryOngkir" class="font-semibold">Rp 0</span>
           </div>
           <div id="summaryDiscountRow" class="hidden flex justify-between text-emerald-600 font-bold">
-            <span>Diskon Voucher</span>
+            <span>Diskon Promo</span>
             <span id="summaryDiscount">- Rp 0</span>
           </div>
           <div class="border-t border-gray-300 pt-2 flex justify-between text-sm font-extrabold text-gray-900">
@@ -273,7 +319,9 @@
     };
     let cart = {};
     let selectedCategory = "Semua";
-    let appliedPromo = null;
+    let appliedVoucher = null;
+    let claimedBannerId = null;
+    let previewingBannerId = null;
     let userCoords = null;
     let proofBase64 = "";
     let proofName = "";
@@ -284,6 +332,47 @@
     let slideCount = 0;
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function getRequiredMenuLabel(banner) {
+      if (!banner) return "";
+      if (banner.requiredMenuId && menus[banner.requiredMenuId]) {
+        return menus[banner.requiredMenuId].name;
+      }
+      return banner.requiredMenuName || "";
+    }
+
+    function getRewardLabel(banner) {
+      if (!banner) return "Promo";
+      if (banner.rewardType === "free_ongkir") return "Gratis Ongkir";
+      if (banner.rewardType === "percent") return `Diskon ${banner.rewardValue || 0}%`;
+      return `Potongan ${formatRp(banner.rewardValue || 0)}`;
+    }
+
+    function isBannerEligible(banner) {
+      if (!banner) return { ok: false, reason: "" };
+      let totalQty = 0;
+      let subtotal = 0;
+      for (const [id, c] of Object.entries(cart)) {
+        if (menus[id] && menus[id].available !== false) {
+          totalQty += c.qty;
+          subtotal += menus[id].price * c.qty;
+        }
+      }
+      const minOrder = Number(banner.minOrder || 0);
+      const reqId = banner.requiredMenuId || "";
+      const reqName = getRequiredMenuLabel(banner);
+
+      if (totalQty === 0) {
+        return { ok: false, reason: "Keranjang masih kosong." };
+      }
+      if (reqId && (!cart[reqId] || cart[reqId].qty <= 0)) {
+        return { ok: false, reason: `Wajib membeli menu: ${reqName || 'item syarat'}.` };
+      }
+      if (subtotal < minOrder) {
+        return { ok: false, reason: `Minimal belanja ${formatRp(minOrder)} (kurang ${formatRp(minOrder - subtotal)}).` };
+      }
+      return { ok: true, reason: "Syarat promo terpenuhi — otomatis terpakai!" };
+    }
 
     function compressImage(file, maxWidth = 750, quality = 0.74) {
       return new Promise((resolve, reject) => {
@@ -349,8 +438,12 @@
 
     onValue(ref(db, "promoBanners"), (snap) => {
       promoBanners = snap.val() || {};
+      if (claimedBannerId && !promoBanners[claimedBannerId]) {
+        claimedBannerId = null;
+      }
       renderPromoBanners();
       renderPromoAlerts();
+      updateCartUI();
     });
 
     onValue(ref(db, "menus"), (snap) => {
@@ -363,7 +456,7 @@
       promos = snap.val() || {};
       renderPromoAlerts();
       renderEligiblePromoChips();
-      autoEvaluatePromo();
+      autoEvaluateVoucher();
     });
 
     onValue(ref(db, "orders"), (snap) => {
@@ -384,14 +477,17 @@
       if (minFree > 0) {
         lines.push(`• <b>Gratis Ongkir</b> otomatis untuk belanja minimal <b>${formatRp(minFree)}</b>.`);
       }
+      activeBanners.forEach(b => {
+        const reqName = getRequiredMenuLabel(b);
+        const syaratText = [
+          Number(b.minOrder || 0) > 0 ? `min. ${formatRp(b.minOrder)}` : "",
+          reqName ? `beli ${reqName}` : ""
+        ].filter(Boolean).join(", ");
+        lines.push(`• Promo <b>${b.title || 'Spesial'}</b> (${getRewardLabel(b)}${syaratText ? ` • ${syaratText}` : ''}).`);
+      });
       activeVouchers.forEach(v => {
         const discLabel = v.type === "percent" ? `Diskon ${v.value}%` : `Potongan ${formatRp(v.value)}`;
         lines.push(`• Kode <b>${v.code}</b>: ${discLabel} (min. belanja ${formatRp(v.minOrder || 0)}).`);
-      });
-      activeBanners.forEach(b => {
-        if (b.title) {
-          lines.push(`• Promo <b>${b.title}</b>${b.voucherCode ? ` — pakai kode <b>${b.voucherCode}</b>` : ''}.`);
-        }
       });
 
       if (lines.length === 0) {
@@ -426,19 +522,14 @@
       }).join("");
     }
 
-    function autoEvaluatePromo() {
-      if (!appliedPromo) return;
-      const latest = Object.values(promos).find(p => p.code.toUpperCase() === appliedPromo.code.toUpperCase() && p.active !== false);
+    function autoEvaluateVoucher() {
+      if (!appliedVoucher) return;
+      const latest = Object.values(promos).find(p => p.code.toUpperCase() === appliedVoucher.code.toUpperCase() && p.active !== false);
       const { subtotal } = getCartTotals();
       if (!latest || subtotal < Number(latest.minOrder || 0)) {
-        appliedPromo = null;
-        const msgEl = document.getElementById("voucherMessage");
-        if (!msgEl.classList.contains("hidden")) {
-          msgEl.textContent = "ℹ️ Promo disesuaikan karena total belanja belum memenuhi syarat.";
-          msgEl.className = "text-[11px] mt-1.5 text-amber-700 font-semibold";
-        }
+        appliedVoucher = null;
       } else {
-        appliedPromo = latest;
+        appliedVoucher = latest;
       }
       updateSummaryUI();
     }
@@ -448,7 +539,9 @@
       const slider = document.getElementById("promoBannerSlider");
       const dotsEl = document.getElementById("promoSlideDots");
       const counterEl = document.getElementById("promoSlideCounter");
-      const list = Object.values(promoBanners).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const list = Object.entries(promoBanners)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       stopAutoSlide();
 
@@ -462,15 +555,23 @@
       currentSlideIdx = 0;
       section.classList.remove("hidden");
 
-      slider.innerHTML = list.map((b) => `
-        <div onclick="${b.voucherCode ? `quickApplyVoucher('${b.voucherCode}')` : ''}" class="snap-center shrink-0 w-full bg-white overflow-hidden relative ${b.voucherCode ? 'cursor-pointer' : ''}">
-          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-40 object-cover bg-gray-100" onerror="this.src='https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih'" />
-          <div class="p-2.5 flex items-center justify-between gap-2 bg-white border-t border-gray-100">
-            <span class="text-xs font-extrabold text-gray-800 truncate">${b.title || 'Promo Spesial'}</span>
-            ${b.voucherCode ? `<span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full shrink-0">Pakai: ${b.voucherCode}</span>` : ''}
+      slider.innerHTML = list.map((b) => {
+        const isClaimed = claimedBannerId === b.id;
+        return `
+          <div onclick="openPromoPreview('${b.id}')" class="snap-center shrink-0 w-full bg-white overflow-hidden relative cursor-pointer">
+            <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-40 object-cover bg-gray-100" onerror="this.src='https://placehold.co/600x240/orange/white?text=Promo+Bikin+Nagih'" />
+            <div class="p-2.5 flex items-center justify-between gap-2 bg-white border-t border-gray-100">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-gray-900 truncate">${b.title || 'Promo Spesial'}</div>
+                <div class="text-[10px] text-gray-500 truncate">${getRewardLabel(b)}${Number(b.minOrder || 0) > 0 ? ` • Min. ${formatRp(b.minOrder)}` : ''}</div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${isClaimed ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-700'}">
+                ${isClaimed ? 'Terpakai' : 'Lihat & Pakai'}
+              </span>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       slider.scrollTo({ left: 0, behavior: "auto" });
       updateSlideIndicators();
@@ -482,6 +583,78 @@
         counterEl.textContent = "1/1";
       }
     }
+
+    window.openPromoPreview = (bannerId) => {
+      const b = promoBanners[bannerId];
+      if (!b) return;
+      previewingBannerId = bannerId;
+      stopAutoSlide();
+
+      const reqName = getRequiredMenuLabel(b);
+      const minOrder = Number(b.minOrder || 0);
+      const elig = isBannerEligible(b);
+
+      document.getElementById("modalPromoImg").src = b.image;
+      document.getElementById("modalPromoRewardBadge").textContent = getRewardLabel(b);
+      document.getElementById("modalPromoTitle").textContent = b.title || "Promo Spesial";
+      document.getElementById("modalPromoDesc").textContent = b.description || "Nikmati promo spesial dari Bikin Nagih.";
+      document.getElementById("modalPromoMinOrder").innerHTML = `• Minimal pembelian: <b>${minOrder > 0 ? formatRp(minOrder) : 'Tanpa minimal belanja'}</b>`;
+      document.getElementById("modalPromoReqItem").innerHTML = `• Syarat menu: <b>${reqName ? `Wajib beli ${reqName}` : 'Boleh menu apa saja'}</b>`;
+
+      const statusEl = document.getElementById("modalPromoAutoStatus");
+      if (elig.ok) {
+        statusEl.textContent = "✅ Syarat sudah terpenuhi di keranjang Anda (Auto-Claim aktif).";
+        statusEl.className = "text-[11px] font-bold pt-1 text-emerald-700";
+      } else {
+        statusEl.textContent = `ℹ️ ${elig.reason} Klik "Pakai Promo Sekarang" untuk menyiapkan pesanan.`;
+        statusEl.className = "text-[11px] font-semibold pt-1 text-orange-700";
+      }
+
+      document.getElementById("promoPreviewModal").classList.remove("hidden");
+    };
+
+    window.closePromoPreviewModal = () => {
+      previewingBannerId = null;
+      document.getElementById("promoPreviewModal").classList.add("hidden");
+      if (slideCount > 1) startAutoSlide();
+    };
+
+    window.useSelectedPromo = () => {
+      const b = previewingBannerId ? promoBanners[previewingBannerId] : null;
+      if (!b) return;
+
+      if (!settings.isOpen) {
+        alert("Maaf, toko Bikin Nagih sedang TUTUP sementara.");
+        return;
+      }
+
+      claimedBannerId = previewingBannerId;
+
+      // Jika promo mensyaratkan item tertentu dan belum ada di keranjang, tambahkan otomatis ke keranjang
+      const reqId = b.requiredMenuId || "";
+      if (reqId && menus[reqId] && menus[reqId].available !== false && (!cart[reqId] || cart[reqId].qty <= 0)) {
+        cart[reqId] = { qty: 1, note: "" };
+      }
+
+      closePromoPreviewModal();
+      renderMenu();
+      updateCartUI();
+
+      // Arahkan langsung ke checkout jika sudah ada item di keranjang, atau scroll ke daftar menu jika keranjang kosong
+      const totals = getCartTotals();
+      if (totals.totalQty > 0) {
+        openCheckoutModal();
+      } else {
+        alert("Promo berhasil dipilih! Silakan pilih menu terlebih dahulu.");
+        document.getElementById("menuList")?.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+
+    window.clearClaimedBanner = () => {
+      claimedBannerId = null;
+      renderPromoBanners();
+      updateCartUI();
+    };
 
     function updateSlideIndicators() {
       const dotsEl = document.getElementById("promoSlideDots");
@@ -536,7 +709,7 @@
       if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
         applyVoucher();
       } else {
-        alert(`Kode promo ${code} dipilih! Tambahkan menu ke keranjang lalu tekan "Pakai" saat checkout.`);
+        alert(`Kode voucher ${code} dipilih! Tambahkan menu ke keranjang lalu tekan "Pakai" saat checkout.`);
       }
     };
 
@@ -681,44 +854,117 @@
           subtotal += menus[id].price * c.qty;
         }
       }
-      const isFreeOngkir = subtotal >= Number(settings.minFreeOngkir || 50000);
+
+      const claimedBanner = claimedBannerId ? promoBanners[claimedBannerId] : null;
+      const bannerElig = claimedBanner ? isBannerEligible(claimedBanner) : { ok: false, reason: "" };
+      const isBannerAutoClaimed = Boolean(claimedBanner && bannerElig.ok);
+
+      const freeBySubtotal = subtotal >= Number(settings.minFreeOngkir || 50000);
+      const freeByBanner = isBannerAutoClaimed && claimedBanner.rewardType === "free_ongkir";
+      const isFreeOngkir = freeBySubtotal || freeByBanner;
       const ongkir = totalQty === 0 ? 0 : (isFreeOngkir ? 0 : Number(settings.flatOngkir || 5000));
 
       let discount = 0;
-      if (appliedPromo && subtotal >= Number(appliedPromo.minOrder || 0)) {
-        if (appliedPromo.type === "percent") {
-          discount = Math.round((subtotal * Number(appliedPromo.value || 0)) / 100);
-        } else {
-          discount = Number(appliedPromo.value || 0);
+      let promoLabel = "";
+
+      if (isBannerAutoClaimed) {
+        if (claimedBanner.rewardType === "percent") {
+          discount = Math.round((subtotal * Number(claimedBanner.rewardValue || 0)) / 100);
+        } else if (claimedBanner.rewardType === "nominal") {
+          discount = Number(claimedBanner.rewardValue || 0);
         }
+        promoLabel = claimedBanner.title || "Promo Banner";
+      } else if (appliedVoucher && subtotal >= Number(appliedVoucher.minOrder || 0)) {
+        if (appliedVoucher.type === "percent") {
+          discount = Math.round((subtotal * Number(appliedVoucher.value || 0)) / 100);
+        } else {
+          discount = Number(appliedVoucher.value || 0);
+        }
+        promoLabel = appliedVoucher.code;
       }
 
+      discount = Math.min(subtotal, Math.max(0, discount));
       const grandTotal = Math.max(0, subtotal + ongkir - discount);
-      return { totalQty, subtotal, ongkir, isFreeOngkir, discount, grandTotal };
+
+      return {
+        totalQty,
+        subtotal,
+        ongkir,
+        isFreeOngkir,
+        freeBySubtotal,
+        freeByBanner,
+        discount,
+        promoLabel,
+        claimedBanner,
+        isBannerAutoClaimed,
+        bannerReason: bannerElig.reason,
+        grandTotal
+      };
+    }
+
+    function updateClaimedBannerUI(totals) {
+      const barEl = document.getElementById("activeClaimedBannerBar");
+      const summaryEl = document.getElementById("claimedBannerSummary");
+      const checkoutBox = document.getElementById("checkoutClaimedPromoBox");
+      const checkoutTitle = document.getElementById("checkoutClaimedTitle");
+      const checkoutStatus = document.getElementById("checkoutClaimedStatus");
+
+      if (!totals.claimedBanner) {
+        barEl.classList.add("hidden");
+        checkoutBox.classList.add("hidden");
+        return;
+      }
+
+      const bTitle = totals.claimedBanner.title || "Promo Banner";
+      if (totals.isBannerAutoClaimed) {
+        const benefitText = totals.claimedBanner.rewardType === "free_ongkir"
+          ? "Gratis Ongkir aktif"
+          : `Hemat ${formatRp(totals.discount)}`;
+        summaryEl.textContent = `🎉 Auto-Claim: ${bTitle} (${benefitText})`;
+        barEl.className = "mx-4 mt-2.5 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs";
+        barEl.classList.remove("hidden");
+
+        checkoutBox.classList.remove("hidden");
+        checkoutBox.className = "bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs space-y-1";
+        checkoutTitle.textContent = `🎉 Promo Terklaim: ${bTitle}`;
+        checkoutStatus.textContent = `✅ Syarat terpenuhi (${benefitText}).`;
+        checkoutStatus.className = "text-[11px] font-bold text-emerald-700";
+      } else {
+        summaryEl.textContent = `🎟️ Promo Dipilih: ${bTitle} (${totals.bannerReason})`;
+        barEl.className = "mx-4 mt-2.5 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs";
+        barEl.classList.remove("hidden");
+
+        checkoutBox.classList.remove("hidden");
+        checkoutBox.className = "bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs space-y-1";
+        checkoutTitle.textContent = `🎟️ Promo Dipilih: ${bTitle}`;
+        checkoutStatus.textContent = `⚠️ Belum terpakai otomatis: ${totals.bannerReason}`;
+        checkoutStatus.className = "text-[11px] font-semibold text-amber-800";
+      }
     }
 
     function updateCartUI() {
-      const { totalQty, subtotal } = getCartTotals();
+      const totals = getCartTotals();
       const floatEl = document.getElementById("floatingCart");
+      updateClaimedBannerUI(totals);
 
-      if (totalQty === 0) {
+      if (totals.totalQty === 0) {
         floatEl.classList.add("hidden");
         return;
       }
 
       floatEl.classList.remove("hidden");
-      document.getElementById("cartTotalQty").textContent = totalQty;
-      document.getElementById("cartSubtotalText").textContent = formatRp(subtotal);
+      document.getElementById("cartTotalQty").textContent = totals.totalQty;
+      document.getElementById("cartSubtotalText").textContent = formatRp(totals.subtotal);
 
       const minFree = Number(settings.minFreeOngkir) || 50000;
-      const pct = Math.min(100, Math.round((subtotal / minFree) * 100));
+      const pct = Math.min(100, Math.round((totals.subtotal / minFree) * 100));
       document.getElementById("freeOngkirBar").style.width = pct + "%";
       document.getElementById("freeOngkirPercent").textContent = pct + "%";
 
-      if (subtotal >= minFree) {
+      if (totals.isFreeOngkir) {
         document.getElementById("freeOngkirProgressText").innerHTML = "🎉 Selamat! Anda dapat <b>GRATIS ONGKIR</b>";
       } else {
-        const diff = minFree - subtotal;
+        const diff = minFree - totals.subtotal;
         document.getElementById("freeOngkirProgressText").innerHTML = `Tambah <b>${formatRp(diff)}</b> lagi untuk Gratis Ongkir!`;
       }
     }
@@ -768,21 +1014,22 @@
     }
 
     function updateSummaryUI() {
-      const { subtotal, ongkir, isFreeOngkir, discount, grandTotal } = getCartTotals();
-      document.getElementById("summarySubtotal").textContent = formatRp(subtotal);
-      document.getElementById("summaryOngkir").innerHTML = isFreeOngkir
+      const totals = getCartTotals();
+      updateClaimedBannerUI(totals);
+      document.getElementById("summarySubtotal").textContent = formatRp(totals.subtotal);
+      document.getElementById("summaryOngkir").innerHTML = totals.isFreeOngkir
         ? `<span class="text-emerald-600 font-extrabold">GRATIS</span>`
-        : formatRp(ongkir);
+        : formatRp(totals.ongkir);
 
       const discRow = document.getElementById("summaryDiscountRow");
-      if (discount > 0) {
+      if (totals.discount > 0) {
         discRow.classList.remove("hidden");
-        document.getElementById("summaryDiscount").textContent = "- " + formatRp(discount);
+        document.getElementById("summaryDiscount").textContent = "- " + formatRp(totals.discount);
       } else {
         discRow.classList.add("hidden");
       }
 
-      document.getElementById("summaryGrandTotal").textContent = formatRp(grandTotal);
+      document.getElementById("summaryGrandTotal").textContent = formatRp(totals.grandTotal);
     }
 
     window.applyVoucher = () => {
@@ -791,8 +1038,8 @@
       msgEl.classList.remove("hidden");
 
       if (!code) {
-        appliedPromo = null;
-        msgEl.textContent = "Masukkan kode promo terlebih dahulu.";
+        appliedVoucher = null;
+        msgEl.textContent = "Masukkan kode voucher terlebih dahulu.";
         msgEl.className = "text-[11px] mt-1.5 text-red-600 font-semibold";
         updateSummaryUI();
         return;
@@ -802,15 +1049,15 @@
       const { subtotal } = getCartTotals();
 
       if (!found) {
-        appliedPromo = null;
-        msgEl.textContent = "❌ Kode promo tidak ditemukan atau sudah berakhir.";
+        appliedVoucher = null;
+        msgEl.textContent = "❌ Kode voucher tidak ditemukan atau sudah berakhir.";
         msgEl.className = "text-[11px] mt-1.5 text-red-600 font-semibold";
       } else if (subtotal < Number(found.minOrder || 0)) {
-        appliedPromo = null;
+        appliedVoucher = null;
         msgEl.textContent = `⚠️ Minimal belanja ${formatRp(found.minOrder)} untuk kode ini.`;
         msgEl.className = "text-[11px] mt-1.5 text-amber-600 font-semibold";
       } else {
-        appliedPromo = found;
+        appliedVoucher = found;
         const label = found.type === "percent" ? `${found.value}%` : formatRp(found.value);
         msgEl.textContent = `🎉 Selamat! Anda mendapat promo ${found.code} (${label} off).`;
         msgEl.className = "text-[11px] mt-1.5 text-emerald-700 font-bold";
@@ -875,7 +1122,8 @@
         subtotal: totals.subtotal,
         ongkir: totals.ongkir,
         discount: totals.discount,
-        voucherCode: appliedPromo ? appliedPromo.code : "",
+        voucherCode: appliedVoucher && !totals.isBannerAutoClaimed ? appliedVoucher.code : "",
+        claimedPromoTitle: totals.isBannerAutoClaimed ? (totals.claimedBanner.title || "Promo Banner") : "",
         grandTotal: totals.grandTotal,
         status: "Menunggu Konfirmasi",
         createdAt: Date.now()
@@ -904,8 +1152,12 @@
           if (it.note && it.note !== "-") waText += `   _Catatan: ${it.note}_\n`;
         });
         waText += `\nSubtotal: ${formatRp(totals.subtotal)}\n`;
-        waText += `Ongkir: ${totals.ongkir === 0 ? "GRATIS" : formatRp(totals.ongkir)}\n`;
-        if (totals.discount > 0) waText += `Diskon (${appliedPromo.code}): -${formatRp(totals.discount)}\n`;
+        waText += `Ongkir: ${totals.ongkir === 0 ? "GRATIS ONGKIR" : formatRp(totals.ongkir)}\n`;
+        if (totals.discount > 0) {
+          waText += `Promo (${totals.promoLabel || "Diskon"}): -${formatRp(totals.discount)}\n`;
+        } else if (totals.isBannerAutoClaimed) {
+          waText += `Promo Terpakai: *${totals.claimedBanner.title}*\n`;
+        }
         waText += `*TOTAL BAYAR: ${formatRp(totals.grandTotal)}*\n`;
         waText += `Pembayaran: *${payment}*\n`;
         if (payment === "QRIS / Transfer Bank") {
@@ -913,10 +1165,12 @@
         }
 
         cart = {};
-        appliedPromo = null;
+        appliedVoucher = null;
+        claimedBannerId = null;
         clearProofUpload();
         document.getElementById("voucherInput").value = "";
         document.getElementById("voucherMessage").classList.add("hidden");
+        renderPromoBanners();
         renderMenu();
         updateCartUI();
         closeCheckoutModal();
@@ -970,22 +1224,29 @@
         "Dibatalkan": "bg-red-100 text-red-800"
       };
 
-      listEl.innerHTML = myOrders.map(o => `
-        <div class="border border-gray-200 rounded-2xl p-3.5 bg-gray-50 space-y-2">
-          <div class="flex justify-between items-center">
-            <span class="font-extrabold text-xs text-gray-900">${o.orderCode}</span>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${statusColors[o.status] || 'bg-gray-200'}">${o.status}</span>
+      listEl.innerHTML = myOrders.map(o => {
+        const promoName = o.claimedPromoTitle || o.voucherCode || "";
+        return `
+          <div class="border border-gray-200 rounded-2xl p-3.5 bg-gray-50 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-extrabold text-xs text-gray-900">${o.orderCode}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${statusColors[o.status] || 'bg-gray-200'}">${o.status}</span>
+            </div>
+            <div class="text-[11px] text-gray-600 space-y-0.5">
+              ${(o.items || []).map(i => `<div>• ${i.name} (${i.qty}x)</div>`).join("")}
+            </div>
+            ${Number(o.discount || 0) > 0 || Number(o.ongkir || 0) === 0 ? `
+              <div class="text-[11px] font-bold text-emerald-700">
+                🎉 ${promoName ? `${promoName} ` : ''}${Number(o.discount || 0) > 0 ? `(-${formatRp(o.discount)}) ` : ''}${Number(o.ongkir || 0) === 0 ? '• Gratis Ongkir' : ''}
+              </div>
+            ` : ''}
+            <div class="border-t pt-2 flex justify-between items-center text-xs">
+              <span class="text-gray-500">${new Date(o.createdAt).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})} WIB</span>
+              <span class="font-extrabold text-orange-600">${formatRp(o.grandTotal)}</span>
+            </div>
           </div>
-          <div class="text-[11px] text-gray-600 space-y-0.5">
-            ${(o.items || []).map(i => `<div>• ${i.name} (${i.qty}x)</div>`).join("")}
-          </div>
-          ${Number(o.discount || 0) > 0 ? `<div class="text-[11px] font-bold text-emerald-700">🎉 Promo ${o.voucherCode || 'Diskon'} diterapkan (-${formatRp(o.discount)})</div>` : ''}
-          <div class="border-t pt-2 flex justify-between items-center text-xs">
-            <span class="text-gray-500">${new Date(o.createdAt).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})} WIB</span>
-            <span class="font-extrabold text-orange-600">${formatRp(o.grandTotal)}</span>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
   </script>
 </body>
