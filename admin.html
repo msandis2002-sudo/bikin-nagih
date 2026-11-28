@@ -9,6 +9,17 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none !important;
+      }
+    }
   </style>
 </head>
 <body class="max-w-lg mx-auto bg-slate-100 min-h-screen pb-24">
@@ -29,7 +40,7 @@
 
   <!-- Header Admin -->
   <header class="bg-slate-900 text-white p-4 sticky top-0 z-30 shadow-md">
-    <div class="flex justify-between items-center">
+    <div class="flex justify-between items-center gap-2">
       <div>
         <h1 class="font-extrabold text-base flex items-center gap-2">
           <span>🔥 Admin Bikin Nagih</span>
@@ -37,9 +48,14 @@
         </h1>
         <p class="text-[11px] text-slate-400">Sinkronisasi Real-time ke HP Pembeli</p>
       </div>
-      <button onclick="toggleStoreStatus()" id="btnStoreToggle" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-white shadow">
-        TOKO BUKA
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button onclick="lockAdminSession()" title="Kunci PIN" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+        <button onclick="toggleStoreStatus()" id="btnStoreToggle" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-white shadow">
+          TOKO BUKA
+        </button>
+      </div>
     </div>
 
     <!-- Ringkasan Omzet Hari Ini -->
@@ -112,9 +128,9 @@
 
     <!-- TAB 3: PROMO, REKENING, QRIS & PENGATURAN -->
     <section id="tabPromos" class="hidden space-y-4">
-      <!-- Pengaturan Ongkir & Teks Singkat -->
+      <!-- Pengaturan Ongkir, Titik Toko & Teks Singkat -->
       <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
-        <h2 class="font-extrabold text-sm text-slate-800">🚚 Ongkir & Info Singkat</h2>
+        <h2 class="font-extrabold text-sm text-slate-800">🚚 Ongkir, Titik Toko & Info Singkat</h2>
         <div>
           <label class="text-[11px] font-bold text-slate-600">Teks Info Singkat Header Pembeli</label>
           <input type="text" id="setBannerText" class="mt-1 w-full px-3 py-2 text-xs border rounded-xl" />
@@ -129,13 +145,23 @@
             <input type="number" id="setMinFree" class="mt-1 w-full px-3 py-2 text-xs border rounded-xl" />
           </div>
         </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-700">Koordinat Titik Toko (untuk Promo per KM)</span>
+            <button type="button" onclick="useCurrentStoreLocation()" class="text-[10px] font-bold bg-blue-600 text-white px-2 py-1 rounded-lg">Ambil Lokasi Saat Ini</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" step="any" id="setStoreLat" placeholder="Latitude (misal: -6.9175)" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white" />
+            <input type="number" step="any" id="setStoreLng" placeholder="Longitude (misal: 107.6191)" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white" />
+          </div>
+        </div>
         <button onclick="saveSettings()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Update Pengaturan Toko</button>
       </div>
 
       <!-- Kelola Promo Banner Auto-Claim & Syarat -->
       <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
         <h2 class="font-extrabold text-sm text-slate-800">🖼️ Buat Promo Banner (Auto-Claim)</h2>
-        <input type="text" id="bannerTitle" placeholder="Judul Promo (misal: Paket Hemat Ayam + Es Kopi)" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+        <input type="text" id="bannerTitle" placeholder="Judul Promo (misal: Diskon Jarak / Promo Cikalong)" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
         <textarea id="bannerDesc" rows="2" placeholder="Deskripsi promo & keuntungan untuk pembeli..." class="w-full px-3 py-2 text-xs border rounded-xl"></textarea>
 
         <div class="grid grid-cols-2 gap-2">
@@ -154,15 +180,56 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] font-bold text-slate-600 block mb-1">Jenis Manfaat Promo</label>
-            <select id="bannerRewardType" class="w-full px-3 py-2 text-xs border rounded-xl bg-white">
+            <select id="bannerRewardType" onchange="toggleBannerRewardFields()" class="w-full px-3 py-2 text-xs border rounded-xl bg-white">
               <option value="nominal">Potongan Rupiah (Rp)</option>
               <option value="percent">Diskon Persen (%)</option>
               <option value="free_ongkir">Gratis Ongkir</option>
+              <option value="per_km">Potongan Jarak per KM</option>
+              <option value="per_area">Promo per Daerah</option>
             </select>
           </div>
-          <div>
-            <label class="text-[10px] font-bold text-slate-600 block mb-1">Nilai Diskon (Rp / %)</label>
+          <div id="bannerRewardValueWrap">
+            <label id="bannerRewardValueLabel" class="text-[10px] font-bold text-slate-600 block mb-1">Nilai Diskon (Rp / %)</label>
             <input type="number" id="bannerRewardValue" placeholder="Contoh: 5000 atau 15" class="w-full px-3 py-2 text-xs border rounded-xl" />
+          </div>
+        </div>
+
+        <!-- Opsi Tambahan untuk Jarak per KM -->
+        <div id="bannerKmFields" class="hidden bg-blue-50/70 border border-blue-200 rounded-xl p-2.5 space-y-2">
+          <div class="text-[11px] font-extrabold text-blue-900">📏 Pengaturan Promo Jarak per KM</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-700 block mb-0.5">Potongan per KM (Rp)</label>
+              <input type="number" id="bannerRatePerKm" placeholder="misal: 2000" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-700 block mb-0.5">Jarak Maksimal (KM)</label>
+              <input type="number" step="0.1" id="bannerMaxKm" placeholder="misal: 10 (0 = bebas)" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white" />
+            </div>
+          </div>
+          <p class="text-[10px] text-blue-800">Pastikan titik koordinat toko sudah diisi di pengaturan atas & pembeli menyematkan lokasi GPS.</p>
+        </div>
+
+        <!-- Opsi Tambahan untuk Promo per Daerah -->
+        <div id="bannerAreaFields" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 space-y-2">
+          <div class="text-[11px] font-extrabold text-emerald-900">🗺️ Pengaturan Promo per Daerah</div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-700 block mb-0.5">Nama Daerah / Kecamatan / Desa *</label>
+            <input type="text" id="bannerTargetArea" placeholder="misal: Cikalong, Ciamis, Kawali" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-700 block mb-0.5">Bentuk Manfaat Daerah</label>
+              <select id="bannerAreaBenefitType" onchange="toggleAreaBenefitValue()" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white">
+                <option value="nominal">Potongan Rupiah (Rp)</option>
+                <option value="percent">Diskon Persen (%)</option>
+                <option value="free_ongkir">Gratis Ongkir</option>
+              </select>
+            </div>
+            <div id="bannerAreaBenefitValWrap">
+              <label class="text-[10px] font-bold text-slate-700 block mb-0.5">Nilai Manfaat</label>
+              <input type="number" id="bannerAreaBenefitValue" placeholder="misal: 5000 atau 10" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white" />
+            </div>
           </div>
         </div>
 
@@ -224,6 +291,31 @@
 
   </main>
 
+  <!-- Modal Struk Pembelian Admin -->
+  <div id="receiptModal" onclick="closeReceiptModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white max-w-sm w-full rounded-2xl p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div id="receiptPrintArea" class="bg-white text-slate-900 font-mono text-xs space-y-2 border border-dashed border-slate-300 p-3.5 rounded-xl">
+        <div class="text-center border-b border-dashed border-slate-300 pb-2">
+          <div class="font-extrabold text-sm">🔥 BIKIN NAGIH</div>
+          <div class="text-[10px] text-slate-500">STRUK PEMBELIAN RESMI</div>
+          <div id="rcpCodeDate" class="text-[10px] text-slate-600 mt-1"></div>
+        </div>
+        <div id="rcpCustomer" class="text-[11px] space-y-0.5 border-b border-dashed border-slate-300 pb-2"></div>
+        <div id="rcpItems" class="space-y-1.5 border-b border-dashed border-slate-300 pb-2"></div>
+        <div id="rcpTotals" class="text-[11px] space-y-1"></div>
+        <div class="text-center border-t border-dashed border-slate-300 pt-2 text-[10px] text-slate-500">
+          Terima kasih telah memesan di Bikin Nagih!
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="window.print()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Cetak Struk
+        </button>
+        <button onclick="closeReceiptModal()" class="bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Viewer Foto Bukti Transfer -->
   <div id="proofViewerModal" onclick="closeProofViewer()" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white max-w-sm w-full rounded-2xl p-4 space-y-3 shadow-2xl">
@@ -274,6 +366,7 @@
     const db = getDatabase(app);
 
     const ADMIN_PIN = "1234";
+    const AUTH_KEY = "bn_admin_unlocked_v1";
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
     let currentSettings = {
@@ -281,6 +374,8 @@
       flatOngkir: 5000,
       minFreeOngkir: 50000,
       bannerText: "",
+      storeLat: "",
+      storeLng: "",
       bankName: "",
       bankAccount: "",
       bankHolder: "",
@@ -292,6 +387,77 @@
     let menuImageBase64 = "";
     let qrisImageBase64 = "";
     let promoBannerBase64 = "";
+
+    function syncPinScreenWithSession() {
+      const unlocked = sessionStorage.getItem(AUTH_KEY) === "1";
+      document.getElementById("loginScreen").classList.toggle("hidden", unlocked);
+    }
+    syncPinScreenWithSession();
+
+    window.verifyPin = () => {
+      const val = document.getElementById("pinInput").value;
+      if (val === ADMIN_PIN) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        document.getElementById("pinInput").value = "";
+        document.getElementById("loginScreen").classList.add("hidden");
+        playNotifSound();
+      } else {
+        alert("PIN Salah!");
+      }
+    };
+
+    window.lockAdminSession = () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById("pinInput").value = "";
+      document.getElementById("loginScreen").classList.remove("hidden");
+    };
+
+    window.openReceiptModal = (orderId) => {
+      const o = ordersMap[orderId];
+      if (!o) return;
+      const dt = o.createdAt ? new Date(o.createdAt).toLocaleString("id-ID") : "-";
+      const items = Array.isArray(o.items) ? o.items : [];
+      const hasFreeOngkir = Number(o.ongkir || 0) === 0 && Number(o.subtotal || 0) > 0;
+      const promoUsedTitle = o.claimedPromoTitle || o.voucherCode || "";
+      const discountVal = Number(o.discount || 0);
+
+      document.getElementById("rcpCodeDate").textContent = `Order: ${o.orderCode} • ${dt}`;
+      document.getElementById("rcpCustomer").innerHTML = `
+        <div>Pembeli: <b>${o.customerName}</b> (${o.customerPhone || '-'})</div>
+        <div>Alamat: ${o.address || '-'}</div>
+        ${o.distanceKm ? `<div>Jarak: <b>${Number(o.distanceKm).toFixed(1)} KM</b></div>` : ''}
+        <div>Status: <b>${o.status}</b></div>
+      `;
+
+      document.getElementById("rcpItems").innerHTML = items.length === 0
+        ? `<div class="text-red-600">Tidak ada item</div>`
+        : items.map((i, idx) => `
+          <div>
+            <div class="flex justify-between font-bold">
+              <span>${idx + 1}. ${i.name} (${i.qty}x)</span>
+              <span>${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span>
+            </div>
+            <div class="text-[10px] text-slate-500">@ ${formatRp(i.price)}${i.note && i.note !== '-' ? ` • Cat: ${i.note}` : ''}</div>
+          </div>
+        `).join("");
+
+      document.getElementById("rcpTotals").innerHTML = `
+        <div class="flex justify-between"><span>Subtotal</span><span>${formatRp(o.subtotal)}</span></div>
+        <div class="flex justify-between"><span>Ongkir</span><span>${hasFreeOngkir ? 'GRATIS ONGKIR' : formatRp(o.ongkir)}</span></div>
+        ${promoUsedTitle ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Promo</span><span>${promoUsedTitle}</span></div>` : ''}
+        ${discountVal > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Diskon</span><span>- ${formatRp(discountVal)}</span></div>` : ''}
+        <div class="flex justify-between font-extrabold text-xs border-t border-dashed border-slate-300 pt-1">
+          <span>TOTAL (${o.paymentMethod})</span>
+          <span>${formatRp(o.grandTotal)}</span>
+        </div>
+      `;
+
+      document.getElementById("receiptModal").classList.remove("hidden");
+    };
+
+    window.closeReceiptModal = () => {
+      document.getElementById("receiptModal").classList.add("hidden");
+    };
 
     function compressImage(file, maxWidth = 800, quality = 0.75) {
       return new Promise((resolve, reject) => {
@@ -456,16 +622,6 @@
       } catch (e) {}
     };
 
-    window.verifyPin = () => {
-      const val = document.getElementById("pinInput").value;
-      if (val === ADMIN_PIN) {
-        document.getElementById("loginScreen").classList.add("hidden");
-        playNotifSound();
-      } else {
-        alert("PIN Salah!");
-      }
-    };
-
     window.switchTab = (tab) => {
       ["Orders", "Menus", "Promos"].forEach(t => {
         document.getElementById("tab" + t).classList.toggle("hidden", t !== tab);
@@ -474,6 +630,45 @@
           ? "flex flex-col items-center text-orange-600 font-bold text-xs"
           : "flex flex-col items-center text-slate-400 font-semibold text-xs";
       });
+    };
+
+    window.useCurrentStoreLocation = () => {
+      if (!navigator.geolocation) {
+        alert("GPS tidak didukung di browser ini.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("setStoreLat").value = pos.coords.latitude;
+          document.getElementById("setStoreLng").value = pos.coords.longitude;
+          alert("✅ Koordinat toko berhasil diambil! Jangan lupa klik Update Pengaturan Toko.");
+        },
+        () => alert("Gagal mengambil lokasi GPS toko.")
+      );
+    };
+
+    window.toggleBannerRewardFields = () => {
+      const type = document.getElementById("bannerRewardType").value;
+      const valWrap = document.getElementById("bannerRewardValueWrap");
+      const valLabel = document.getElementById("bannerRewardValueLabel");
+      const kmBox = document.getElementById("bannerKmFields");
+      const areaBox = document.getElementById("bannerAreaFields");
+
+      valWrap.classList.toggle("hidden", type === "free_ongkir" || type === "per_km" || type === "per_area");
+      kmBox.classList.toggle("hidden", type !== "per_km");
+      areaBox.classList.toggle("hidden", type !== "per_area");
+
+      if (type === "percent") {
+        valLabel.textContent = "Nilai Diskon (%)";
+      } else if (type === "nominal") {
+        valLabel.textContent = "Potongan Rupiah (Rp)";
+      }
+      toggleAreaBenefitValue();
+    };
+
+    window.toggleAreaBenefitValue = () => {
+      const areaType = document.getElementById("bannerAreaBenefitType").value;
+      document.getElementById("bannerAreaBenefitValWrap").classList.toggle("hidden", areaType === "free_ongkir");
     };
 
     onValue(ref(db, "settings"), (snap) => {
@@ -489,6 +684,8 @@
       document.getElementById("setBannerText").value = currentSettings.bannerText || "";
       document.getElementById("setFlatOngkir").value = currentSettings.flatOngkir ?? 5000;
       document.getElementById("setMinFree").value = currentSettings.minFreeOngkir ?? 50000;
+      document.getElementById("setStoreLat").value = currentSettings.storeLat ?? "";
+      document.getElementById("setStoreLng").value = currentSettings.storeLng ?? "";
 
       document.getElementById("setBankName").value = currentSettings.bankName || "";
       document.getElementById("setBankAccount").value = currentSettings.bankAccount || "";
@@ -505,9 +702,11 @@
       update(ref(db, "settings"), {
         bannerText: document.getElementById("setBannerText").value.trim(),
         flatOngkir: Number(document.getElementById("setFlatOngkir").value) || 0,
-        minFreeOngkir: Number(document.getElementById("setMinFree").value) || 0
+        minFreeOngkir: Number(document.getElementById("setMinFree").value) || 0,
+        storeLat: document.getElementById("setStoreLat").value.trim(),
+        storeLng: document.getElementById("setStoreLng").value.trim()
       });
-      alert("✅ Pengaturan ongkir & info toko berhasil diperbarui!");
+      alert("✅ Pengaturan ongkir, titik toko & info toko berhasil diperbarui!");
     };
 
     window.savePaymentInfo = () => {
@@ -534,6 +733,16 @@
     function formatRewardBadge(b) {
       if (b.rewardType === "free_ongkir") return "Gratis Ongkir";
       if (b.rewardType === "percent") return `Diskon ${b.rewardValue || 0}%`;
+      if (b.rewardType === "per_km") {
+        const maxTxt = Number(b.maxKm || 0) > 0 ? ` (maks. ${b.maxKm} KM)` : "";
+        return `Diskon ${formatRp(b.ratePerKm || 0)}/KM${maxTxt}`;
+      }
+      if (b.rewardType === "per_area") {
+        const areaBenefit = b.areaBenefitType === "free_ongkir"
+          ? "Gratis Ongkir"
+          : (b.areaBenefitType === "percent" ? `Diskon ${b.areaBenefitValue || 0}%` : `Potongan ${formatRp(b.areaBenefitValue || 0)}`);
+        return `Daerah ${b.targetArea || '-'}: ${areaBenefit}`;
+      }
       return `Potongan ${formatRp(b.rewardValue || 0)}`;
     }
 
@@ -577,7 +786,12 @@
       const requiredMenuId = document.getElementById("bannerRequiredMenu").value;
       const requiredMenuName = requiredMenuId && menus[requiredMenuId] ? menus[requiredMenuId].name : "";
       const rewardType = document.getElementById("bannerRewardType").value;
-      const rewardValue = rewardType === "free_ongkir" ? 0 : (Number(document.getElementById("bannerRewardValue").value) || 0);
+      const rewardValue = Number(document.getElementById("bannerRewardValue").value) || 0;
+      const ratePerKm = Number(document.getElementById("bannerRatePerKm").value) || 0;
+      const maxKm = Number(document.getElementById("bannerMaxKm").value) || 0;
+      const targetArea = document.getElementById("bannerTargetArea").value.trim();
+      const areaBenefitType = document.getElementById("bannerAreaBenefitType").value;
+      const areaBenefitValue = Number(document.getElementById("bannerAreaBenefitValue").value) || 0;
       const urlVal = document.getElementById("promoBannerUrl").value.trim();
       const finalImage = promoBannerBase64 || urlVal;
 
@@ -586,7 +800,23 @@
         return;
       }
 
-      if (rewardType !== "free_ongkir" && rewardValue <= 0) {
+      if (rewardType === "per_km" && ratePerKm <= 0) {
+        alert("Masukkan nominal potongan per KM terlebih dahulu!");
+        return;
+      }
+
+      if (rewardType === "per_area") {
+        if (!targetArea) {
+          alert("Masukkan nama daerah untuk promo per daerah!");
+          return;
+        }
+        if (areaBenefitType !== "free_ongkir" && areaBenefitValue <= 0) {
+          alert("Masukkan nilai manfaat untuk promo per daerah!");
+          return;
+        }
+      }
+
+      if ((rewardType === "nominal" || rewardType === "percent") && rewardValue <= 0) {
         alert("Masukkan nilai diskon/potongan promo terlebih dahulu!");
         return;
       }
@@ -599,6 +829,11 @@
         requiredMenuName,
         rewardType,
         rewardValue,
+        ratePerKm,
+        maxKm,
+        targetArea,
+        areaBenefitType,
+        areaBenefitValue,
         image: finalImage,
         createdAt: Date.now()
       });
@@ -608,6 +843,10 @@
       document.getElementById("bannerMinOrder").value = "";
       document.getElementById("bannerRequiredMenu").value = "";
       document.getElementById("bannerRewardValue").value = "";
+      document.getElementById("bannerRatePerKm").value = "";
+      document.getElementById("bannerMaxKm").value = "";
+      document.getElementById("bannerTargetArea").value = "";
+      document.getElementById("bannerAreaBenefitValue").value = "";
       clearPromoBannerImage();
       alert("✅ Promo banner berhasil ditambahkan & otomatis tampil di beranda pembeli!");
     };
@@ -655,8 +894,8 @@
 
         return `
           <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-slate-200 space-y-2.5">
-            <div class="flex justify-between items-start">
-              <div>
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-extrabold text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${o.orderCode}</span>
                   ${promoUsedTitle ? `<span class="font-bold text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">Promo: ${promoUsedTitle}</span>` : ''}
@@ -665,11 +904,17 @@
                 <h3 class="font-extrabold text-sm text-slate-900 mt-1">${o.customerName}</h3>
                 <p class="text-[11px] text-slate-600 font-medium">${o.customerPhone || '-'}</p>
                 <p class="text-[11px] text-slate-500">${o.address}</p>
+                ${o.distanceKm ? `<p class="text-[11px] text-blue-700 font-bold">Jarak: ${Number(o.distanceKm).toFixed(1)} KM</p>` : ''}
                 ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="text-[11px] text-blue-600 font-bold underline"><i class="fa-solid fa-location-dot"></i> Buka Google Maps</a>` : ''}
               </div>
-              <a href="https://wa.me/${String(o.customerPhone || '').replace(/^0/, '62')}" target="_blank" class="bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0">
-                <i class="fa-brands fa-whatsapp"></i> Chat
-              </a>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <a href="https://wa.me/${String(o.customerPhone || '').replace(/^0/, '62')}" target="_blank" class="bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-xl text-xs font-bold text-center">
+                  <i class="fa-brands fa-whatsapp"></i> Chat
+                </a>
+                <button type="button" onclick="openReceiptModal('${o.id}')" class="bg-slate-900 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-center">
+                  <i class="fa-solid fa-receipt mr-1"></i>Struk
+                </button>
+              </div>
             </div>
 
             <!-- Info Promo & Gratis Ongkir yang Didapat Pembeli -->
