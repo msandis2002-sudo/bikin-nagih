@@ -112,11 +112,11 @@
 
     <!-- TAB 3: PROMO, REKENING, QRIS & PENGATURAN -->
     <section id="tabPromos" class="hidden space-y-4">
-      <!-- Pengaturan Ongkir & Banner -->
+      <!-- Pengaturan Ongkir & Teks Singkat -->
       <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
-        <h2 class="font-extrabold text-sm text-slate-800">🚚 Ongkir & Banner Promo</h2>
+        <h2 class="font-extrabold text-sm text-slate-800">🚚 Ongkir & Info Singkat</h2>
         <div>
-          <label class="text-[11px] font-bold text-slate-600">Teks Banner Berjalan di Atas Aplikasi Pembeli</label>
+          <label class="text-[11px] font-bold text-slate-600">Teks Info Singkat Header Pembeli</label>
           <input type="text" id="setBannerText" class="mt-1 w-full px-3 py-2 text-xs border rounded-xl" />
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -130,6 +130,27 @@
           </div>
         </div>
         <button onclick="saveSettings()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Update Pengaturan Toko</button>
+      </div>
+
+      <!-- Kelola Banner Promo Bergambar (Gaya Shopee) -->
+      <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
+        <h2 class="font-extrabold text-sm text-slate-800">🖼️ Promo Banner Bergambar di Beranda</h2>
+        <input type="text" id="bannerTitle" placeholder="Judul Promo (misal: Paket Hemat Makan Siang)" class="w-full px-3 py-2 text-xs border rounded-xl" />
+        <input type="text" id="bannerVoucherCode" placeholder="Kode Voucher terkait (opsional, misal: NAGIH10)" class="uppercase w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300 space-y-2">
+          <label class="text-[11px] font-bold text-slate-700 block">📷 Upload Foto Banner Promo *</label>
+          <input type="file" id="promoBannerFile" accept="image/*" onchange="handlePromoBannerUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-100 file:text-orange-700" />
+          <input type="url" id="promoBannerUrl" oninput="previewPromoBannerUrl()" placeholder="Atau tempel link URL foto banner" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+          <div id="promoBannerPreviewBox" class="hidden space-y-1.5 pt-1">
+            <img id="promoBannerPreviewImg" src="" alt="Preview Promo" class="w-full h-28 rounded-xl object-cover border bg-white" />
+            <button type="button" onclick="clearPromoBannerImage()" class="text-[11px] text-red-600 font-bold underline">Hapus Foto Banner</button>
+          </div>
+        </div>
+
+        <button onclick="addPromoBanner()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs">Tambahkan ke Beranda Pembeli</button>
+
+        <div id="adminPromoBannersList" class="space-y-2.5 pt-2 border-t"></div>
       </div>
 
       <!-- Pengaturan Nomor Rekening & QRIS -->
@@ -227,8 +248,9 @@
     let knownOrderCount = null;
     let menuImageBase64 = "";
     let qrisImageBase64 = "";
+    let promoBannerBase64 = "";
 
-    function compressImage(file, maxWidth = 600, quality = 0.72) {
+    function compressImage(file, maxWidth = 720, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -289,6 +311,47 @@
       document.getElementById("menuImage").value = "";
       document.getElementById("menuImageFile").value = "";
       setMenuPreview("");
+    };
+
+    function setPromoBannerPreview(src) {
+      const box = document.getElementById("promoBannerPreviewBox");
+      const img = document.getElementById("promoBannerPreviewImg");
+      if (src) {
+        img.src = src;
+        box.classList.remove("hidden");
+      } else {
+        img.src = "";
+        box.classList.add("hidden");
+      }
+    }
+
+    window.handlePromoBannerUpload = async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        promoBannerBase64 = await compressImage(file, 800, 0.75);
+        document.getElementById("promoBannerUrl").value = "";
+        setPromoBannerPreview(promoBannerBase64);
+      } catch (err) {
+        alert("Gagal memproses foto banner promo.");
+      }
+    };
+
+    window.previewPromoBannerUrl = () => {
+      const url = document.getElementById("promoBannerUrl").value.trim();
+      if (url) {
+        promoBannerBase64 = "";
+        setPromoBannerPreview(url);
+      } else if (!promoBannerBase64) {
+        setPromoBannerPreview("");
+      }
+    };
+
+    window.clearPromoBannerImage = () => {
+      promoBannerBase64 = "";
+      document.getElementById("promoBannerUrl").value = "";
+      document.getElementById("promoBannerFile").value = "";
+      setPromoBannerPreview("");
     };
 
     function setQrisPreview(src) {
@@ -388,7 +451,7 @@
         flatOngkir: Number(document.getElementById("setFlatOngkir").value) || 0,
         minFreeOngkir: Number(document.getElementById("setMinFree").value) || 0
       });
-      alert("✅ Pengaturan ongkir & banner berhasil diperbarui ke aplikasi pembeli!");
+      alert("✅ Pengaturan ongkir & info toko berhasil diperbarui!");
     };
 
     window.savePaymentInfo = () => {
@@ -399,6 +462,57 @@
         qrisImage: qrisImageBase64
       });
       alert("✅ Nomor rekening & QRIS berhasil disimpan ke aplikasi pembeli!");
+    };
+
+    // Kelola Banner Promo Bergambar
+    onValue(ref(db, "promoBanners"), (snap) => {
+      const data = snap.val() || {};
+      const entries = Object.entries(data);
+      const container = document.getElementById("adminPromoBannersList");
+
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Belum ada banner promo bergambar.</p>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([id, b]) => `
+        <div class="bg-slate-50 p-2.5 rounded-xl border flex items-center gap-2.5">
+          <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-16 h-12 rounded-lg object-cover border bg-white shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="text-xs font-extrabold text-slate-900 truncate">${b.title || 'Promo Spesial'}</h4>
+            ${b.voucherCode ? `<span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">Kode: ${b.voucherCode}</span>` : `<span class="text-[10px] text-slate-400">Tanpa kode</span>`}
+          </div>
+          <button onclick="deletePromoBanner('${id}')" class="text-red-500 p-2"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join("");
+    });
+
+    window.addPromoBanner = () => {
+      const title = document.getElementById("bannerTitle").value.trim();
+      const voucherCode = document.getElementById("bannerVoucherCode").value.trim().toUpperCase();
+      const urlVal = document.getElementById("promoBannerUrl").value.trim();
+      const finalImage = promoBannerBase64 || urlVal;
+
+      if (!finalImage) {
+        alert("Silakan upload foto atau masukkan link URL gambar promo terlebih dahulu!");
+        return;
+      }
+
+      set(push(ref(db, "promoBanners")), {
+        title: title || "Promo Spesial Bikin Nagih",
+        voucherCode,
+        image: finalImage,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("bannerTitle").value = "";
+      document.getElementById("bannerVoucherCode").value = "";
+      clearPromoBannerImage();
+      alert("✅ Banner promo berhasil ditambahkan ke beranda pembeli!");
+    };
+
+    window.deletePromoBanner = (id) => {
+      if (confirm("Hapus banner promo ini?")) remove(ref(db, `promoBanners/${id}`));
     };
 
     onValue(ref(db, "orders"), (snap) => {
@@ -469,6 +583,15 @@
                 <span class="text-orange-600">${formatRp(o.grandTotal)}</span>
               </div>
             </div>
+
+            ${o.paymentProof ? `
+              <div class="bg-emerald-50/70 border border-emerald-200 p-2.5 rounded-xl space-y-1.5">
+                <span class="text-[11px] font-bold text-emerald-800 block"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Bukti Transfer / QRIS:</span>
+                <a href="${o.paymentProof}" target="_blank">
+                  <img src="${o.paymentProof}" alt="Bukti Pembayaran" class="w-32 h-32 object-cover rounded-xl border bg-white" />
+                </a>
+              </div>
+            ` : ''}
 
             <div class="flex items-center justify-between gap-2 pt-1">
               <select onchange="updateOrderStatus('${o.id}', this.value)" class="flex-1 text-xs font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white">
