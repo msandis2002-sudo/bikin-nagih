@@ -8,170 +8,51 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
-    @media print {
-      body * { visibility: hidden; }
-      #courierReceiptArea, #courierReceiptArea * { visibility: visible; }
-      #courierReceiptArea {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100%;
-        border: none !important;
-      }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
     }
   </style>
 </head>
-<body class="max-w-lg mx-auto bg-slate-100 min-h-screen pb-24">
-
-  <!-- Layar Kunci PIN Kurir -->
-  <div id="courierLoginScreen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-6">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl">
-      <div class="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mx-auto text-2xl mb-3">
-        <i class="fa-solid fa-motorcycle"></i>
-      </div>
-      <h1 class="font-extrabold text-lg text-gray-900">Kurir Bikin Nagih</h1>
-      <p class="text-xs text-gray-500 mt-1">Masukkan PIN Kurir untuk melihat rute & tugas antar</p>
-      <input type="password" id="courierPinInput" maxlength="6" placeholder="••••" class="mt-4 w-full text-center text-2xl tracking-[0.5em] font-extrabold py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-orange-500" />
-      <button onclick="verifyCourierPin()" class="mt-4 w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">Masuk Aplikasi Kurir</button>
-      <p class="text-[11px] text-gray-400 mt-3">PIN Default Kurir: <b>5678</b></p>
-    </div>
-  </div>
-
-  <!-- Pop-up Tagih Uang COD Saat Menyelesaikan Pesanan -->
-  <div id="codCollectModal" onclick="closeCodCollectModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl space-y-4">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">
-        <i class="fa-solid fa-money-bill-wave"></i>
-      </div>
-      <div class="space-y-1">
-        <div id="codModalOrderCode" class="text-[11px] font-extrabold text-amber-800 bg-amber-100 inline-block px-2.5 py-0.5 rounded-full"></div>
-        <h2 class="font-extrabold text-base text-slate-900">Tagih Uang COD Pelanggan</h2>
-        <p id="codModalCustomer" class="text-xs text-slate-600 font-semibold"></p>
-      </div>
-      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5">
-        <span class="text-[11px] font-bold text-amber-800 block uppercase">Nominal yang Harus Ditagih</span>
-        <span id="codModalAmount" class="text-2xl font-extrabold text-orange-600 mt-0.5 block">Rp 0</span>
-      </div>
-      <div class="space-y-2">
-        <button type="button" onclick="confirmCodCollectedAndFinish()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-xs shadow-lg">
-          <i class="fa-solid fa-circle-check mr-1"></i> Uang Sudah Diterima & Selesaikan
-        </button>
-        <button type="button" onclick="closeCodCollectModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
-          Batal
-        </button>
-      </div>
-    </div>
-  </div>
+<body class="max-w-lg mx-auto bg-slate-50 min-h-screen pb-20">
 
   <!-- Header Kurir -->
-  <header class="bg-slate-900 text-white p-4 sticky top-0 z-30 shadow-md">
-    <div class="flex justify-between items-center gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-white p-0.5 border border-slate-700 shrink-0 flex items-center justify-center overflow-hidden">
-          <img id="courierBrandLogo" src="" alt="Logo Bikin Nagih" class="w-full h-full object-contain rounded-[9px]" onerror="this.src='https://placehold.co/100x100/ffffff/ea580c?text=BN'" />
-        </div>
-        <div class="min-w-0">
-          <h1 class="font-extrabold text-base flex items-center gap-2 truncate">
-            <span>🛵 Kurir Bikin Nagih</span>
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" title="Sinkronisasi Aktif"></span>
-          </h1>
-          <p class="text-[11px] text-slate-400 truncate">Hanya pesanan berstatus "Diantar Kurir" dari admin</p>
-        </div>
+  <header class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow-md rounded-b-3xl space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h1 class="font-extrabold text-base leading-tight">🛵 Kurir Bikin Nagih</h1>
+        <p class="text-[11px] text-emerald-50">Daftar Pengantaran & Status Pesanan</p>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="playCourierSound()" title="Tes Suara Notifikasi" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">
-          <i class="fa-solid fa-bell"></i>
-        </button>
-        <button onclick="lockCourierSession()" title="Kunci PIN" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
-          <i class="fa-solid fa-lock"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Rekap Paket & Ongkir Harian, Mingguan, Bulanan -->
-    <div class="grid grid-cols-3 gap-2 mt-3">
-      <!-- Harian -->
-      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
-        <span class="text-[10px] font-bold text-slate-400 block">Harian</span>
-        <span id="pkgDailyCount" class="text-xs font-extrabold text-emerald-400 block">0 Paket</span>
-        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 flex justify-between gap-1">
-          <span>Ongkir:</span>
-          <span id="ongkirDailyTotal" class="font-bold text-sky-300">Rp 0</span>
-        </div>
-      </div>
-
-      <!-- Mingguan -->
-      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
-        <span class="text-[10px] font-bold text-slate-400 block">Mingguan</span>
-        <span id="pkgWeeklyCount" class="text-xs font-extrabold text-emerald-400 block">0 Paket</span>
-        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 flex justify-between gap-1">
-          <span>Ongkir:</span>
-          <span id="ongkirWeeklyTotal" class="font-bold text-sky-300">Rp 0</span>
-        </div>
-      </div>
-
-      <!-- Bulanan (Awal s/d Akhir Bulan) -->
-      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
-        <span id="pkgMonthlyLabel" class="text-[10px] font-bold text-slate-400 block truncate">Bulanan</span>
-        <span id="pkgMonthlyCount" class="text-xs font-extrabold text-emerald-400 block">0 Paket</span>
-        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 flex justify-between gap-1">
-          <span>Ongkir:</span>
-          <span id="ongkirMonthlyTotal" class="font-bold text-sky-300">Rp 0</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-2 flex items-center justify-between bg-slate-800/70 px-2.5 py-1.5 rounded-lg border border-slate-700/60 text-[10px] text-slate-300">
-      <span>Sedang Diantar: <b id="statDeliveringCount" class="text-amber-400">0 Tugas</b></span>
-      <span id="courierMonthRange" class="text-slate-400">Bulan Ini</span>
-    </div>
-
-    <!-- Filter Tugas -->
-    <div class="flex gap-2 mt-2.5 overflow-x-auto">
-      <button onclick="setCourierFilter('active')" id="filterActiveBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-600 text-white whitespace-nowrap">
-        Tugas Diantar
+      <button type="button" onclick="testCourierSound()" class="bg-white/95 text-emerald-800 font-extrabold px-3 py-1.5 rounded-xl text-[11px] shadow-2xs shrink-0">
+        <i class="fa-solid fa-bell mr-1"></i>Tes Suara
       </button>
-      <button onclick="setCourierFilter('history')" id="filterHistoryBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
-        Riwayat Selesai
+    </div>
+
+    <!-- Perizinan Notifikasi Kurir -->
+    <div class="bg-black/20 border border-white/20 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] font-bold text-emerald-100">Perizinan Notifikasi Latar Belakang</div>
+        <div id="courierNotifStatus" class="text-[11px] font-extrabold text-amber-200 truncate">Mengecek status izin...</div>
+      </div>
+      <button type="button" onclick="requestCourierNotificationPermission()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-[11px] shrink-0">
+        Izinkan Notif
       </button>
     </div>
   </header>
 
-  <!-- Daftar Pesanan Kurir -->
-  <main class="p-4">
+  <!-- Daftar Tugas Pengantaran -->
+  <main class="p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-extrabold text-sm text-slate-900">📦 Pesanan untuk Diantar</h2>
+      <span id="courierTasksCount" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">0</span>
+    </div>
+
     <div id="courierOrdersList" class="space-y-3">
-      <p class="text-center text-xs text-slate-400 py-8">Memuat daftar tugas pengantaran...</p>
+      <p class="text-center text-xs text-slate-400 py-8">Memuat daftar pesanan...</p>
     </div>
   </main>
 
-  <!-- Modal Struk Pengantaran -->
-  <div id="courierReceiptModal" onclick="closeCourierReceipt()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white max-w-sm w-full rounded-2xl p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div id="courierReceiptArea" class="bg-white text-slate-900 font-mono text-xs space-y-2 border border-dashed border-slate-300 p-3.5 rounded-xl">
-        <div class="text-center border-b border-dashed border-slate-300 pb-2">
-          <div class="font-extrabold text-sm">🛵 KURIR BIKIN NAGIH</div>
-          <div class="text-[10px] text-slate-500">SURAT JALAN & STRUK PENGANTARAN</div>
-          <div id="cRcpCodeDate" class="text-[10px] text-slate-600 mt-1"></div>
-        </div>
-        <div id="cRcpCustomer" class="text-[11px] space-y-0.5 border-b border-dashed border-slate-300 pb-2"></div>
-        <div id="cRcpItems" class="space-y-1.5 border-b border-dashed border-slate-300 pb-2"></div>
-        <div id="cRcpTotals" class="text-[11px] space-y-1"></div>
-        <div class="text-center border-t border-dashed border-slate-300 pt-2 text-[10px] text-slate-500">
-          Hati-hati di jalan & pastikan pesanan diterima dengan baik.
-        </div>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="window.print()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-print"></i> Cetak Struk
-        </button>
-        <button onclick="closeCourierReceipt()" class="bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase Kurir Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -189,341 +70,144 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const COURIER_PIN = "5678";
-    const COURIER_AUTH_KEY = "bn_courier_unlocked_v1";
-    const STORE_LOGO_URL = "https://raw.githubusercontent.com/msandis2002-sudo/bikin-nagih/main/logo-bikin-nagih.jpg";
-
-    const logoEl = document.getElementById("courierBrandLogo");
-    if (logoEl && STORE_LOGO_URL) logoEl.src = STORE_LOGO_URL;
-
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+    let knownOrderKeys = null;
+    let soundReady = false;
 
-    let ordersMap = {};
-    let currentFilter = "active";
-    let knownDispatchedCount = null;
-    let pendingFinishOrderId = null;
-
-    function isCodOrder(order) {
-      return String(order?.paymentMethod || "").toUpperCase().includes("COD");
-    }
-
-    function getPeriodBoundaries(now = new Date()) {
-      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
-      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
-
-      const dayOfWeek = now.getDay();
-      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0, 0).getTime();
-      const endOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + 6, 23, 59, 59, 999).getTime();
-
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).getTime();
-      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
-
-      return { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, now };
-    }
-
-    function updateCourierMonthLabels(now = new Date()) {
-      const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-      const mName = monthNames[now.getMonth()];
-      document.getElementById("pkgMonthlyLabel").textContent = `Bulanan (${mName})`;
-      document.getElementById("courierMonthRange").textContent = `Periode: 1 - ${lastDay} ${mName} ${now.getFullYear()}`;
-    }
-
-    function syncCourierPinScreen() {
-      const unlocked = localStorage.getItem(COURIER_AUTH_KEY) === "1";
-      document.getElementById("courierLoginScreen").classList.toggle("hidden", unlocked);
-    }
-    syncCourierPinScreen();
-
-    window.verifyCourierPin = () => {
-      const val = document.getElementById("courierPinInput").value;
-      if (val === COURIER_PIN) {
-        localStorage.setItem(COURIER_AUTH_KEY, "1");
-        document.getElementById("courierPinInput").value = "";
-        document.getElementById("courierLoginScreen").classList.add("hidden");
-        playCourierSound();
-      } else {
-        alert("PIN Kurir Salah!");
-      }
-    };
-
-    window.lockCourierSession = () => {
-      localStorage.removeItem(COURIER_AUTH_KEY);
-      document.getElementById("courierPinInput").value = "";
-      document.getElementById("courierLoginScreen").classList.remove("hidden");
-    };
-
-    window.playCourierSound = () => {
+    function playCourierAlertSound() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(784, ctx.currentTime);
-        osc.frequency.setValueAtTime(1046.5, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.28, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046.5, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.45);
       } catch (e) {}
-    };
+    }
 
-    window.setCourierFilter = (filterType) => {
-      currentFilter = filterType;
-      const activeBtn = document.getElementById("filterActiveBtn");
-      const historyBtn = document.getElementById("filterHistoryBtn");
-
-      if (filterType === "active") {
-        activeBtn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-600 text-white whitespace-nowrap";
-        historyBtn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap";
-      } else {
-        historyBtn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-600 text-white whitespace-nowrap";
-        activeBtn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap";
+    function updateCourierNotifUi() {
+      const el = document.getElementById("courierNotifStatus");
+      if (!el) return;
+      if (!("Notification" in window)) {
+        el.textContent = soundReady ? "Suara Aktif" : "Ketuk Izinkan Notif untuk mengaktifkan";
+        return;
       }
-      renderCourierOrders();
-    };
-
-    window.requestCompleteOrder = (orderId) => {
-      const order = ordersMap[orderId];
-      if (!order) return;
-
-      if (isCodOrder(order)) {
-        pendingFinishOrderId = orderId;
-        document.getElementById("codModalOrderCode").textContent = `Order ${order.orderCode || '-'}`;
-        document.getElementById("codModalCustomer").textContent = `Pelanggan: ${order.customerName || '-'} (${order.customerPhone || '-'})`;
-        document.getElementById("codModalAmount").textContent = formatRp(order.grandTotal);
-        document.getElementById("codCollectModal").classList.remove("hidden");
+      if (Notification.permission === "granted") {
+        el.textContent = "Izin Notifikasi: Diizinkan & Aktif";
+      } else if (Notification.permission === "denied") {
+        el.textContent = "Izin Notifikasi: Diblokir di pengaturan HP";
       } else {
-        update(ref(db, `orders/${orderId}`), {
-          status: "Selesai",
-          codCollected: false,
-          deliveredAt: Date.now()
+        el.textContent = "Izin Notifikasi: Belum diizinkan";
+      }
+    }
+
+    window.requestCourierNotificationPermission = async () => {
+      soundReady = true;
+      playCourierAlertSound();
+      if ("Notification" in window) {
+        await Notification.requestPermission();
+      }
+      updateCourierNotifUi();
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Kurir Bikin Nagih", {
+          body: "Notifikasi dan suara pengantaran sudah diizinkan."
         });
       }
     };
 
-    window.closeCodCollectModal = () => {
-      pendingFinishOrderId = null;
-      document.getElementById("codCollectModal").classList.add("hidden");
+    window.testCourierSound = () => {
+      soundReady = true;
+      playCourierAlertSound();
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Tes Notifikasi Kurir", { body: "Suara & notifikasi kurir siap." });
+      }
     };
 
-    window.confirmCodCollectedAndFinish = () => {
-      if (!pendingFinishOrderId) return;
-      const orderId = pendingFinishOrderId;
-      const order = ordersMap[orderId];
-      update(ref(db, `orders/${orderId}`), {
-        status: "Selesai",
-        codCollected: true,
-        codCollectedAmount: Number(order?.grandTotal || 0),
-        deliveredAt: Date.now()
-      });
-      closeCodCollectModal();
+    updateCourierNotifUi();
+
+    window.setCourierStatus = async (orderId, status) => {
+      await update(ref(db, `orders/${orderId}`), { status });
     };
 
-    window.openCourierReceipt = (orderId) => {
-      const o = ordersMap[orderId];
-      if (!o) return;
-      const dt = o.createdAt ? new Date(o.createdAt).toLocaleString("id-ID") : "-";
-      const items = Array.isArray(o.items) ? o.items : [];
-      const isFreeOngkir = Number(o.ongkir || 0) === 0 && Number(o.subtotal || 0) > 0;
-      const isCod = isCodOrder(o);
+    function renderCourierOrders(ordersMap) {
+      const listEl = document.getElementById("courierOrdersList");
+      const countEl = document.getElementById("courierTasksCount");
 
-      document.getElementById("cRcpCodeDate").textContent = `Order: ${o.orderCode} • ${dt}`;
-      document.getElementById("cRcpCustomer").innerHTML = `
-        <div>Penerima: <b>${o.customerName || '-'}</b> (${o.customerPhone || '-'})</div>
-        <div>Alamat: ${o.address || '-'}</div>
-        ${o.distanceKm ? `<div>Jarak: <b>${Number(o.distanceKm).toFixed(1)} KM</b></div>` : ''}
-        <div>Pembayaran: <b>${isCod ? 'COD (TUNAI)' : 'TRANSFER / QRIS'}</b></div>
-        <div>Status: <b>${o.status || '-'}</b></div>
-      `;
-
-      document.getElementById("cRcpItems").innerHTML = items.length === 0
-        ? `<div class="text-red-600">Tidak ada item</div>`
-        : items.map((i, idx) => `
-          <div>
-            <div class="flex justify-between font-bold">
-              <span>${idx + 1}. ${i.name} (${i.qty}x)</span>
-              <span>${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span>
-            </div>
-            ${i.note && i.note !== '-' ? `<div class="text-[10px] text-slate-500">Catatan: ${i.note}</div>` : ''}
-          </div>
-        `).join("");
-
-      document.getElementById("cRcpTotals").innerHTML = `
-        <div class="flex justify-between"><span>Subtotal</span><span>${formatRp(o.subtotal)}</span></div>
-        <div class="flex justify-between"><span>Ongkir</span><span>${isFreeOngkir ? 'GRATIS ONGKIR' : formatRp(o.ongkir)}</span></div>
-        ${Number(o.discount || 0) > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Diskon</span><span>- ${formatRp(o.discount)}</span></div>` : ''}
-        <div class="flex justify-between font-extrabold text-xs border-t border-dashed border-slate-300 pt-1">
-          <span>TOTAL (${isCod ? 'TAGIH TUNAI COD' : 'NON-TUNAI / TRANSFER'})</span>
-          <span>${formatRp(o.grandTotal)}</span>
-        </div>
-      `;
-
-      document.getElementById("courierReceiptModal").classList.remove("hidden");
-    };
-
-    window.closeCourierReceipt = () => {
-      document.getElementById("courierReceiptModal").classList.add("hidden");
-    };
-
-    function getMapsHref(order) {
-      if (order.mapsLink) return order.mapsLink;
-      const query = encodeURIComponent(order.address || "Cikalong");
-      return `https://www.google.com/maps/search/?api=1&query=${query}`;
-    }
-
-    function renderCourierOrders() {
-      const list = Object.entries(ordersMap)
-        .map(([id, val]) => ({ id, ...val }))
+      const tasks = Object.entries(ordersMap || {})
+        .map(([id, o]) => ({ id, ...o }))
+        .filter(o => o.status !== "Selesai" && o.status !== "Dibatalkan")
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      const { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, now } = getPeriodBoundaries(new Date());
-      updateCourierMonthLabels(now);
+      countEl.textContent = tasks.length;
 
-      const dispatchedOrders = list.filter(o => o.status === "Diantar Kurir");
-      const completedByCourier = list.filter(o => o.status === "Selesai");
-
-      const stats = {
-        daily: { pkg: 0, ongkir: 0 },
-        weekly: { pkg: 0, ongkir: 0 },
-        monthly: { pkg: 0, ongkir: 0 }
-      };
-
-      completedByCourier.forEach(o => {
-        const ts = Number(o.deliveredAt || o.createdAt || 0);
-        const ongkirAmt = Number(o.ongkir || 0);
-
-        if (ts >= startOfDay && ts <= endOfDay) {
-          stats.daily.pkg += 1;
-          stats.daily.ongkir += ongkirAmt;
-        }
-        if (ts >= startOfWeek && ts <= endOfWeek) {
-          stats.weekly.pkg += 1;
-          stats.weekly.ongkir += ongkirAmt;
-        }
-        if (ts >= startOfMonth && ts <= endOfMonth) {
-          stats.monthly.pkg += 1;
-          stats.monthly.ongkir += ongkirAmt;
-        }
-      });
-
-      document.getElementById("statDeliveringCount").textContent = dispatchedOrders.length + " Tugas";
-
-      document.getElementById("pkgDailyCount").textContent = stats.daily.pkg + " Paket";
-      document.getElementById("ongkirDailyTotal").textContent = formatRp(stats.daily.ongkir);
-
-      document.getElementById("pkgWeeklyCount").textContent = stats.weekly.pkg + " Paket";
-      document.getElementById("ongkirWeeklyTotal").textContent = formatRp(stats.weekly.ongkir);
-
-      document.getElementById("pkgMonthlyCount").textContent = stats.monthly.pkg + " Paket";
-      document.getElementById("ongkirMonthlyTotal").textContent = formatRp(stats.monthly.ongkir);
-
-      const displayed = currentFilter === "active" ? dispatchedOrders : completedByCourier;
-      const container = document.getElementById("courierOrdersList");
-
-      if (displayed.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">${
-          currentFilter === "active"
-            ? "Belum ada pesanan yang diubah admin menjadi 'Diantar Kurir'."
-            : "Belum ada riwayat pengantaran selesai."
-        }</p>`;
+      if (tasks.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada pesanan aktif untuk diantar.</p>`;
         return;
       }
 
-      container.innerHTML = displayed.map(o => {
+      listEl.innerHTML = tasks.map(o => {
         const items = Array.isArray(o.items) ? o.items : [];
-        const isFreeOngkir = Number(o.ongkir || 0) === 0 && Number(o.subtotal || 0) > 0;
-        const isCod = isCodOrder(o);
-        const waClean = String(o.customerPhone || "").replace(/[^0-9]/g, "").replace(/^0/, "62");
-
         return `
-          <div class="bg-white p-3.5 rounded-2xl shadow-xs border ${isCod ? 'border-amber-300' : 'border-emerald-300'} space-y-2.5">
-            <div class="flex justify-between items-start gap-2">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-extrabold text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${o.orderCode || '-'}</span>
-                  ${isCod
-                    ? `<span class="font-extrabold text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full"><i class="fa-solid fa-money-bill-wave mr-1"></i>COD • TAGIH TUNAI</span>`
-                    : `<span class="font-extrabold text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full"><i class="fa-solid fa-building-columns mr-1"></i>TRANSFER / QRIS</span>`
-                  }
-                  <span class="font-bold text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">${o.status || '-'}</span>
-                  ${isFreeOngkir ? `<span class="font-bold text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded">Gratis Ongkir</span>` : ''}
-                </div>
-                <h3 class="font-extrabold text-sm text-slate-900 mt-1.5">${o.customerName || 'Pembeli'}</h3>
-                <p class="text-[11px] text-slate-600 font-semibold">${o.customerPhone || '-'}</p>
-                <p class="text-xs text-slate-700 mt-0.5 leading-snug"><i class="fa-solid fa-location-dot text-orange-600 mr-1"></i>${o.address || '-'}</p>
-                ${o.distanceKm ? `<p class="text-[11px] text-blue-700 font-bold mt-0.5">Estimasi Jarak: ${Number(o.distanceKm).toFixed(1)} KM</p>` : ''}
-              </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg">${o.orderCode}</span>
+              <span class="text-[11px] font-extrabold bg-slate-900 text-white px-2.5 py-0.5 rounded-full">${o.status}</span>
+            </div>
 
-              <div class="flex flex-col gap-1.5 shrink-0">
-                <a href="${getMapsHref(o)}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-center shadow-2xs">
-                  <i class="fa-solid fa-map-location-dot mr-1"></i>Maps
-                </a>
-                ${waClean ? `
-                  <a href="https://wa.me/${waClean}" target="_blank" class="bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-center">
-                    <i class="fa-brands fa-whatsapp mr-1"></i>WA
-                  </a>
-                ` : ''}
-                <button type="button" onclick="openCourierReceipt('${o.id}')" class="bg-slate-900 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-center">
-                  <i class="fa-solid fa-receipt mr-1"></i>Struk
-                </button>
+            <div class="text-xs font-extrabold text-slate-900">${o.customerName} • ${o.customerPhone}</div>
+            <div class="text-[11px] text-slate-600">${o.address}</div>
+
+            <div class="bg-slate-50 rounded-xl p-2 text-xs space-y-1 border">
+              ${items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}${i.note && i.note !== '-' ? ` (${i.note})` : ''}</span><span class="font-bold">${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span></div>`).join("")}
+              <div class="border-t pt-1 flex justify-between font-extrabold text-emerald-700">
+                <span>Tagihan (${o.paymentMethod})</span>
+                <span>${formatRp(o.grandTotal)}</span>
               </div>
             </div>
 
-            ${isCod
-              ? `<div class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-                   <span class="font-extrabold text-amber-900"><i class="fa-solid fa-coins mr-1"></i>Tagih Tunai ke Pembeli:</span>
-                   <span class="font-extrabold text-sm text-orange-600">${formatRp(o.grandTotal)}</span>
-                 </div>`
-              : `<div class="bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-                   <span class="font-extrabold text-emerald-900"><i class="fa-solid fa-circle-check mr-1"></i>Pembayaran Transfer / QRIS (Jangan Tagih Tunai)</span>
-                   <span class="font-bold text-emerald-700">${formatRp(o.grandTotal)}</span>
-                 </div>`
-            }
-
-            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1.5 text-xs">
-              <div class="text-[10px] font-extrabold text-slate-500 uppercase">Daftar Barang (${items.length})</div>
-              ${items.length === 0 ? `<div class="text-[11px] text-slate-400">Tidak ada item.</div>` :
-                items.map(i => `
-                  <div class="flex justify-between items-start gap-2 bg-white p-2 rounded-lg border border-slate-200/70">
-                    <div>
-                      <div class="font-bold text-slate-900">${i.qty}x ${i.name}</div>
-                      ${i.note && i.note !== '-' ? `<div class="text-[11px] text-amber-700">Catatan: ${i.note}</div>` : ''}
-                    </div>
-                    <span class="font-bold text-slate-800 shrink-0">${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span>
-                  </div>
-                `).join("")
-              }
-
-              <div class="border-t pt-2 flex justify-between items-center text-xs font-extrabold">
-                <span class="text-slate-600">${o.paymentMethod || '-'}</span>
-                <span class="text-orange-600 text-sm">${formatRp(o.grandTotal)}</span>
-              </div>
-            </div>
-
-            ${o.status === "Diantar Kurir" ? `
-              <button type="button" onclick="requestCompleteOrder('${o.id}')" class="w-full ${isCod ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-extrabold py-3 px-4 rounded-xl text-xs shadow-sm transition">
-                <i class="fa-solid fa-circle-check mr-1"></i> ${isCod ? `Selesaikan & Tagih COD (${formatRp(o.grandTotal)})` : 'Selesaikan Pesanan (Transfer/QRIS)'}
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="bg-blue-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">Buka Maps</a>` : ''}
+              <button type="button" onclick="setCourierStatus('${o.id}', 'Diantar Kurir')" class="bg-amber-500 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs">
+                Mulai Antar
               </button>
-            ` : ''}
+              <button type="button" onclick="setCourierStatus('${o.id}', 'Selesai')" class="bg-emerald-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">
+                Selesai Diantar
+              </button>
+            </div>
           </div>
         `;
       }).join("");
     }
 
     onValue(ref(db, "orders"), (snap) => {
-      ordersMap = snap.val() || {};
-      const dispatchedCount = Object.values(ordersMap).filter(o => o.status === "Diantar Kurir").length;
+      const val = snap.val() || {};
+      const keys = Object.keys(val);
 
-      if (knownDispatchedCount !== null && dispatchedCount > knownDispatchedCount) {
-        playCourierSound();
+      if (knownOrderKeys === null) {
+        knownOrderKeys = keys;
+      } else {
+        const newKeys = keys.filter(k => !knownOrderKeys.includes(k));
+        if (newKeys.length > 0) {
+          playCourierAlertSound();
+          if ("Notification" in window && Notification.permission === "granted") {
+            const latest = val[newKeys[newKeys.length - 1]];
+            new Notification("Tugas Antar Baru - Bikin Nagih", {
+              body: `${latest?.orderCode || "Order"} • ${latest?.address || ""}`
+            });
+          }
+        }
+        knownOrderKeys = keys;
       }
-      knownDispatchedCount = dispatchedCount;
 
-      renderCourierOrders();
+      renderCourierOrders(val);
     });
   </script>
 </body>
