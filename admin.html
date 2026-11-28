@@ -389,7 +389,7 @@
     let promoBannerBase64 = "";
 
     function syncPinScreenWithSession() {
-      const unlocked = sessionStorage.getItem(AUTH_KEY) === "1";
+      const unlocked = localStorage.getItem(AUTH_KEY) === "1";
       document.getElementById("loginScreen").classList.toggle("hidden", unlocked);
     }
     syncPinScreenWithSession();
@@ -397,7 +397,7 @@
     window.verifyPin = () => {
       const val = document.getElementById("pinInput").value;
       if (val === ADMIN_PIN) {
-        sessionStorage.setItem(AUTH_KEY, "1");
+        localStorage.setItem(AUTH_KEY, "1");
         document.getElementById("pinInput").value = "";
         document.getElementById("loginScreen").classList.add("hidden");
         playNotifSound();
@@ -407,7 +407,7 @@
     };
 
     window.lockAdminSession = () => {
-      sessionStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(AUTH_KEY);
       document.getElementById("pinInput").value = "";
       document.getElementById("loginScreen").classList.remove("hidden");
     };
@@ -746,7 +746,6 @@
       return `Potongan ${formatRp(b.rewardValue || 0)}`;
     }
 
-    // Kelola Promo Banner Auto-Claim
     onValue(ref(db, "promoBanners"), (snap) => {
       const data = snap.val() || {};
       const entries = Object.entries(data);
@@ -917,7 +916,6 @@
               </div>
             </div>
 
-            <!-- Info Promo & Gratis Ongkir yang Didapat Pembeli -->
             ${(promoUsedTitle || discountVal > 0 || hasFreeOngkir) ? `
               <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2 text-[11px] text-amber-950 space-y-0.5">
                 <div class="font-extrabold text-amber-900"><i class="fa-solid fa-award mr-1"></i> Benefit Promo Pembeli:</div>
@@ -927,7 +925,6 @@
               </div>
             ` : ''}
 
-            <!-- Detail Per Item -->
             <div class="bg-slate-50 p-2.5 rounded-xl text-xs space-y-2 border border-slate-100">
               <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Detail Item Pesanan (${items.length})</div>
               ${items.length === 0 ? `<div class="text-red-500 text-[11px]">Semua item dalam pesanan ini sudah dihapus.</div>` :
@@ -964,7 +961,6 @@
               </div>
             </div>
 
-            <!-- Foto Bukti Transfer / QRIS -->
             ${o.paymentProof ? `
               <div class="bg-emerald-50/80 border border-emerald-200 p-2.5 rounded-xl space-y-2">
                 <div class="flex items-center justify-between">
