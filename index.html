@@ -23,8 +23,8 @@
   <!-- Pop-up Sambutan Pembuka Aplikasi -->
   <div id="welcomePopupModal" class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-5 backdrop-blur-xs">
     <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl space-y-4 pop-animate">
-      <div class="w-20 h-20 mx-auto rounded-2xl border-2 border-orange-200 bg-orange-50 flex items-center justify-center overflow-hidden shadow-inner">
-        <img id="welcomeBrandLogo" src="" alt="Logo Bikin Nagih" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/160x160/ea580c/ffffff?text=BN'" />
+      <div class="w-24 h-24 mx-auto rounded-2xl border-2 border-orange-200 bg-white flex items-center justify-center overflow-hidden shadow-sm p-1">
+        <img id="welcomeBrandLogo" src="" alt="Logo Bikin Nagih" class="w-full h-full object-contain rounded-xl" onerror="this.src='https://placehold.co/192x192/ffffff/ea580c?text=BIKIN+NAGIH'" />
       </div>
       <div class="space-y-1.5">
         <h2 class="font-extrabold text-base text-gray-900 leading-snug">SELAMAT DATANG DI APP BIKIN NAGIH</h2>
@@ -39,9 +39,9 @@
   <!-- Pop-up Ucapan Terima Kasih Setelah Checkout -->
   <div id="orderSuccessPopupModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-5 backdrop-blur-xs">
     <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl space-y-4 pop-animate">
-      <div class="relative w-20 h-20 mx-auto rounded-full bg-amber-100 border-2 border-amber-300 flex items-center justify-center shadow-sm">
+      <div class="relative w-20 h-20 mx-auto rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center shadow-sm">
         <span class="text-4xl leading-none select-none">🎂</span>
-        <span class="text-lg absolute -top-1.5 -right-1.5 select-none">🎉</span>
+        <span class="text-lg absolute -top-2 -right-2 select-none">🎉</span>
       </div>
       <div class="space-y-1.5">
         <div id="successOrderCodeLabel" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 inline-block px-2.5 py-0.5 rounded-full"></div>
@@ -57,10 +57,12 @@
   <header class="bg-gradient-to-r from-orange-600 to-red-600 text-white p-4 sticky top-0 z-30 shadow-md rounded-b-2xl">
     <div class="flex justify-between items-center">
       <div class="flex items-center gap-2.5 min-w-0 pr-2">
-        <img id="headerBrandLogo" src="" alt="Logo Toko" class="w-10 h-10 rounded-xl object-cover bg-white/20 border border-white/40 shrink-0 shadow-xs" onerror="this.src='https://placehold.co/100x100/ea580c/ffffff?text=BN'" />
+        <div class="w-11 h-11 rounded-xl bg-white p-0.5 border border-white/60 shrink-0 shadow-xs flex items-center justify-center overflow-hidden">
+          <img id="headerBrandLogo" src="" alt="Logo Toko" class="w-full h-full object-contain rounded-[10px]" onerror="this.src='https://placehold.co/120x120/ffffff/ea580c?text=BN'" />
+        </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-lg font-extrabold tracking-tight truncate">🔥 Bikin Nagih</h1>
+            <h1 class="text-lg font-extrabold tracking-tight truncate">Bikin Nagih</h1>
             <span id="storeStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm shrink-0">BUKA</span>
           </div>
           <p id="promoBannerText" class="text-xs text-orange-100 mt-0.5 truncate">Kuliner Pedas, Gurih & Minuman Segar</p>
@@ -345,8 +347,8 @@
     const db = getDatabase(app);
 
     const WA_ADMIN = "6283820880530";
-    // Ganti URL di bawah dengan link URL atau data:image logo Anda sendiri
-    const STORE_LOGO_URL = "https://placehold.co/160x160/ea580c/ffffff?text=BN";
+    // Masukkan link raw GitHub atau data:image logo Anda di baris ini
+    const STORE_LOGO_URL = "https://raw.githubusercontent.com/msandis2002-sudo/bikin-nagih/main/logo-bikin-nagih.jpg";
 
     function applyBrandLogos() {
       const welcomeLogo = document.getElementById("welcomeBrandLogo");
