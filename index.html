@@ -66,7 +66,7 @@
         <div class="min-w-0 flex-1">
           <h2 class="font-extrabold text-xs text-slate-900">Selamat Datang di Bikin Nagih!</h2>
           <p id="welcomeSubtext" class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-            Selamat berbelanja! Pilih menu favoritmu, klaim promo yang tersedia, dan pesanan siap diantar ke lokasimu.
+            Selamat berbelanja! Pilih menu favoritmu, klaim promo banner, lalu cek di Voucher Saya untuk lihat syarat & apply voucher.
           </p>
         </div>
       </div>
@@ -82,12 +82,12 @@
       </div>
     </div>
 
-    <!-- INFO PROMO UNTUK ANDA & INFORMASI PEMBELI DAPAT PROMO -->
+    <!-- INFO PROMO UNTUK ANDA -->
     <section class="px-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-extrabold text-sm text-slate-900">🎁 Info Promo untuk Anda</h2>
-        <span id="claimedPromoBadge" class="hidden text-[10px] font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">
-          Promo Terklaim
+        <span id="appliedVoucherHeaderBadge" class="hidden text-[10px] font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">
+          Voucher Di-apply
         </span>
       </div>
 
@@ -98,16 +98,37 @@
           <span>Informasi Promo Pembeli</span>
         </div>
         <p id="promoEligibilityText" class="leading-relaxed text-emerald-900">
-          Ketuk salah satu banner promo di bawah untuk mengklaim. Promo otomatis aktif saat syarat minimal belanja, item wajib, jarak (KM), atau daerah terpenuhi.
+          Ketuk <b>Klaim Promo</b> pada banner di bawah untuk menyimpannya ke <b>Voucher Saya</b>, lalu klik <b>Lihat Detail Voucher</b> untuk cek syarat & ketentuan atau <b>Apply Voucher</b> untuk memakai potongannya.
         </p>
       </div>
 
+      <!-- Daftar Banner Promo -->
       <div id="promoBannersContainer" class="flex gap-3 overflow-x-auto pb-1">
         <div class="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-400 text-center">
           Memuat promo menarik...
         </div>
       </div>
 
+      <!-- VOUCHER SAYA (Promo Banner yang Sudah Diklaim Pembeli) -->
+      <div class="bg-white border border-orange-200 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-xs text-slate-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-ticket text-orange-600"></i>
+            <span>Voucher Saya</span>
+          </h3>
+          <span id="myClaimedCountBadge" class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">
+            0 Diklaim
+          </span>
+        </div>
+
+        <div id="myClaimedVouchersList" class="space-y-2">
+          <p class="text-[11px] text-slate-400 text-center py-2">
+            Belum ada voucher yang diklaim. Klik <b>Klaim Promo</b> pada banner promo di atas.
+          </p>
+        </div>
+      </div>
+
+      <!-- Kode Voucher Tambahan -->
       <div id="activeVouchersStrip" class="hidden bg-orange-50 border border-orange-200 rounded-2xl px-3 py-2 text-[11px] text-orange-900"></div>
     </section>
 
@@ -150,6 +171,39 @@
       <p class="text-center text-xs text-slate-400 py-8">Belum ada pesanan yang tercatat di perangkat ini.</p>
     </div>
   </section>
+
+  <!-- Modal Detail Voucher (Syarat & Ketentuan + Apply) -->
+  <div id="voucherDetailModal" onclick="closeVoucherDetailModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b pb-3">
+        <div>
+          <span id="vdBadge" class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full inline-block"></span>
+          <h2 id="vdTitle" class="font-extrabold text-base text-slate-900 mt-1">Detail Voucher</h2>
+        </div>
+        <button type="button" onclick="closeVoucherDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p id="vdDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="font-extrabold text-slate-900">📜 Syarat & Ketentuan Voucher</div>
+        <ul id="vdTermsList" class="space-y-1.5 text-[11px] text-slate-700 list-disc pl-4"></ul>
+      </div>
+
+      <div id="vdCurrentStatusBox" class="rounded-2xl p-3 text-[11px] font-bold"></div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="vdApplyBtn" onclick="toggleApplyClaimedVoucherFromModal()" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
+          Apply Voucher
+        </button>
+        <button type="button" onclick="closeVoucherDetailModal()" class="bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Terima Kasih Setelah Order -->
   <div id="thankYouModal" onclick="closeThankYouModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
@@ -197,10 +251,21 @@
       <!-- Item Keranjang -->
       <div id="checkoutItemsList" class="space-y-2"></div>
 
+      <!-- Pilihan Cepat Voucher Klaim Saya di Checkout -->
+      <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-ticket text-orange-600 mr-1"></i>Voucher Saya (Terklaim)</span>
+          <span id="checkoutAppliedVoucherTag" class="text-[10px] font-extrabold text-emerald-700">Belum di-apply</span>
+        </div>
+        <div id="checkoutClaimedVoucherPicker" class="space-y-1.5">
+          <p class="text-[11px] text-slate-500">Belum ada voucher yang diklaim.</p>
+        </div>
+      </div>
+
       <!-- Status Promo di Checkout -->
-      <div id="checkoutPromoStatusBox" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 space-y-0.5">
-        <div class="font-extrabold text-amber-900"><i class="fa-solid fa-tags mr-1"></i> Status Promo Pesanan</div>
-        <div id="checkoutPromoStatusText">Belum ada promo yang aktif pada pesanan ini.</div>
+      <div id="checkoutPromoStatusBox" class="bg-slate-100 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-700 space-y-0.5">
+        <div class="font-extrabold text-slate-900"><i class="fa-solid fa-tags mr-1"></i> Status Promo Pesanan</div>
+        <div id="checkoutPromoStatusText">Belum ada promo yang di-apply pada pesanan ini.</div>
       </div>
 
       <!-- Data Penerima & Lokasi -->
@@ -313,6 +378,7 @@
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
     const LOCAL_ORDERS_KEY = "bn_my_order_codes_v1";
+    const CLAIMED_VOUCHERS_KEY = "bn_claimed_promo_banners_v1";
 
     let settings = {
       isOpen: true,
@@ -334,10 +400,27 @@
     let allOrdersMap = {};
     let cart = [];
     let selectedCategory = "Semua";
-    let claimedBannerId = null;
+    let claimedBannerIds = loadClaimedBannerIds();
+    let appliedBannerId = null;
+    let detailBannerId = null;
     let appliedVoucher = null;
     let customerCoords = null;
     let paymentProofBase64 = "";
+
+    function loadClaimedBannerIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CLAIMED_VOUCHERS_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveClaimedBannerIds() {
+      try {
+        localStorage.setItem(CLAIMED_VOUCHERS_KEY, JSON.stringify(claimedBannerIds));
+      } catch (e) {}
+    }
 
     function renderAnnouncementBanner(rawText) {
       const box = document.getElementById("announcementBox");
@@ -397,6 +480,36 @@
       return subtotal >= minFree ? 0 : flat;
     }
 
+    function getBannerTerms(banner) {
+      const minOrder = Number(banner.minOrder || 0);
+      const reqMenuName = banner.requiredMenuId && menusMap[banner.requiredMenuId]
+        ? menusMap[banner.requiredMenuId].name
+        : (banner.requiredMenuName || "");
+
+      const terms = [
+        minOrder > 0 ? `Minimal pembelian ${formatRp(minOrder)}` : "Tanpa minimal pembelian",
+        reqMenuName ? `Wajib menyertakan menu: ${reqMenuName}` : "Berlaku untuk semua menu"
+      ];
+
+      if (banner.rewardType === "free_ongkir") {
+        terms.push("Manfaat: Gratis Ongkir (potongan ongkos kirim)");
+      } else if (banner.rewardType === "percent") {
+        terms.push(`Manfaat: Diskon ${banner.rewardValue || 0}% dari subtotal produk`);
+      } else if (banner.rewardType === "per_km") {
+        const maxTxt = Number(banner.maxKm || 0) > 0 ? `, jarak maksimal ${banner.maxKm} KM` : "";
+        terms.push(`Manfaat: Potongan ${formatRp(banner.ratePerKm || 0)} per KM${maxTxt} (memerlukan sematan lokasi GPS)`);
+      } else if (banner.rewardType === "per_area") {
+        const areaBenefit = banner.areaBenefitType === "free_ongkir"
+          ? "Gratis Ongkir"
+          : (banner.areaBenefitType === "percent" ? `Diskon ${banner.areaBenefitValue || 0}%` : `Potongan ${formatRp(banner.areaBenefitValue || 0)}`);
+        terms.push(`Khusus alamat daerah: ${banner.targetArea || '-'} • Manfaat: ${areaBenefit}`);
+      } else {
+        terms.push(`Manfaat: Potongan langsung ${formatRp(banner.rewardValue || 0)}`);
+      }
+
+      return terms;
+    }
+
     function evaluateBannerDetails(banner, subtotal) {
       const minOrder = Number(banner.minOrder || 0);
       const reqMenuName = banner.requiredMenuId && menusMap[banner.requiredMenuId]
@@ -410,7 +523,9 @@
         : null;
 
       const reasonsMissing = [];
-      if (subtotal < minOrder) {
+      if (cart.length === 0 && minOrder > 0) {
+        reasonsMissing.push(`tambah menu min. ${formatRp(minOrder)}`);
+      } else if (subtotal < minOrder) {
         reasonsMissing.push(`min. belanja ${formatRp(minOrder)}`);
       }
       if (!hasReqMenu && reqMenuName) {
@@ -443,12 +558,12 @@
       let promoTitle = "";
       let bannerStatusNote = "";
 
-      const banner = claimedBannerId ? promoBannersMap[claimedBannerId] : null;
+      const banner = appliedBannerId ? promoBannersMap[appliedBannerId] : null;
       if (banner) {
         const evalRes = evaluateBannerDetails(banner, subtotal);
         if (evalRes.eligible) {
-          promoTitle = banner.title || "Promo Banner";
-          bannerStatusNote = `Promo "${promoTitle}" aktif dan potongan sudah diterapkan!`;
+          promoTitle = banner.title || "Voucher Klaim";
+          bannerStatusNote = `Voucher "${promoTitle}" sudah di-apply dan potongan aktif!`;
 
           if (banner.rewardType === "free_ongkir") {
             ongkir = 0;
@@ -472,7 +587,7 @@
             discount += Number(banner.rewardValue || 0);
           }
         } else {
-          bannerStatusNote = `Promo "${banner.title || 'Promo Banner'}" terklaim. Lengkapi syarat: ${evalRes.reasonsMissing.join(", ")}.`;
+          bannerStatusNote = `Voucher "${banner.title || 'Voucher Klaim'}" sudah di-apply. Lengkapi syarat: ${evalRes.reasonsMissing.join(", ")}.`;
         }
       }
 
@@ -484,7 +599,7 @@
           discount += vDisc;
           promoTitle = promoTitle ? `${promoTitle} + ${appliedVoucher.code}` : appliedVoucher.code;
         } else {
-          const vNote = `Voucher ${appliedVoucher.code} butuh min. belanja ${formatRp(appliedVoucher.minOrder)}.`;
+          const vNote = `Kode ${appliedVoucher.code} butuh min. belanja ${formatRp(appliedVoucher.minOrder)}.`;
           bannerStatusNote = bannerStatusNote ? `${bannerStatusNote} ${vNote}` : vNote;
         }
       }
@@ -497,23 +612,25 @@
 
     function renderPromoEligibilityInfo() {
       const infoText = document.getElementById("promoEligibilityText");
+      const badge = document.getElementById("appliedVoucherHeaderBadge");
       if (!infoText) return;
 
-      const banner = claimedBannerId ? promoBannersMap[claimedBannerId] : null;
+      badge.classList.toggle("hidden", !appliedBannerId && !appliedVoucher);
+
+      const banner = appliedBannerId ? promoBannersMap[appliedBannerId] : null;
       if (!banner) {
-        const totalBanners = Object.keys(promoBannersMap).length;
-        infoText.textContent = totalBanners > 0
-          ? "Ketuk salah satu banner promo di bawah untuk mengklaim. Anda berhak mendapat promo begitu syarat minimal belanja, item wajib, jarak (KM), atau daerah terpenuhi."
-          : "Belum ada promo banner aktif. Anda tetap bisa memakai kode voucher yang tersedia saat checkout.";
+        infoText.innerHTML = claimedBannerIds.length > 0
+          ? `Kamu punya <b>${claimedBannerIds.length} voucher</b> di <b>Voucher Saya</b>. Klik <b>Lihat Detail Voucher</b> untuk cek syarat & ketentuan, lalu klik <b>Apply Voucher</b> untuk menggunakannya.`
+          : "Ketuk <b>Klaim Promo</b> pada banner promo di bawah agar masuk ke <b>Voucher Saya</b>. Setelah itu kamu bisa melihat detail syarat & ketentuan lalu <b>Apply Voucher</b>.";
         return;
       }
 
       const subtotal = getCartSubtotal();
       const evalRes = evaluateBannerDetails(banner, subtotal);
       if (evalRes.eligible) {
-        infoText.innerHTML = `<b>Selamat! Kamu berhak dapat promo "${banner.title || 'Promo Spesial'}".</b> Potongan/manfaat promo akan otomatis dihitung pada total pembayaran.`;
+        infoText.innerHTML = `Voucher <b>"${banner.title || 'Promo Spesial'}"</b> sudah di-<b>Apply</b> dan syaratnya terpenuhi! Potongan otomatis diterapkan pada pesananmu.`;
       } else {
-        infoText.innerHTML = `Promo <b>"${banner.title || 'Promo Spesial'}"</b> sudah diklaim. Untuk mendapat promo ini, lengkapi: <b>${evalRes.reasonsMissing.join(", ")}</b>.`;
+        infoText.innerHTML = `Voucher <b>"${banner.title || 'Promo Spesial'}"</b> sudah di-<b>Apply</b>. Lengkapi syarat berikut agar potongan aktif: <b>${evalRes.reasonsMissing.join(", ")}</b>.`;
       }
     }
 
@@ -609,7 +726,8 @@
       }
       updateCartFloatingBar();
       renderMenus();
-      renderPromoEligibilityInfo();
+      renderMyClaimedVouchers();
+      recalculateCheckoutSummary();
     };
 
     window.changeCartQty = (menuId, delta) => {
@@ -619,7 +737,8 @@
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
       updateCartFloatingBar();
       renderMenus();
-      renderPromoEligibilityInfo();
+      renderMyClaimedVouchers();
+      recalculateCheckoutSummary();
       if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
         renderCheckoutModal();
       }
@@ -638,54 +757,210 @@
       return `Potongan ${formatRp(b.rewardValue || 0)}`;
     }
 
-    function renderPromoBanners() {
-      const container = document.getElementById("promoBannersContainer");
-      const badge = document.getElementById("claimedPromoBadge");
-      const entries = Object.entries(promoBannersMap);
-
-      if (claimedBannerId && !promoBannersMap[claimedBannerId]) {
-        claimedBannerId = null;
+    function syncClaimedIdsWithFirebase() {
+      const validIds = Object.keys(promoBannersMap);
+      claimedBannerIds = claimedBannerIds.filter(id => validIds.includes(id));
+      saveClaimedBannerIds();
+      if (appliedBannerId && !validIds.includes(appliedBannerId)) {
+        appliedBannerId = null;
       }
-      badge.classList.toggle("hidden", !claimedBannerId);
-      renderPromoEligibilityInfo();
+    }
+
+    function renderPromoBanners() {
+      syncClaimedIdsWithFirebase();
+      const container = document.getElementById("promoBannersContainer");
+      const entries = Object.entries(promoBannersMap);
 
       if (entries.length === 0) {
         container.innerHTML = `<div class="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-400 text-center">Belum ada promo banner saat ini.</div>`;
+        renderMyClaimedVouchers();
         return;
       }
 
       container.innerHTML = entries.map(([id, b]) => {
-        const isClaimed = claimedBannerId === id;
-        const reqMenuName = b.requiredMenuId && menusMap[b.requiredMenuId] ? menusMap[b.requiredMenuId].name : (b.requiredMenuName || "");
-        const syaratParts = [`Min. ${formatRp(b.minOrder || 0)}`];
-        if (reqMenuName) syaratParts.push(`Wajib ${reqMenuName}`);
-        if (b.rewardType === "per_area" && b.targetArea) syaratParts.push(`Area ${b.targetArea}`);
-        if (b.rewardType === "per_km" && Number(b.maxKm || 0) > 0) syaratParts.push(`Maks. ${b.maxKm} KM`);
-
+        const isClaimed = claimedBannerIds.includes(id);
         return `
-          <div onclick="claimBanner('${id}')" class="w-64 shrink-0 bg-white rounded-2xl border ${isClaimed ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-slate-200'} overflow-hidden shadow-2xs cursor-pointer">
-            <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-28 object-cover bg-slate-100" />
-            <div class="p-2.5 space-y-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${formatBannerTag(b)}</span>
-                <span class="text-[10px] font-extrabold ${isClaimed ? 'text-emerald-600' : 'text-blue-600'}">${isClaimed ? '✓ Terklaim' : 'Klaim Promo'}</span>
+          <div class="w-64 shrink-0 bg-white rounded-2xl border ${isClaimed ? 'border-emerald-400' : 'border-slate-200'} overflow-hidden shadow-2xs flex flex-col justify-between">
+            <div>
+              <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-28 object-cover bg-slate-100" />
+              <div class="p-2.5 space-y-1">
+                <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded inline-block">${formatBannerTag(b)}</span>
+                <h3 class="font-extrabold text-xs text-slate-900 truncate">${b.title || 'Promo Spesial'}</h3>
+                <p class="text-[11px] text-slate-500 line-clamp-2">${b.description || ''}</p>
               </div>
-              <h3 class="font-extrabold text-xs text-slate-900 truncate">${b.title || 'Promo Spesial'}</h3>
-              <p class="text-[11px] text-slate-500 line-clamp-2">${b.description || ''}</p>
-              <p class="text-[10px] font-semibold text-slate-600 pt-0.5 truncate">Syarat: ${syaratParts.join(" • ")}</p>
+            </div>
+            <div class="px-2.5 pb-2.5">
+              <button type="button" onclick="claimPromoBanner('${id}')" class="w-full py-1.5 rounded-xl text-[11px] font-extrabold transition ${
+                isClaimed
+                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  : 'bg-orange-600 hover:bg-orange-700 text-white shadow-2xs'
+              }">
+                ${isClaimed ? '✓ Sudah Diklaim (Cek Voucher Saya)' : 'Klaim Promo'}
+              </button>
             </div>
           </div>
         `;
       }).join("");
+
+      renderMyClaimedVouchers();
     }
 
-    window.claimBanner = (id) => {
-      claimedBannerId = claimedBannerId === id ? null : id;
-      renderPromoBanners();
-      recalculateCheckoutSummary();
-      if (claimedBannerId) {
-        alert("✅ Promo berhasil diklaim! Kamu akan mendapat manfaat promo saat syarat terpenuhi.");
+    window.claimPromoBanner = (id) => {
+      if (!promoBannersMap[id]) return;
+      if (!claimedBannerIds.includes(id)) {
+        claimedBannerIds.push(id);
+        saveClaimedBannerIds();
+        renderPromoBanners();
+        alert("✅ Promo berhasil masuk ke Voucher Saya! Silakan buka detail syarat & ketentuan atau klik Apply Voucher.");
+      } else {
+        openVoucherDetailModal(id);
       }
+    };
+
+    function renderMyClaimedVouchers() {
+      const listEl = document.getElementById("myClaimedVouchersList");
+      const countBadge = document.getElementById("myClaimedCountBadge");
+      const pickerEl = document.getElementById("checkoutClaimedVoucherPicker");
+      const pickerTag = document.getElementById("checkoutAppliedVoucherTag");
+
+      countBadge.textContent = `${claimedBannerIds.length} Diklaim`;
+
+      const subtotal = getCartSubtotal();
+
+      if (claimedBannerIds.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Belum ada voucher yang diklaim. Klik <b>Klaim Promo</b> pada banner promo di atas.</p>`;
+        if (pickerEl) {
+          pickerEl.innerHTML = `<p class="text-[11px] text-slate-500">Belum ada voucher yang diklaim.</p>`;
+        }
+        if (pickerTag) {
+          pickerTag.textContent = appliedVoucher ? `Kode: ${appliedVoucher.code}` : "Belum di-apply";
+        }
+        return;
+      }
+
+      listEl.innerHTML = claimedBannerIds.map(id => {
+        const b = promoBannersMap[id];
+        if (!b) return "";
+        const isApplied = appliedBannerId === id;
+        const evalRes = evaluateBannerDetails(b, subtotal);
+
+        return `
+          <div class="bg-slate-50 border ${isApplied ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} rounded-xl p-2.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${formatBannerTag(b)}</span>
+                  ${isApplied ? `<span class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Sedang Di-apply</span>` : ''}
+                </div>
+                <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${b.title || 'Voucher Promo'}</div>
+                <div class="text-[10px] ${evalRes.eligible ? 'text-emerald-700 font-bold' : 'text-slate-500'} mt-0.5">
+                  ${evalRes.eligible ? '✓ Syarat terpenuhi' : `Syarat: ${evalRes.reasonsMissing.join(", ")}`}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" onclick="openVoucherDetailModal('${id}')" class="flex-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold py-1.5 rounded-xl text-[11px]">
+                <i class="fa-solid fa-file-lines mr-1 text-blue-600"></i>Lihat Detail Voucher
+              </button>
+              <button type="button" onclick="toggleApplyClaimedVoucher('${id}')" class="flex-1 font-extrabold py-1.5 rounded-xl text-[11px] shadow-2xs ${
+                isApplied
+                  ? 'bg-slate-800 hover:bg-slate-900 text-white'
+                  : 'bg-orange-600 hover:bg-orange-700 text-white'
+              }">
+                ${isApplied ? 'Batalkan Apply' : 'Apply Voucher'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (pickerEl) {
+        pickerEl.innerHTML = claimedBannerIds.map(id => {
+          const b = promoBannersMap[id];
+          if (!b) return "";
+          const isApplied = appliedBannerId === id;
+          return `
+            <div class="flex items-center justify-between gap-2 bg-white border border-orange-200 rounded-xl px-2.5 py-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${b.title || 'Voucher Promo'}</div>
+                <div class="text-[10px] font-bold text-orange-700">${formatBannerTag(b)} • Min. ${formatRp(b.minOrder || 0)}</div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="openVoucherDetailModal('${id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">Detail</button>
+                <button type="button" onclick="toggleApplyClaimedVoucher('${id}')" class="px-2.5 py-1 rounded-lg font-extrabold text-[10px] ${
+                  isApplied ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'
+                }">${isApplied ? 'Di-apply' : 'Apply'}</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (pickerTag) {
+        const appliedB = appliedBannerId ? promoBannersMap[appliedBannerId] : null;
+        pickerTag.textContent = appliedB
+          ? `Aktif: ${appliedB.title}`
+          : (appliedVoucher ? `Kode: ${appliedVoucher.code}` : "Belum di-apply");
+      }
+    }
+
+    window.openVoucherDetailModal = (id) => {
+      const b = promoBannersMap[id];
+      if (!b) return;
+      detailBannerId = id;
+
+      document.getElementById("vdBadge").textContent = formatBannerTag(b);
+      document.getElementById("vdTitle").textContent = b.title || "Detail Voucher";
+      document.getElementById("vdDesc").textContent = b.description || "Gunakan voucher ini sesuai syarat dan ketentuan yang berlaku.";
+
+      const terms = getBannerTerms(b);
+      document.getElementById("vdTermsList").innerHTML = terms.map(t => `<li>${t}</li>`).join("");
+
+      const subtotal = getCartSubtotal();
+      const evalRes = evaluateBannerDetails(b, subtotal);
+      const statusBox = document.getElementById("vdCurrentStatusBox");
+
+      if (evalRes.eligible) {
+        statusBox.className = "rounded-2xl p-3 text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800";
+        statusBox.textContent = "✓ Status pesanan saat ini sudah memenuhi syarat voucher.";
+      } else {
+        statusBox.className = "rounded-2xl p-3 text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-900";
+        statusBox.textContent = `Perlu dilengkapi: ${evalRes.reasonsMissing.join(", ")}.`;
+      }
+
+      const isApplied = appliedBannerId === id;
+      const applyBtn = document.getElementById("vdApplyBtn");
+      applyBtn.textContent = isApplied ? "Batalkan Apply Voucher" : "Apply Voucher";
+      applyBtn.className = isApplied
+        ? "flex-1 bg-slate-800 hover:bg-slate-900 text-white font-extrabold py-2.5 rounded-xl text-xs shadow"
+        : "flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow";
+
+      document.getElementById("voucherDetailModal").classList.remove("hidden");
+    };
+
+    window.closeVoucherDetailModal = () => {
+      detailBannerId = null;
+      document.getElementById("voucherDetailModal").classList.add("hidden");
+    };
+
+    window.toggleApplyClaimedVoucher = (id) => {
+      if (!promoBannersMap[id]) return;
+      if (!claimedBannerIds.includes(id)) {
+        claimedBannerIds.push(id);
+        saveClaimedBannerIds();
+      }
+      appliedBannerId = appliedBannerId === id ? null : id;
+      renderMyClaimedVouchers();
+      recalculateCheckoutSummary();
+      if (detailBannerId === id) {
+        openVoucherDetailModal(id);
+      }
+    };
+
+    window.toggleApplyClaimedVoucherFromModal = () => {
+      if (!detailBannerId) return;
+      toggleApplyClaimedVoucher(detailBannerId);
     };
 
     window.openCheckoutModal = () => {
@@ -717,6 +992,7 @@
         </div>
       `).join("");
 
+      renderMyClaimedVouchers();
       handlePaymentMethodChange();
       recalculateCheckoutSummary();
     }
@@ -734,7 +1010,7 @@
           ? "bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-[11px] text-emerald-950 space-y-0.5"
           : "bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 space-y-0.5";
       } else {
-        statusText.textContent = "Belum ada promo atau voucher yang diterapkan.";
+        statusText.textContent = "Belum ada voucher atau promo yang di-apply pada pesanan ini.";
         statusBox.className = "bg-slate-100 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-700 space-y-0.5";
       }
 
@@ -752,6 +1028,7 @@
 
       document.getElementById("sumGrandTotal").textContent = formatRp(calc.grandTotal);
       renderPromoEligibilityInfo();
+      renderMyClaimedVouchers();
     };
 
     window.tagCustomerGps = () => {
@@ -802,7 +1079,7 @@
 
       appliedVoucher = found;
       msgEl.className = "text-[11px] font-bold text-emerald-700";
-      msgEl.textContent = `Voucher ${found.code} berhasil diterapkan!`;
+      msgEl.textContent = `Voucher ${found.code} berhasil di-apply!`;
       recalculateCheckoutSummary();
     };
 
@@ -995,8 +1272,12 @@
       try {
         await set(push(ref(db, "orders")), payload);
         saveMyOrderCode(orderCode);
+        if (appliedBannerId && calc.discount > 0) {
+          claimedBannerIds = claimedBannerIds.filter(id => id !== appliedBannerId);
+          saveClaimedBannerIds();
+        }
         cart = [];
-        claimedBannerId = null;
+        appliedBannerId = null;
         appliedVoucher = null;
         paymentProofBase64 = "";
         document.getElementById("paymentProofFile").value = "";
@@ -1102,8 +1383,8 @@
         settings.bannerText || "Pesan antar cepat & praktis langsung ke rumah";
       document.getElementById("welcomeSubtext").textContent =
         settings.bannerText
-          ? `${settings.bannerText} — pilih menu favoritmu dan nikmati promo yang tersedia!`
-          : "Selamat berbelanja! Pilih menu favoritmu, klaim promo yang tersedia, dan pesanan siap diantar ke lokasimu.";
+          ? `${settings.bannerText} — pilih menu favoritmu, klaim promo banner, lalu cek di Voucher Saya!`
+          : "Selamat berbelanja! Pilih menu favoritmu, klaim promo banner, lalu cek di Voucher Saya untuk lihat syarat & apply voucher.";
 
       renderAnnouncementBanner(settings.announcementText);
       renderMenus();
