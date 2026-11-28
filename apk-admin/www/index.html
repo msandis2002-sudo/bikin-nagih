@@ -58,16 +58,42 @@
       </div>
     </div>
 
-    <!-- Ringkasan Omzet Hari Ini -->
-    <div class="grid grid-cols-2 gap-2.5 mt-3">
-      <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-        <span class="text-[10px] text-slate-400 block">Omzet Selesai Hari Ini</span>
-        <span id="statRevenue" class="text-sm font-extrabold text-emerald-400">Rp 0</span>
+    <!-- Ringkasan Omzet Harian, Mingguan, Bulanan (Produk & Ongkir Terpisah) -->
+    <div class="grid grid-cols-3 gap-2 mt-3">
+      <!-- Harian -->
+      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+        <span class="text-[10px] font-bold text-slate-400 block">Omzet Harian</span>
+        <span id="revDailyTotal" class="text-xs font-extrabold text-emerald-400 block truncate">Rp 0</span>
+        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 space-y-0.5 leading-tight">
+          <div class="flex justify-between gap-1"><span>Produk:</span><span id="revDailyProd" class="font-bold text-white">Rp 0</span></div>
+          <div class="flex justify-between gap-1"><span>Ongkir:</span><span id="revDailyOngkir" class="font-bold text-sky-300">Rp 0</span></div>
+        </div>
       </div>
-      <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700">
-        <span class="text-[10px] text-slate-400 block">Pesanan Aktif</span>
-        <span id="statActiveOrders" class="text-sm font-extrabold text-amber-400">0 Pesanan</span>
+
+      <!-- Mingguan -->
+      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+        <span class="text-[10px] font-bold text-slate-400 block">Omzet Mingguan</span>
+        <span id="revWeeklyTotal" class="text-xs font-extrabold text-emerald-400 block truncate">Rp 0</span>
+        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 space-y-0.5 leading-tight">
+          <div class="flex justify-between gap-1"><span>Produk:</span><span id="revWeeklyProd" class="font-bold text-white">Rp 0</span></div>
+          <div class="flex justify-between gap-1"><span>Ongkir:</span><span id="revWeeklyOngkir" class="font-bold text-sky-300">Rp 0</span></div>
+        </div>
       </div>
+
+      <!-- Bulanan (Awal s/d Akhir Bulan) -->
+      <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+        <span id="revMonthlyLabel" class="text-[10px] font-bold text-slate-400 block truncate">Omzet Bulanan</span>
+        <span id="revMonthlyTotal" class="text-xs font-extrabold text-emerald-400 block truncate">Rp 0</span>
+        <div class="mt-1 pt-1 border-t border-slate-700/80 text-[9px] text-slate-300 space-y-0.5 leading-tight">
+          <div class="flex justify-between gap-1"><span>Produk:</span><span id="revMonthlyProd" class="font-bold text-white">Rp 0</span></div>
+          <div class="flex justify-between gap-1"><span>Ongkir:</span><span id="revMonthlyOngkir" class="font-bold text-sky-300">Rp 0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2 flex items-center justify-between bg-slate-800/70 px-2.5 py-1.5 rounded-lg border border-slate-700/60 text-[10px] text-slate-300">
+      <span>Pesanan Aktif: <b id="statActiveOrders" class="text-amber-400">0 Pesanan</b></span>
+      <span id="monthRangeInfo" class="text-slate-400">Periode Bulan Ini</span>
     </div>
   </header>
 
@@ -126,8 +152,22 @@
       </div>
     </section>
 
-    <!-- TAB 3: PROMO, REKENING, QRIS & PENGATURAN -->
+    <!-- TAB 3: PENGUMUMAN, PROMO, REKENING, QRIS & PENGATURAN -->
     <section id="tabPromos" class="hidden space-y-4">
+      <!-- Pengumuman ke Beranda Pembeli -->
+      <div class="bg-white p-4 rounded-2xl shadow-xs border border-amber-300 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-sm text-slate-900">📢 Pengumuman Beranda Pembeli</h2>
+          <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Di atas Info Promo</span>
+        </div>
+        <p class="text-[11px] text-slate-500">Tampil tepat di atas bagian <b>Info Promo untuk Anda</b> di beranda pembeli. Jika teks panjang dan melebihi lebar kotak, tulisan otomatis bergeser.</p>
+        <textarea id="setAnnouncementText" rows="2" placeholder="Contoh: Pengumuman! Mulai hari ini jam operasional buka pukul 09.00 - 21.00 WIB, khusus area Cikalong gratis ongkir minimal belanja Rp 35.000!" class="w-full px-3 py-2 text-xs border rounded-xl"></textarea>
+        <div class="flex gap-2">
+          <button onclick="saveAnnouncement()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">Simpan Pengumuman</button>
+          <button onclick="clearAnnouncement()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3.5 py-2.5 rounded-xl text-xs">Kosongkan</button>
+        </div>
+      </div>
+
       <!-- Pengaturan Ongkir, Titik Toko & Teks Singkat -->
       <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 space-y-3">
         <h2 class="font-extrabold text-sm text-slate-800">🚚 Ongkir, Titik Toko & Info Singkat</h2>
@@ -374,6 +414,7 @@
       flatOngkir: 5000,
       minFreeOngkir: 50000,
       bannerText: "",
+      announcementText: "",
       storeLat: "",
       storeLng: "",
       bankName: "",
@@ -387,6 +428,44 @@
     let menuImageBase64 = "";
     let qrisImageBase64 = "";
     let promoBannerBase64 = "";
+
+    function getOrderProductAmount(order) {
+      if (order.subtotal !== undefined && order.subtotal !== null) {
+        return Math.max(0, Number(order.subtotal || 0) - Number(order.discount || 0));
+      }
+      const grand = Number(order.grandTotal || 0);
+      const ongkir = Number(order.ongkir || 0);
+      return Math.max(0, grand - ongkir);
+    }
+
+    function getOrderOngkirAmount(order) {
+      return Math.max(0, Number(order.ongkir || 0));
+    }
+
+    function getPeriodBoundaries(now = new Date()) {
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+
+      // Awal minggu: Senin (00:00:00) sampai Minggu (23:59:59)
+      const dayOfWeek = now.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0, 0).getTime();
+      const endOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + 6, 23, 59, 59, 999).getTime();
+
+      // Awal bulan (tanggal 1, 00:00:00) sampai akhir bulan (tanggal terakhir, 23:59:59)
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).getTime();
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+
+      return { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, now };
+    }
+
+    function updateMonthRangeLabels(now = new Date()) {
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const mName = monthNames[now.getMonth()];
+      document.getElementById("revMonthlyLabel").textContent = `Omzet ${mName}`;
+      document.getElementById("monthRangeInfo").textContent = `Bulan Ini: 1 - ${lastDay} ${mName} ${now.getFullYear()}`;
+    }
 
     function syncPinScreenWithSession() {
       const unlocked = localStorage.getItem(AUTH_KEY) === "1";
@@ -681,6 +760,7 @@
         btn.textContent = "TOKO TUTUP";
         btn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow";
       }
+      document.getElementById("setAnnouncementText").value = currentSettings.announcementText || "";
       document.getElementById("setBannerText").value = currentSettings.bannerText || "";
       document.getElementById("setFlatOngkir").value = currentSettings.flatOngkir ?? 5000;
       document.getElementById("setMinFree").value = currentSettings.minFreeOngkir ?? 50000;
@@ -693,6 +773,20 @@
       qrisImageBase64 = currentSettings.qrisImage || "";
       setQrisPreview(qrisImageBase64);
     });
+
+    window.saveAnnouncement = () => {
+      const announcementText = document.getElementById("setAnnouncementText").value.trim();
+      update(ref(db, "settings"), { announcementText });
+      alert(announcementText
+        ? "✅ Pengumuman berhasil disimpan & langsung tampil di atas Info Promo beranda pembeli!"
+        : "✅ Pengumuman dikosongkan dan disembunyikan dari beranda pembeli.");
+    };
+
+    window.clearAnnouncement = () => {
+      document.getElementById("setAnnouncementText").value = "";
+      update(ref(db, "settings"), { announcementText: "" });
+      alert("✅ Pengumuman berhasil dikosongkan.");
+    };
 
     window.toggleStoreStatus = () => {
       update(ref(db, "settings"), { isOpen: !currentSettings.isOpen });
@@ -865,18 +959,50 @@
       }
       knownOrderCount = list.length;
 
-      const todayStr = new Date().toDateString();
-      let todayRev = 0;
+      const { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, now } = getPeriodBoundaries(new Date());
+      updateMonthRangeLabels(now);
+
+      const stats = {
+        daily: { prod: 0, ongkir: 0 },
+        weekly: { prod: 0, ongkir: 0 },
+        monthly: { prod: 0, ongkir: 0 }
+      };
       let activeCnt = 0;
 
       list.forEach(o => {
         if (o.status !== "Selesai" && o.status !== "Dibatalkan") activeCnt++;
-        if (o.status === "Selesai" && new Date(o.createdAt).toDateString() === todayStr) {
-          todayRev += Number(o.grandTotal || 0);
+        if (o.status === "Selesai") {
+          const ts = Number(o.deliveredAt || o.createdAt || 0);
+          const prodAmt = getOrderProductAmount(o);
+          const ongkirAmt = getOrderOngkirAmount(o);
+
+          if (ts >= startOfDay && ts <= endOfDay) {
+            stats.daily.prod += prodAmt;
+            stats.daily.ongkir += ongkirAmt;
+          }
+          if (ts >= startOfWeek && ts <= endOfWeek) {
+            stats.weekly.prod += prodAmt;
+            stats.weekly.ongkir += ongkirAmt;
+          }
+          if (ts >= startOfMonth && ts <= endOfMonth) {
+            stats.monthly.prod += prodAmt;
+            stats.monthly.ongkir += ongkirAmt;
+          }
         }
       });
 
-      document.getElementById("statRevenue").textContent = formatRp(todayRev);
+      document.getElementById("revDailyProd").textContent = formatRp(stats.daily.prod);
+      document.getElementById("revDailyOngkir").textContent = formatRp(stats.daily.ongkir);
+      document.getElementById("revDailyTotal").textContent = formatRp(stats.daily.prod + stats.daily.ongkir);
+
+      document.getElementById("revWeeklyProd").textContent = formatRp(stats.weekly.prod);
+      document.getElementById("revWeeklyOngkir").textContent = formatRp(stats.weekly.ongkir);
+      document.getElementById("revWeeklyTotal").textContent = formatRp(stats.weekly.prod + stats.weekly.ongkir);
+
+      document.getElementById("revMonthlyProd").textContent = formatRp(stats.monthly.prod);
+      document.getElementById("revMonthlyOngkir").textContent = formatRp(stats.monthly.ongkir);
+      document.getElementById("revMonthlyTotal").textContent = formatRp(stats.monthly.prod + stats.monthly.ongkir);
+
       document.getElementById("statActiveOrders").textContent = activeCnt + " Pesanan";
 
       const container = document.getElementById("adminOrdersList");
@@ -951,7 +1077,7 @@
               }
 
               <div class="border-t pt-2 mt-1 space-y-1 text-[11px] text-slate-600">
-                <div class="flex justify-between"><span>Subtotal</span><span>${formatRp(o.subtotal)}</span></div>
+                <div class="flex justify-between"><span>Subtotal Produk</span><span>${formatRp(o.subtotal)}</span></div>
                 <div class="flex justify-between"><span>Ongkir</span><span class="${hasFreeOngkir ? 'text-emerald-700 font-bold' : ''}">${hasFreeOngkir ? 'GRATIS' : formatRp(o.ongkir)}</span></div>
                 ${discountVal > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Diskon (${promoUsedTitle || 'Promo'})</span><span>- ${formatRp(discountVal)}</span></div>` : ''}
                 <div class="flex justify-between font-extrabold text-xs text-slate-900 pt-1 border-t">
@@ -1012,7 +1138,11 @@
     };
 
     window.updateOrderStatus = (id, status) => {
-      update(ref(db, `orders/${id}`), { status });
+      const patch = { status };
+      if (status === "Selesai" && !ordersMap[id]?.deliveredAt) {
+        patch.deliveredAt = Date.now();
+      }
+      update(ref(db, `orders/${id}`), patch);
     };
 
     window.deleteOrder = (id) => {
