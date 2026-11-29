@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bikin Nagih - Pesan Antar Makanan & Minuman</title>
+  <title>Bikin Nagih - Pesan Antar Kuliner</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <style>
@@ -13,404 +13,155 @@
       background-color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
     }
-
-    @keyframes pengumumanGeser {
-      0% { transform: translateX(0%); }
-      15% { transform: translateX(0%); }
-      100% { transform: translateX(var(--geser-jarak, -50%)); }
-    }
-
-    .pengumuman-animasi {
-      display: inline-block;
-      white-space: nowrap;
-      animation: pengumumanGeser var(--durasi-geser, 12s) linear infinite alternate;
-    }
   </style>
 </head>
 <body class="max-w-lg mx-auto bg-slate-50 min-h-screen pb-28">
 
-  <!-- Header Toko -->
-  <header class="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-4 pt-4 pb-5 sticky top-0 z-30 shadow-md rounded-b-3xl">
+  <!-- Header Toko Pembeli -->
+  <header class="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-4 pt-4 pb-5 sticky top-0 z-30 shadow-md rounded-b-3xl space-y-2.5">
     <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-11 h-11 rounded-2xl bg-white p-0.5 shadow-sm shrink-0 overflow-hidden flex items-center justify-center">
-          <img id="storeBrandLogo" src="https://raw.githubusercontent.com/msandis2002-sudo/bikin-nagih/main/logo-bikin-nagih.jpg" alt="Logo Bikin Nagih" class="w-full h-full object-contain rounded-[13px]" onerror="this.src='https://placehold.co/100x100/ffffff/ea580c?text=BN'" />
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-extrabold text-base leading-tight truncate">🔥 Bikin Nagih</h1>
-            <span id="storeRatingBadge" class="inline-flex items-center gap-1 bg-white/95 text-slate-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-2xs shrink-0">
-              <i class="fa-solid fa-star text-amber-400"></i>
-              <span id="storeRatingAvg">Baru</span>
-              <span id="storeRatingCount" class="text-slate-500 font-semibold">(0)</span>
-            </span>
-          </div>
-          <p id="headerBannerInfo" class="text-[11px] text-orange-50/95 truncate mt-0.5">Pesan antar cepat & praktis langsung ke rumah</p>
-        </div>
+      <div>
+        <h1 class="font-extrabold text-base leading-tight">🔥 BIKIN NAGIH</h1>
+        <p id="storeBannerText" class="text-[11px] text-orange-50">Pesan antar cepat & praktis langsung ke rumah</p>
       </div>
-
-      <span id="storeStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-white shadow-xs shrink-0">
-        BUKA
+      <span id="storeStatusBadge" class="bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px] shrink-0">
+        Buka
       </span>
     </div>
 
-    <!-- Pencarian Menu -->
-    <div class="mt-3 relative">
-      <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-      <input type="text" id="searchMenuInput" oninput="renderMenus()" placeholder="Cari makanan, minuman, atau cemilan..." class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white text-slate-800 text-xs font-medium placeholder:text-slate-400 focus:outline-none shadow-2xs" />
+    <div id="storeAnnouncementBox" class="hidden bg-black/15 border border-white/25 rounded-xl px-3 py-1.5 text-[11px] font-bold text-amber-100"></div>
+
+    <!-- Filter Kategori -->
+    <div class="flex gap-1.5 overflow-x-auto pt-0.5">
+      <button type="button" onclick="filterMenuCategory('Semua')" id="catBtn-Semua" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap">Semua</button>
+      <button type="button" onclick="filterMenuCategory('Makanan')" id="catBtn-Makanan" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/90 text-slate-800 whitespace-nowrap">Makanan</button>
+      <button type="button" onclick="filterMenuCategory('Minuman')" id="catBtn-Minuman" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/90 text-slate-800 whitespace-nowrap">Minuman</button>
+      <button type="button" onclick="filterMenuCategory('Cemilan')" id="catBtn-Cemilan" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/90 text-slate-800 whitespace-nowrap">Cemilan</button>
     </div>
   </header>
 
-  <!-- Konten Utama -->
-  <main id="homeView" class="space-y-4">
-
-    <!-- SAMBUTAN -->
-    <section class="px-4 pt-3">
-      <div class="bg-white border border-orange-200 rounded-2xl p-3.5 shadow-2xs flex items-start gap-3">
-        <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 text-base">
-          👋
-        </div>
-        <div class="min-w-0 flex-1">
-          <h2 class="font-extrabold text-xs text-slate-900">Selamat Datang di Bikin Nagih!</h2>
-          <p id="welcomeSubtext" class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-            Selamat berbelanja! Pilih menu favoritmu, klaim promo banner, lalu cek di Voucher Saya untuk lihat syarat & apply voucher.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- PENGUMUMAN DARI ADMIN (Tepat di atas Info Promo untuk Anda) -->
-    <div id="announcementBox" class="hidden mx-4 bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2.5 shadow-2xs flex items-center gap-2.5 overflow-hidden">
-      <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-xs">
-        <i class="fa-solid fa-bullhorn"></i>
-      </span>
-      <div id="announcementViewport" class="flex-1 min-w-0 overflow-hidden">
-        <p id="announcementText" class="text-xs font-extrabold text-amber-950 whitespace-nowrap"></p>
-      </div>
-    </div>
-
-    <!-- INFO PROMO UNTUK ANDA -->
-    <section class="px-4 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="font-extrabold text-sm text-slate-900">🎁 Info Promo untuk Anda</h2>
-        <span id="appliedVoucherHeaderBadge" class="hidden text-[10px] font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">
-          Voucher Di-apply
+  <main class="p-4 space-y-4">
+    <!-- Banner Promo & Aturan Promo -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-xs text-slate-900">🎁 Promo Tersedia</h2>
+        <span class="text-[10px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+          Voucher sesuai batas pakai • Gratis Ongkir syarat khusus
         </span>
       </div>
-
-      <!-- Informasi Pembeli Dapat Promo -->
-      <div id="promoEligibilityInfoBox" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-[11px] text-emerald-950 space-y-1">
-        <div class="font-extrabold text-emerald-900 flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-info text-emerald-600"></i>
-          <span>Informasi Promo Pembeli</span>
-        </div>
-        <p id="promoEligibilityText" class="leading-relaxed text-emerald-900">
-          Ketuk <b>Klaim Promo</b> pada banner promo di bawah untuk menyimpannya ke <b>Voucher Saya</b>, lalu klik <b>Lihat Detail Voucher</b> untuk cek syarat & ketentuan atau <b>Apply Voucher</b> untuk memakai potongannya.
-        </p>
+      <div id="promoBannersContainer" class="space-y-2.5">
+        <p class="text-[11px] text-slate-400">Memuat promo...</p>
       </div>
-
-      <!-- Daftar Banner Promo -->
-      <div id="promoBannersContainer" class="flex gap-3 overflow-x-auto pb-1">
-        <div class="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-400 text-center">
-          Memuat promo menarik...
-        </div>
-      </div>
-
-      <!-- VOUCHER SAYA (Promo Banner yang Sudah Diklaim Pembeli) -->
-      <div class="bg-white border border-orange-200 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
-        <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-xs text-slate-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-ticket text-orange-600"></i>
-            <span>Voucher Saya</span>
-          </h3>
-          <span id="myClaimedCountBadge" class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">
-            0 Diklaim
-          </span>
-        </div>
-
-        <div id="myClaimedVouchersList" class="space-y-2">
-          <p class="text-[11px] text-slate-400 text-center py-2">
-            Belum ada voucher yang diklaim. Klik <b>Klaim Promo</b> pada banner promo di atas.
-          </p>
-        </div>
-      </div>
-
-      <!-- Kode Voucher Tambahan -->
-      <div id="activeVouchersStrip" class="hidden bg-orange-50 border border-orange-200 rounded-2xl px-3 py-2 text-[11px] text-orange-900"></div>
-    </section>
-
-    <!-- Filter Kategori Menu -->
-    <section class="px-4 flex gap-2 overflow-x-auto">
-      <button onclick="selectCategory('Semua')" id="catBtn-Semua" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-orange-600 text-white whitespace-nowrap shadow-2xs">Semua</button>
-      <button onclick="selectCategory('Makanan')" id="catBtn-Makanan" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">🍛 Makanan</button>
-      <button onclick="selectCategory('Minuman')" id="catBtn-Minuman" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">🥤 Minuman</button>
-      <button onclick="selectCategory('Cemilan')" id="catBtn-Cemilan" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">🍟 Cemilan</button>
     </section>
 
     <!-- Daftar Menu -->
-    <section class="px-4 space-y-2.5">
-      <h2 class="font-extrabold text-sm text-slate-900">🍽️ Pilihan Menu</h2>
-      <div id="menuListContainer" class="space-y-2.5">
-        <p class="text-center text-xs text-slate-400 py-8">Memuat daftar menu...</p>
+    <section class="space-y-2.5">
+      <h2 class="font-extrabold text-xs text-slate-900">🍽️ Daftar Menu</h2>
+      <div id="buyerMenusContainer" class="space-y-2.5">
+        <p class="text-center text-xs text-slate-400 py-6">Memuat menu...</p>
+      </div>
+    </section>
+
+    <!-- Form Checkout & Pilih Promo -->
+    <section id="checkoutSection" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
+      <h2 class="font-extrabold text-sm text-slate-900">🧾 Keranjang & Checkout Pesanan</h2>
+
+      <div id="cartItemsList" class="space-y-2 text-xs">
+        <p class="text-slate-400 text-center py-3">Keranjang masih kosong.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2 pt-1">
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Nama Penerima *</label>
+          <input type="text" id="buyerNameInput" placeholder="Nama Anda" class="w-full px-3 py-2 text-xs border rounded-xl" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">No. WhatsApp Pembeli (untuk cek batas pakai voucher & konfirmasi kurir) *</label>
+          <input type="tel" id="buyerPhoneInput" oninput="refreshPromoSelectionUi()" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 text-xs border rounded-xl font-semibold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Alamat Lengkap & Patokan Rumah *</label>
+          <textarea id="buyerAddressInput" rows="2" placeholder="Contoh: Jl. Raya Rende, dekat warung/gang..." class="w-full px-3 py-2 text-xs border rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Link Google Maps (Opsional)</label>
+          <input type="url" id="buyerMapsLinkInput" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 text-xs border rounded-xl" />
+        </div>
+      </div>
+
+      <!-- Pilihan Promo Voucher / Gratis Ongkir -->
+      <div class="bg-orange-50/60 border border-orange-200 rounded-2xl p-3 space-y-1.5">
+        <label class="text-[11px] font-extrabold text-orange-950 block">🎟️ Pilih Promo Voucher / Gratis Ongkir</label>
+        <select id="promoSelectInput" onchange="handlePromoSelectionChange()" class="w-full px-3 py-2 text-xs border rounded-xl bg-white font-bold">
+          <option value="">-- Tidak memakai promo --</option>
+        </select>
+        <p id="promoRuleFeedback" class="text-[11px] font-semibold text-slate-600">
+          Promo voucher reguler mengikuti batas pakai per pembeli yang diatur admin. Promo gratis ongkir berlaku jika memenuhi minimal belanja & membeli item tertentu.
+        </p>
+      </div>
+
+      <!-- Metode Pembayaran & Upload Bukti Transfer/QRIS -->
+      <div class="space-y-2">
+        <label class="text-[11px] font-bold text-slate-700 block">Metode Pembayaran *</label>
+        <select id="paymentMethodInput" onchange="togglePaymentProofBox()" class="w-full px-3 py-2 text-xs border rounded-xl bg-white font-bold">
+          <option value="COD">COD (Bayar di Tempat)</option>
+          <option value="Transfer Bank">Transfer Bank</option>
+          <option value="QRIS">QRIS</option>
+        </select>
+
+        <div id="paymentInfoCard" class="hidden bg-slate-50 border rounded-2xl p-3 space-y-2 text-[11px]">
+          <div id="bankDetailText" class="font-bold text-slate-800"></div>
+          <img id="storeQrisImg" src="" alt="QRIS Toko" class="hidden w-36 h-36 object-contain rounded-xl border bg-white p-1 mx-auto" />
+          <div>
+            <label class="font-extrabold text-slate-800 block mb-1">Unggah Bukti Transfer / QRIS</label>
+            <input type="file" id="paymentProofFile" accept="image/*" onchange="handlePaymentProofUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-100 file:text-orange-700" />
+            <img id="paymentProofPreview" src="" alt="Pratinjau Bukti Pembayaran" class="hidden w-32 h-32 object-contain rounded-xl border bg-white mt-2" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Harga -->
+      <div class="bg-slate-50 border rounded-2xl p-3 space-y-1 text-xs">
+        <div class="flex justify-between"><span>Subtotal Menu</span><span id="summarySubtotal" class="font-bold">Rp 0</span></div>
+        <div class="flex justify-between"><span>Ongkos Kirim</span><span id="summaryOngkir" class="font-bold">Rp 0</span></div>
+        <div class="flex justify-between text-emerald-700"><span>Potongan Promo</span><span id="summaryDiscount" class="font-extrabold">- Rp 0</span></div>
+        <div class="border-t pt-1.5 flex justify-between text-sm font-extrabold text-orange-600">
+          <span>Total Bayar</span>
+          <span id="summaryGrandTotal">Rp 0</span>
+        </div>
+      </div>
+
+      <button type="button" id="submitOrderBtn" onclick="submitBuyerOrder()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">
+        Buat Pesanan & Kirim ke WhatsApp Toko
+      </button>
+    </section>
+
+    <!-- Status Pesanan Terakhir Pembeli & Rating -->
+    <section id="latestOrderStatusCard" class="hidden bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-xs text-slate-900">📦 Status Pesanan Anda</h3>
+        <span id="latestOrderCodeBadge" class="text-[11px] font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-lg"></span>
+      </div>
+      <div id="latestOrderStatusText" class="text-xs font-bold text-slate-700"></div>
+
+      <div class="border-t pt-2.5 space-y-2">
+        <div class="text-[11px] font-extrabold text-slate-800">⭐ Beri Rating Pesanan</div>
+        <div class="flex gap-1.5">
+          <select id="ratingStarsInput" class="px-2.5 py-1.5 text-xs border rounded-xl bg-white font-bold">
+            <option value="5">5 Bintang</option>
+            <option value="4">4 Bintang</option>
+            <option value="3">3 Bintang</option>
+            <option value="2">2 Bintang</option>
+            <option value="1">1 Bintang</option>
+          </select>
+          <input type="text" id="ratingNoteInput" placeholder="Ulasan singkat..." class="flex-1 px-3 py-1.5 text-xs border rounded-xl" />
+          <button type="button" onclick="sendBuyerRating()" class="bg-amber-500 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs">
+            Kirim
+          </button>
+        </div>
       </div>
     </section>
   </main>
-
-  <!-- Tampilan Lacak Pesanan -->
-  <section id="ordersView" class="hidden p-4 space-y-3">
-    <div class="flex items-center justify-between">
-      <h2 class="font-extrabold text-sm text-slate-900">📦 Lacak Pesanan Saya</h2>
-      <span class="text-[11px] text-slate-500">Update otomatis</span>
-    </div>
-
-    <!-- Banner Terima Kasih Sudah Order -->
-    <div id="thankYouOrdersBanner" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 text-emerald-950 space-y-1">
-      <div class="font-extrabold text-xs text-emerald-800 flex items-center gap-1.5">
-        <i class="fa-solid fa-heart text-rose-500"></i>
-        <span>Terima Kasih Sudah Order di Bikin Nagih!</span>
-      </div>
-      <p id="thankYouDetailText" class="text-[11px] text-emerald-900 leading-relaxed">
-        Pesananmu sudah kami terima dan sedang diproses. Pantau status pengantarannya di bawah ini ya.
-      </p>
-    </div>
-
-    <div id="customerOrdersList" class="space-y-3">
-      <p class="text-center text-xs text-slate-400 py-8">Belum ada pesanan yang tercatat di perangkat ini.</p>
-    </div>
-  </section>
-
-  <!-- Modal Detail Voucher (Syarat & Ketentuan + Apply) -->
-  <div id="voucherDetailModal" onclick="closeVoucherDetailModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2 border-b pb-3">
-        <div>
-          <span id="vdBadge" class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full inline-block"></span>
-          <h2 id="vdTitle" class="font-extrabold text-base text-slate-900 mt-1">Detail Voucher</h2>
-        </div>
-        <button type="button" onclick="closeVoucherDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <p id="vdDesc" class="text-xs text-slate-600 leading-relaxed"></p>
-
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
-        <div class="font-extrabold text-slate-900">📜 Syarat & Ketentuan Voucher</div>
-        <ul id="vdTermsList" class="space-y-1.5 text-[11px] text-slate-700 list-disc pl-4"></ul>
-      </div>
-
-      <div id="vdCurrentStatusBox" class="rounded-2xl p-3 text-[11px] font-bold"></div>
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" id="vdApplyBtn" onclick="toggleApplyClaimedVoucherFromModal()" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-          Apply Voucher
-        </button>
-        <button type="button" onclick="closeVoucherDetailModal()" class="bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Terima Kasih Setelah Order -->
-  <div id="thankYouModal" onclick="closeThankYouModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl space-y-3.5">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
-      <div class="space-y-1">
-        <h2 class="font-extrabold text-base text-slate-900">Terima Kasih Sudah Order!</h2>
-        <p id="thankYouModalOrderCode" class="text-xs font-extrabold text-orange-600"></p>
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Terima kasih banyak telah memesan di <b>Bikin Nagih</b>. Pesananmu segera kami siapkan dengan sepenuh hati.
-        </p>
-      </div>
-      <div class="space-y-2">
-        <button type="button" onclick="sendLastOrderToWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
-          <i class="fa-brands fa-whatsapp text-sm"></i>
-          <span>Kirim Pesanan ke WA</span>
-        </button>
-        <button type="button" onclick="handleThankYouSeeOrders()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-          Lihat Status Pesanan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Rating Toko Bintang 1 - 5 -->
-  <div id="storeRatingModal" onclick="closeStoreRatingModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl space-y-4">
-      <div class="space-y-1">
-        <span id="ratingOrderCodeBadge" class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full inline-block"></span>
-        <h2 class="font-extrabold text-base text-slate-900 mt-1">rating toko ini ya, salam sandi dan rinda ❤️</h2>
-        <p id="ratingStarCaption" class="text-[11px] font-bold text-orange-600">Pilih bintang 1 sampai 5</p>
-      </div>
-
-      <div id="starSelectorRow" class="flex items-center justify-center gap-2 py-1">
-        <button type="button" onclick="selectRatingStar(1)" data-star="1" class="rating-star-btn text-3xl text-slate-300 transition transform hover:scale-110">
-          <i class="fa-solid fa-star"></i>
-        </button>
-        <button type="button" onclick="selectRatingStar(2)" data-star="2" class="rating-star-btn text-3xl text-slate-300 transition transform hover:scale-110">
-          <i class="fa-solid fa-star"></i>
-        </button>
-        <button type="button" onclick="selectRatingStar(3)" data-star="3" class="rating-star-btn text-3xl text-slate-300 transition transform hover:scale-110">
-          <i class="fa-solid fa-star"></i>
-        </button>
-        <button type="button" onclick="selectRatingStar(4)" data-star="4" class="rating-star-btn text-3xl text-slate-300 transition transform hover:scale-110">
-          <i class="fa-solid fa-star"></i>
-        </button>
-        <button type="button" onclick="selectRatingStar(5)" data-star="5" class="rating-star-btn text-3xl text-slate-300 transition transform hover:scale-110">
-          <i class="fa-solid fa-star"></i>
-        </button>
-      </div>
-
-      <textarea id="ratingNoteInput" rows="2" placeholder="Pesan atau ulasan singkat untuk Sandi & Rinda (opsional)..." class="w-full px-3 py-2 text-xs border rounded-xl bg-slate-50 focus:outline-none focus:border-orange-500"></textarea>
-
-      <div class="flex gap-2">
-        <button type="button" onclick="submitStoreRating()" id="btnSubmitRating" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-          Kirim Rating
-        </button>
-        <button type="button" onclick="closeStoreRatingModal()" class="bg-slate-200 text-slate-800 font-bold px-3.5 py-2.5 rounded-xl text-xs">
-          Nanti
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bar Keranjang Melayang -->
-  <div id="cartFloatingBar" class="hidden fixed bottom-16 left-0 right-0 max-w-lg mx-auto px-4 z-30">
-    <button onclick="openCheckoutModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span id="cartTotalQtyBadge" class="bg-orange-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-xl">0</span>
-        <div class="text-left">
-          <span class="text-[10px] text-slate-300 block">Lihat Keranjang & Checkout</span>
-          <span id="cartSubtotalPreview" class="text-xs font-extrabold text-emerald-400">Rp 0</span>
-        </div>
-      </div>
-      <span class="text-xs font-extrabold bg-orange-600 px-3 py-1.5 rounded-xl">Pesan Sekarang <i class="fa-solid fa-arrow-right ml-1"></i></span>
-    </button>
-  </div>
-
-  <!-- Modal Checkout -->
-  <div id="checkoutModal" onclick="closeCheckoutModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between border-b pb-3">
-        <h2 class="font-extrabold text-base text-slate-900">🛒 Ringkasan & Checkout</h2>
-        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- Item Keranjang -->
-      <div id="checkoutItemsList" class="space-y-2"></div>
-
-      <!-- Pilihan Cepat Voucher Klaim Saya di Checkout -->
-      <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-ticket text-orange-600 mr-1"></i>Voucher Saya (Terklaim)</span>
-          <span id="checkoutAppliedVoucherTag" class="text-[10px] font-extrabold text-emerald-700">Belum di-apply</span>
-        </div>
-        <div id="checkoutClaimedVoucherPicker" class="space-y-1.5">
-          <p class="text-[11px] text-slate-500">Belum ada voucher yang diklaim.</p>
-        </div>
-      </div>
-
-      <!-- Status Promo di Checkout -->
-      <div id="checkoutPromoStatusBox" class="bg-slate-100 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-700 space-y-0.5">
-        <div class="font-extrabold text-slate-900"><i class="fa-solid fa-tags mr-1"></i> Status Promo Pesanan</div>
-        <div id="checkoutPromoStatusText">Belum ada voucher atau promo yang di-apply pada pesanan ini.</div>
-      </div>
-
-      <!-- Data Penerima & Lokasi -->
-      <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-        <h3 class="font-extrabold text-xs text-slate-800">📍 Data Pengiriman</h3>
-        <input type="text" id="custName" placeholder="Nama Penerima *" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
-        <input type="tel" id="custPhone" placeholder="Nomor WhatsApp (misal: 08123456789) *" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
-        <textarea id="custAddress" rows="2" oninput="recalculateCheckoutSummary()" placeholder="Alamat lengkap / patokan rumah (misal: Jl. Raya Cikalong No. 12) *" class="w-full px-3 py-2 text-xs border rounded-xl bg-white"></textarea>
-
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="tagCustomerGps()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-xl text-[11px] flex items-center gap-1.5">
-            <i class="fa-solid fa-location-crosshairs"></i> Sematkan Lokasi GPS
-          </button>
-          <span id="gpsStatusLabel" class="text-[11px] text-slate-500 font-semibold truncate">GPS belum disematkan</span>
-        </div>
-      </div>
-
-      <!-- Kode Voucher -->
-      <div class="flex gap-2">
-        <input type="text" id="voucherCodeInput" placeholder="Punya kode voucher? (opsional)" class="flex-1 uppercase px-3 py-2 text-xs border rounded-xl font-bold" />
-        <button type="button" onclick="applyVoucherCode()" class="bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs">Pakai</button>
-      </div>
-      <p id="voucherMessage" class="text-[11px] font-bold hidden"></p>
-
-      <!-- Metode Pembayaran -->
-      <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-        <h3 class="font-extrabold text-xs text-slate-800">💳 Metode Pembayaran</h3>
-        <select id="paymentMethodSelect" onchange="handlePaymentMethodChange()" class="w-full px-3 py-2 text-xs border rounded-xl bg-white font-bold">
-          <option value="COD (Bayar di Tempat)">💵 COD (Bayar di Tempat)</option>
-          <option value="Transfer / QRIS">🏦 Transfer / QRIS</option>
-        </select>
-
-        <!-- Info Rekening, QRIS & Wajib Bukti Pembayaran -->
-        <div id="paymentTransferBox" class="hidden bg-white p-3 rounded-xl border border-red-200 space-y-2.5">
-          <div class="bg-red-50 border border-red-200 text-red-800 rounded-xl px-2.5 py-2 text-[11px] font-bold flex items-start gap-2">
-            <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
-            <span>Wajib mencantumkan foto bukti Transfer atau QRIS sebelum pesanan dikirim!</span>
-          </div>
-
-          <div id="bankAccountInfo" class="text-xs text-slate-700 space-y-0.5">
-            <p class="text-slate-400 text-[11px]">Memuat info rekening toko...</p>
-          </div>
-          <div id="qrisDisplayWrap" class="hidden pt-1">
-            <span class="text-[11px] font-bold text-slate-700 block mb-1">Scan QRIS Toko:</span>
-            <img id="qrisDisplayImg" src="" alt="QRIS Toko" class="w-40 h-40 object-contain border rounded-xl bg-slate-50 p-1.5 mx-auto" />
-          </div>
-          <div class="pt-1 border-t">
-            <label class="text-[11px] font-extrabold text-red-700 block mb-1">📷 Upload Bukti Transfer / QRIS (Wajib) *</label>
-            <input type="file" id="paymentProofFile" accept="image/*" onchange="handlePaymentProofUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-emerald-100 file:text-emerald-700" />
-            <p id="proofRequirementStatus" class="text-[10px] font-bold text-red-600 mt-1">Belum ada bukti transfer / QRIS yang diunggah.</p>
-            <img id="paymentProofPreview" src="" alt="Preview Bukti" class="hidden mt-2 w-full max-h-40 object-contain rounded-xl border bg-slate-50" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Rincian Biaya -->
-      <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3.5 space-y-1.5 text-xs">
-        <div class="flex justify-between text-slate-700">
-          <span>Subtotal Produk</span>
-          <span id="sumSubtotal" class="font-bold">Rp 0</span>
-        </div>
-        <div class="flex justify-between text-slate-700">
-          <span>Ongkos Kirim</span>
-          <span id="sumOngkir" class="font-bold">Rp 0</span>
-        </div>
-        <div id="sumDiscountRow" class="hidden flex justify-between text-emerald-700 font-bold">
-          <span id="sumDiscountLabel">Diskon Promo</span>
-          <span id="sumDiscountValue">- Rp 0</span>
-        </div>
-        <div class="flex justify-between font-extrabold text-sm text-slate-900 border-t border-orange-200 pt-2">
-          <span>Total Bayar</span>
-          <span id="sumGrandTotal" class="text-orange-600">Rp 0</span>
-        </div>
-      </div>
-
-      <button type="button" onclick="submitOrder()" id="btnSubmitOrder" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg">
-        Kirim Pesanan Sekarang
-      </button>
-    </div>
-  </div>
-
-  <!-- Navigasi Bawah -->
-  <nav class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-slate-200 flex justify-around py-2.5 z-30 shadow-lg">
-    <button onclick="switchCustomerTab('home')" id="navHomeBtn" class="flex flex-col items-center text-orange-600 font-extrabold text-xs">
-      <i class="fa-solid fa-house text-lg mb-0.5"></i>
-      <span>Beranda</span>
-    </button>
-    <button onclick="switchCustomerTab('orders')" id="navOrdersBtn" class="flex flex-col items-center text-slate-400 font-semibold text-xs">
-      <i class="fa-solid fa-receipt text-lg mb-0.5"></i>
-      <span>Pesanan</span>
-    </button>
-  </nav>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -430,1277 +181,657 @@
     const db = getDatabase(app);
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
-    const LOCAL_ORDERS_KEY = "bn_my_order_codes_v1";
-    const CLAIMED_VOUCHERS_KEY = "bn_claimed_promo_banners_v1";
-    const RATED_ORDERS_KEY = "bn_rated_order_codes_v1";
     const DEFAULT_STORE_WHATSAPP = "6283820880530";
+    const PROMO_USAGE_LOCAL_KEY = "bikin_nagih_used_vouchers_v1";
+    const LAST_ORDER_ID_KEY = "bikin_nagih_last_order_id_v1";
 
-    let settings = {
-      isOpen: true,
-      flatOngkir: 5000,
-      minFreeOngkir: 50000,
-      bannerText: "",
-      announcementText: "",
-      storeWhatsapp: DEFAULT_STORE_WHATSAPP,
-      storeLat: "",
-      storeLng: "",
-      bankName: "",
-      bankAccount: "",
-      bankHolder: "",
-      qrisImage: ""
-    };
-
+    let settingsMap = {};
     let menusMap = {};
     let promoBannersMap = {};
-    let vouchersMap = {};
-    let allOrdersMap = {};
-    let ratingsMap = {};
+    let ordersMap = {};
+    let promoUsageMap = {};
     let cart = [];
     let selectedCategory = "Semua";
-    let claimedBannerIds = loadClaimedBannerIds();
-    let appliedBannerId = null;
-    let detailBannerId = null;
-    let appliedVoucher = null;
-    let customerCoords = null;
+    let selectedPromoId = "";
     let paymentProofBase64 = "";
-    let lastOrderedCode = "";
-    let lastOrderedCustomerName = "";
-    let lastOrderPayload = null;
-    let selectedStarValue = 5;
 
-    function loadClaimedBannerIds() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(CLAIMED_VOUCHERS_KEY) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveClaimedBannerIds() {
-      try {
-        localStorage.setItem(CLAIMED_VOUCHERS_KEY, JSON.stringify(claimedBannerIds));
-      } catch (e) {}
-    }
-
-    function getRatedOrderCodes() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(RATED_ORDERS_KEY) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function markOrderCodeAsRated(code) {
-      if (!code) return;
-      try {
-        const arr = getRatedOrderCodes();
-        if (!arr.includes(code)) {
-          arr.unshift(code);
-          localStorage.setItem(RATED_ORDERS_KEY, JSON.stringify(arr.slice(0, 50)));
-        }
-      } catch (e) {}
-    }
-
-    function normalizeWaNumber(raw) {
-      let digits = String(raw || "").replace(/\D/g, "");
+    function normalizeBuyerKey(phoneOrId) {
+      const digits = String(phoneOrId || "").replace(/\D/g, "");
       if (!digits) return "";
-      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      if (digits.startsWith("0")) return "62" + digits.slice(1);
+      if (digits.startsWith("8")) return "62" + digits;
       return digits;
     }
 
-    function getActiveStoreWhatsapp() {
-      const configured =
-        settings.storeWhatsapp ||
-        settings.whatsapp ||
-        settings.waNumber ||
-        settings.adminWhatsapp ||
-        DEFAULT_STORE_WHATSAPP;
-      return normalizeWaNumber(configured) || DEFAULT_STORE_WHATSAPP;
+    function isFreeOngkirPromo(promo) {
+      if (!promo) return false;
+      const typeStr = String(promo.rewardType || "").toLowerCase();
+      const labelStr = String(promo.promoTypeLabel || promo.title || "").toLowerCase();
+      return typeStr === "free_ongkir" || labelStr.includes("gratis ongkir");
     }
 
-    function buildOrderWaMessage(order) {
-      const items = Array.isArray(order.items) ? order.items : [];
-      const itemLines = items.map(i =>
-        `- ${i.qty}x ${i.name} (${formatRp(Number(i.price || 0) * Number(i.qty || 0))})${i.note && i.note !== "-" ? ` [Catatan: ${i.note}]` : ""}`
-      ).join("\n");
+    function checkCartHasRequiredItems(promo, cartItems = []) {
+      const requiredIds = Array.isArray(promo?.requiredMenuIds)
+        ? promo.requiredMenuIds.map(String).filter(Boolean)
+        : [];
+      const requiredNames = Array.isArray(promo?.requiredMenuNames)
+        ? promo.requiredMenuNames.map((n) => String(n).trim().toLowerCase()).filter(Boolean)
+        : [];
 
-      const promoLines = [];
-      if (order.claimedPromoTitle) promoLines.push(`Promo: ${order.claimedPromoTitle}`);
-      if (order.voucherCode) promoLines.push(`Kode Voucher: ${order.voucherCode}`);
-      if (Number(order.discount || 0) > 0) promoLines.push(`Diskon: -${formatRp(order.discount)}`);
+      if (requiredIds.length === 0 && requiredNames.length === 0) {
+        return false;
+      }
 
-      const lines = [
-        `Halo *Bikin Nagih*, saya mau konfirmasi pesanan:`,
-        `Kode Pesanan: *${order.orderCode}*`,
-        `Nama: ${order.customerName}`,
-        `No. WA: ${order.customerPhone}`,
-        `Alamat: ${order.address}`,
-        order.mapsLink ? `Lokasi GPS: ${order.mapsLink}` : "",
-        `Pembayaran: ${order.paymentMethod}`,
-        ``,
-        `*Daftar Menu:*`,
-        itemLines,
-        ``,
-        `Subtotal: ${formatRp(order.subtotal)}`,
-        `Ongkir: ${Number(order.ongkir || 0) === 0 ? "GRATIS ONGKIR" : formatRp(order.ongkir)}`,
-        ...promoLines,
-        `*Total Bayar: ${formatRp(order.grandTotal)}*`
-      ].filter(Boolean);
-
-      return encodeURIComponent(lines.join("\n"));
+      return cartItems.some((item) => {
+        const itemId = String(item.id || item.menuId || "");
+        const itemName = String(item.name || "").trim().toLowerCase();
+        const matchId = requiredIds.length > 0 && requiredIds.includes(itemId);
+        const matchName = requiredNames.length > 0 && requiredNames.includes(itemName);
+        return matchId || matchName;
+      });
     }
 
-    function openWhatsAppForOrder(order) {
-      if (!order) return;
-      const waTarget = getActiveStoreWhatsapp();
-      const text = buildOrderWaMessage(order);
-      window.open(`https://wa.me/${waTarget}?text=${text}`, "_blank", "noopener,noreferrer");
+    function countBuyerPromoUsage(buyerPhone, promoId, isFreeOngkirMode = false) {
+      const cleanKey = normalizeBuyerKey(buyerPhone);
+      if (!cleanKey) return 0;
+
+      let count = 0;
+
+      Object.values(promoUsageMap || {}).forEach((u) => {
+        if (!u || normalizeBuyerKey(u.buyerKey) !== cleanKey) return;
+        if (Boolean(u.isFreeOngkirException) !== Boolean(isFreeOngkirMode)) return;
+        if (promoId && u.promoId && String(u.promoId) !== String(promoId)) return;
+        count += 1;
+      });
+
+      Object.entries(ordersMap || {}).forEach(([ordId, o]) => {
+        if (!o || o.status === "Dibatalkan") return;
+        if (normalizeBuyerKey(o.customerPhone) !== cleanKey) return;
+        if (Boolean(o.isFreeOngkirPromo) !== Boolean(isFreeOngkirMode)) return;
+        if (!o.promoId) return;
+        if (promoId && String(o.promoId) !== String(promoId)) return;
+
+        const alreadyCountedInLog = Object.values(promoUsageMap || {}).some(
+          (u) => u && u.orderId && String(u.orderId) === String(ordId)
+        );
+        if (!alreadyCountedInLog) {
+          count += 1;
+        }
+      });
+
+      const localUsed = JSON.parse(localStorage.getItem(PROMO_USAGE_LOCAL_KEY) || "{}");
+      const localBuyer = localUsed[cleanKey];
+      if (localBuyer && !isFreeOngkirMode) {
+        const localCount = Number(localBuyer.count || (localBuyer.promoId ? 1 : 0));
+        if (localCount > count) {
+          count = localCount;
+        }
+      }
+
+      return count;
     }
 
-    window.sendLastOrderToWhatsApp = () => {
-      let orderObj = lastOrderPayload;
-      if (!orderObj && lastOrderedCode) {
-        orderObj = Object.values(allOrdersMap).find(o => o.orderCode === lastOrderedCode) || null;
-      }
-      if (!orderObj) {
-        alert("Data pesanan belum tersedia untuk dikirim ke WhatsApp.");
-        return;
-      }
-      openWhatsAppForOrder(orderObj);
-    };
-
-    window.sendSavedOrderToWhatsApp = (orderCode) => {
-      const found = Object.values(allOrdersMap).find(o => o.orderCode === orderCode);
-      if (!found) {
-        alert("Pesanan tidak ditemukan.");
-        return;
-      }
-      openWhatsAppForOrder(found);
-    };
-
-    function renderStoreRatingHeader() {
-      const avgEl = document.getElementById("storeRatingAvg");
-      const countEl = document.getElementById("storeRatingCount");
-      if (!avgEl || !countEl) return;
-
-      const entries = Object.values(ratingsMap || {})
-        .map(r => Number(r?.stars || 0))
-        .filter(n => n >= 1 && n <= 5);
-
-      if (entries.length === 0) {
-        avgEl.textContent = "Baru";
-        countEl.textContent = "(0)";
-        return;
-      }
-
-      const sum = entries.reduce((acc, cur) => acc + cur, 0);
-      const avg = (sum / entries.length).toFixed(1);
-      avgEl.textContent = avg;
-      countEl.textContent = `(${entries.length})`;
-    }
-
-    function updateStarButtonsUi(stars) {
-      const labels = {
-        1: "1 Bintang - Kurang memuaskan",
-        2: "2 Bintang - Cukup",
-        3: "3 Bintang - Lumayan",
-        4: "4 Bintang - Enak & mantap",
-        5: "5 Bintang - Sangat memuaskan ❤️"
+    function recordVoucherUsageLocal(buyerPhone, promoId) {
+      const cleanKey = normalizeBuyerKey(buyerPhone);
+      if (!cleanKey) return;
+      const localUsed = JSON.parse(localStorage.getItem(PROMO_USAGE_LOCAL_KEY) || "{}");
+      const prev = localUsed[cleanKey] || {};
+      const prevCount = Number(prev.count || (prev.promoId ? 1 : 0));
+      localUsed[cleanKey] = {
+        promoId: promoId || prev.promoId || "",
+        count: prevCount + 1,
+        usedAt: Date.now()
       };
-      document.getElementById("ratingStarCaption").textContent = labels[stars] || "Pilih bintang 1 sampai 5";
-      document.querySelectorAll(".rating-star-btn").forEach(btn => {
-        const val = Number(btn.getAttribute("data-star") || 0);
-        btn.classList.toggle("text-amber-400", val <= stars);
-        btn.classList.toggle("text-slate-300", val > stars);
-      });
-    }
-
-    window.selectRatingStar = (stars) => {
-      selectedStarValue = Number(stars || 5);
-      updateStarButtonsUi(selectedStarValue);
-    };
-
-    window.openStoreRatingModal = (orderCode = "", customerName = "") => {
-      selectedStarValue = 5;
-      updateStarButtonsUi(selectedStarValue);
-      document.getElementById("ratingNoteInput").value = "";
-      document.getElementById("ratingOrderCodeBadge").textContent = orderCode
-        ? `Pesanan ${orderCode}${customerName ? ` • ${customerName}` : ""}`
-        : "Ulasan Pembeli Bikin Nagih";
-      document.getElementById("storeRatingModal").classList.remove("hidden");
-    };
-
-    window.closeStoreRatingModal = () => {
-      document.getElementById("storeRatingModal").classList.add("hidden");
-    };
-
-    window.submitStoreRating = async () => {
-      if (!selectedStarValue || selectedStarValue < 1 || selectedStarValue > 5) {
-        alert("Silakan pilih bintang 1 sampai 5 terlebih dahulu.");
-        return;
-      }
-
-      const note = document.getElementById("ratingNoteInput").value.trim();
-      const btn = document.getElementById("btnSubmitRating");
-      btn.disabled = true;
-      btn.textContent = "Mengirim...";
-
-      try {
-        await set(push(ref(db, "ratings")), {
-          stars: selectedStarValue,
-          note,
-          orderCode: lastOrderedCode || "",
-          customerName: lastOrderedCustomerName || "",
-          createdAt: Date.now()
-        });
-        if (lastOrderedCode) {
-          markOrderCodeAsRated(lastOrderedCode);
-        }
-        closeStoreRatingModal();
-        alert("❤️ Terima kasih atas rating dan dukungannya untuk Sandi & Rinda!");
-      } catch (err) {
-        alert("Gagal mengirim rating. Periksa koneksi internet Anda.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Kirim Rating";
-      }
-    };
-
-    window.handleThankYouSeeOrders = () => {
-      closeThankYouModal();
-      switchCustomerTab("orders");
-      const alreadyRated = lastOrderedCode && getRatedOrderCodes().includes(lastOrderedCode);
-      if (!alreadyRated) {
-        openStoreRatingModal(lastOrderedCode, lastOrderedCustomerName);
-      }
-    };
-
-    function renderAnnouncementBanner(rawText) {
-      const box = document.getElementById("announcementBox");
-      const viewport = document.getElementById("announcementViewport");
-      const textEl = document.getElementById("announcementText");
-      if (!box || !viewport || !textEl) return;
-
-      const cleanText = String(rawText || "").trim();
-      if (!cleanText) {
-        box.classList.add("hidden");
-        textEl.classList.remove("pengumuman-animasi");
-        textEl.textContent = "";
-        return;
-      }
-
-      textEl.classList.remove("pengumuman-animasi");
-      textEl.style.removeProperty("--geser-jarak");
-      textEl.style.removeProperty("--durasi-geser");
-      textEl.textContent = cleanText;
-      box.classList.remove("hidden");
-
-      requestAnimationFrame(() => {
-        const overflowPx = textEl.scrollWidth - viewport.clientWidth;
-        if (overflowPx > 4) {
-          const jarakNegatif = -(overflowPx + 24);
-          const durasiDetik = Math.max(6, Math.min(25, Math.round(overflowPx / 28)));
-          textEl.style.setProperty("--geser-jarak", `${jarakNegatif}px`);
-          textEl.style.setProperty("--durasi-geser", `${durasiDetik}s`);
-          textEl.classList.add("pengumuman-animasi");
-        }
-      });
-    }
-
-    window.addEventListener("resize", () => {
-      renderAnnouncementBanner(settings.announcementText);
-    });
-
-    function calcDistanceKm(lat1, lon1, lat2, lon2) {
-      const a = Number(lat1), b = Number(lon1), c = Number(lat2), d = Number(lon2);
-      if ([a, b, c, d].some(n => Number.isNaN(n))) return null;
-      const toRad = (deg) => (deg * Math.PI) / 180;
-      const R = 6371;
-      const dLat = toRad(c - a);
-      const dLon = toRad(d - b);
-      const x = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a)) * Math.cos(toRad(c)) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+      localStorage.setItem(PROMO_USAGE_LOCAL_KEY, JSON.stringify(localUsed));
     }
 
     function getCartSubtotal() {
-      return cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 0)), 0);
+      return cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
     }
 
-    function getBaseOngkir(subtotal) {
-      if (cart.length === 0) return 0;
-      const minFree = Number(settings.minFreeOngkir || 50000);
-      const flat = Number(settings.flatOngkir || 5000);
-      return subtotal >= minFree ? 0 : flat;
+    function getBaseOngkir() {
+      const subtotal = getCartSubtotal();
+      if (subtotal <= 0) return 0;
+      const flatOngkir = Number(settingsMap.flatOngkir ?? 5000);
+      const minFreeOngkir = Number(settingsMap.minFreeOngkir ?? 50000);
+      if (minFreeOngkir > 0 && subtotal >= minFreeOngkir) return 0;
+      return flatOngkir;
     }
 
-    function getCustomPromoLabel(b) {
-      const custom = String(
-        b.promoTypeLabel ||
-        b.customPromoType ||
-        b.promoType ||
-        b.jenisPromo ||
-        b.label ||
-        ""
-      ).trim();
-      if (custom) return custom;
-      if (b.rewardType === "free_ongkir") return "Gratis Ongkir";
-      if (b.rewardType === "percent") return `Diskon ${b.rewardValue || 0}%`;
-      if (b.rewardType === "per_km") return `Potongan ${formatRp(b.ratePerKm || 0)}/KM`;
-      if (b.rewardType === "per_area") return `Area ${b.targetArea || ''}`;
-      return `Potongan ${formatRp(b.rewardValue || 0)}`;
-    }
+    function evaluatePromo(promo, buyerPhone, subtotal, cartItems) {
+      if (!promo) return { eligible: false, reason: "" };
 
-    function getBannerTerms(banner) {
-      const minOrder = Number(banner.minOrder || 0);
-      const reqMenuName = banner.requiredMenuId && menusMap[banner.requiredMenuId]
-        ? menusMap[banner.requiredMenuId].name
-        : (banner.requiredMenuName || "");
-
-      const terms = [
-        `Jenis promo: ${getCustomPromoLabel(banner)}`,
-        minOrder > 0 ? `Minimal pembelian ${formatRp(minOrder)}` : "Tanpa minimal pembelian",
-        reqMenuName ? `Wajib menyertakan menu: ${reqMenuName}` : "Berlaku untuk semua menu"
-      ];
-
-      if (banner.termsText) {
-        terms.push(String(banner.termsText));
-      } else if (banner.rewardType === "free_ongkir") {
-        terms.push("Manfaat: Gratis Ongkir (potongan ongkos kirim)");
-      } else if (banner.rewardType === "percent") {
-        terms.push(`Manfaat: Diskon ${banner.rewardValue || 0}% dari subtotal produk`);
-      } else if (banner.rewardType === "per_km") {
-        const maxTxt = Number(banner.maxKm || 0) > 0 ? `, jarak maksimal ${banner.maxKm} KM` : "";
-        terms.push(`Manfaat: Potongan ${formatRp(banner.ratePerKm || 0)} per KM${maxTxt} (memerlukan sematan lokasi GPS)`);
-      } else if (banner.rewardType === "per_area") {
-        const areaBenefit = banner.areaBenefitType === "free_ongkir"
-          ? "Gratis Ongkir"
-          : (banner.areaBenefitType === "percent" ? `Diskon ${banner.areaBenefitValue || 0}%` : `Potongan ${formatRp(banner.areaBenefitValue || 0)}`);
-        terms.push(`Khusus alamat daerah: ${banner.targetArea || '-'} • Manfaat: ${areaBenefit}`);
-      } else {
-        terms.push(`Manfaat: Potongan langsung ${formatRp(banner.rewardValue || 0)}`);
+      const minOrder = Number(promo.minOrder || 0);
+      if (subtotal < minOrder) {
+        return {
+          eligible: false,
+          reason: `Minimal belanja ${formatRp(minOrder)} belum terpenuhi.`
+        };
       }
 
-      return terms;
-    }
-
-    function evaluateBannerDetails(banner, subtotal) {
-      const minOrder = Number(banner.minOrder || 0);
-      const reqMenuName = banner.requiredMenuId && menusMap[banner.requiredMenuId]
-        ? menusMap[banner.requiredMenuId].name
-        : (banner.requiredMenuName || "");
-      const hasReqMenu = !banner.requiredMenuId || cart.some(i => i.menuId === banner.requiredMenuId);
-      const addressText = (document.getElementById("custAddress")?.value || "").trim();
-      const addressLower = addressText.toLowerCase();
-      const distKm = customerCoords
-        ? calcDistanceKm(settings.storeLat, settings.storeLng, customerCoords.lat, customerCoords.lng)
-        : null;
-
-      const reasonsMissing = [];
-      if (cart.length === 0 && minOrder > 0) {
-        reasonsMissing.push(`tambah menu min. ${formatRp(minOrder)}`);
-      } else if (subtotal < minOrder) {
-        reasonsMissing.push(`min. belanja ${formatRp(minOrder)}`);
-      }
-      if (!hasReqMenu && reqMenuName) {
-        reasonsMissing.push(`wajib beli ${reqMenuName}`);
-      }
-      if (banner.rewardType === "per_km") {
-        if (distKm === null) {
-          reasonsMissing.push("sematkan lokasi GPS");
-        } else if (Number(banner.maxKm || 0) > 0 && distKm > Number(banner.maxKm)) {
-          reasonsMissing.push(`jarak maks. ${banner.maxKm} KM`);
+      if (isFreeOngkirPromo(promo)) {
+        const hasItem = checkCartHasRequiredItems(promo, cartItems);
+        const reqLabel = Array.isArray(promo.requiredMenuNames) && promo.requiredMenuNames.length > 0
+          ? promo.requiredMenuNames.join(", ")
+          : "item tertentu";
+        if (!hasItem) {
+          return {
+            eligible: false,
+            reason: `Promo gratis ongkir wajib minimal belanja ${formatRp(minOrder)} & membeli item: ${reqLabel}.`
+          };
         }
+        return {
+          eligible: true,
+          isFreeOngkirException: true,
+          reason: `Promo gratis ongkir aktif (minimal belanja & item ${reqLabel} terpenuhi).`
+        };
       }
-      if (banner.rewardType === "per_area") {
-        const targetArea = String(banner.targetArea || "").trim();
-        if (!targetArea || !addressLower.includes(targetArea.toLowerCase())) {
-          reasonsMissing.push(`alamat area ${targetArea || '-'}`);
-        }
+
+      if (!normalizeBuyerKey(buyerPhone)) {
+        return {
+          eligible: false,
+          reason: "Isi No. WhatsApp pembeli terlebih dahulu untuk mengecek batas pakai voucher."
+        };
+      }
+
+      const maxUses = Math.max(1, Number(promo.maxUsesPerBuyer || 1));
+      const usedCount = countBuyerPromoUsage(buyerPhone, promo.id || selectedPromoId, false);
+
+      if (usedCount >= maxUses) {
+        return {
+          eligible: false,
+          reason: `Batas pemakaian promo untuk nomor ini sudah tercapai (${usedCount}/${maxUses}x pakai).`
+        };
       }
 
       return {
-        eligible: reasonsMissing.length === 0,
-        reasonsMissing,
-        distKm
+        eligible: true,
+        isFreeOngkirException: false,
+        reason: `Promo dapat digunakan (${usedCount}/${maxUses}x terpakai untuk pembeli ini).`
       };
     }
 
-    function computePromoBenefit(subtotal, baseOngkir) {
-      let discount = 0;
-      let ongkir = baseOngkir;
-      let promoTitle = "";
-      let bannerStatusNote = "";
-
-      const banner = appliedBannerId ? promoBannersMap[appliedBannerId] : null;
-      if (banner) {
-        const evalRes = evaluateBannerDetails(banner, subtotal);
-        if (evalRes.eligible) {
-          promoTitle = banner.title || getCustomPromoLabel(banner);
-          bannerStatusNote = `Voucher "${promoTitle}" (${getCustomPromoLabel(banner)}) sudah di-apply!`;
-
-          if (banner.rewardType === "free_ongkir") {
-            ongkir = 0;
-          } else if (banner.rewardType === "percent") {
-            discount += Math.round((subtotal * Number(banner.rewardValue || 0)) / 100);
-          } else if (banner.rewardType === "per_km") {
-            const effectiveKm = Number(banner.maxKm || 0) > 0
-              ? Math.min(evalRes.distKm, Number(banner.maxKm))
-              : evalRes.distKm;
-            const rawKmDisc = Math.round(effectiveKm * Number(banner.ratePerKm || 0));
-            discount += Math.min(rawKmDisc, subtotal + ongkir);
-          } else if (banner.rewardType === "per_area") {
-            if (banner.areaBenefitType === "free_ongkir") {
-              ongkir = 0;
-            } else if (banner.areaBenefitType === "percent") {
-              discount += Math.round((subtotal * Number(banner.areaBenefitValue || 0)) / 100);
-            } else {
-              discount += Number(banner.areaBenefitValue || 0);
-            }
-          } else {
-            discount += Number(banner.rewardValue || 0);
-          }
-        } else {
-          bannerStatusNote = `Voucher "${banner.title || getCustomPromoLabel(banner)}" sudah di-apply. Lengkapi syarat: ${evalRes.reasonsMissing.join(", ")}.`;
-        }
-      }
-
-      if (appliedVoucher) {
-        if (subtotal >= Number(appliedVoucher.minOrder || 0)) {
-          const vDisc = appliedVoucher.type === "percent"
-            ? Math.round((subtotal * Number(appliedVoucher.value || 0)) / 100)
-            : Number(appliedVoucher.value || 0);
-          discount += vDisc;
-          promoTitle = promoTitle ? `${promoTitle} + ${appliedVoucher.code}` : appliedVoucher.code;
-        } else {
-          const vNote = `Kode ${appliedVoucher.code} butuh min. belanja ${formatRp(appliedVoucher.minOrder)}.`;
-          bannerStatusNote = bannerStatusNote ? `${bannerStatusNote} ${vNote}` : vNote;
-        }
-      }
-
-      discount = Math.min(discount, subtotal + ongkir);
-      const grandTotal = Math.max(0, subtotal + ongkir - discount);
-
-      return { subtotal, ongkir, discount, grandTotal, promoTitle, bannerStatusNote };
-    }
-
-    function renderPromoEligibilityInfo() {
-      const infoText = document.getElementById("promoEligibilityText");
-      const badge = document.getElementById("appliedVoucherHeaderBadge");
-      if (!infoText) return;
-
-      badge.classList.toggle("hidden", !appliedBannerId && !appliedVoucher);
-
-      const banner = appliedBannerId ? promoBannersMap[appliedBannerId] : null;
-      if (!banner) {
-        infoText.innerHTML = claimedBannerIds.length > 0
-          ? `Kamu punya <b>${claimedBannerIds.length} voucher</b> di <b>Voucher Saya</b>. Klik <b>Lihat Detail Voucher</b> untuk cek syarat & ketentuan, lalu klik <b>Apply Voucher</b> untuk menggunakannya.`
-          : "Ketuk <b>Klaim Promo</b> pada banner promo di bawah agar masuk ke <b>Voucher Saya</b>. Setelah itu kamu bisa melihat detail syarat & ketentuan lalu <b>Apply Voucher</b>.";
-        return;
-      }
-
+    function computePromoCalculation() {
       const subtotal = getCartSubtotal();
-      const evalRes = evaluateBannerDetails(banner, subtotal);
-      if (evalRes.eligible) {
-        infoText.innerHTML = `Voucher <b>"${banner.title || getCustomPromoLabel(banner)}"</b> sudah di-<b>Apply</b> dan syaratnya terpenuhi! Potongan otomatis diterapkan pada pesananmu.`;
-      } else {
-        infoText.innerHTML = `Voucher <b>"${banner.title || getCustomPromoLabel(banner)}"</b> sudah di-<b>Apply</b>. Lengkapi syarat berikut agar potongan aktif: <b>${evalRes.reasonsMissing.join(", ")}</b>.`;
+      const baseOngkir = getBaseOngkir();
+      const buyerPhone = document.getElementById("buyerPhoneInput")?.value || "";
+      const rawPromo = selectedPromoId && promoBannersMap[selectedPromoId]
+        ? { id: selectedPromoId, ...promoBannersMap[selectedPromoId] }
+        : null;
+
+      if (!rawPromo || subtotal <= 0) {
+        return {
+          promo: null,
+          eligible: false,
+          isFreeOngkirException: false,
+          reason: "",
+          ongkir: baseOngkir,
+          discount: 0,
+          grandTotal: Math.max(0, subtotal + baseOngkir)
+        };
       }
+
+      const evalRes = evaluatePromo(rawPromo, buyerPhone, subtotal, cart);
+      if (!evalRes.eligible) {
+        return {
+          promo: rawPromo,
+          eligible: false,
+          isFreeOngkirException: false,
+          reason: evalRes.reason,
+          ongkir: baseOngkir,
+          discount: 0,
+          grandTotal: Math.max(0, subtotal + baseOngkir)
+        };
+      }
+
+      if (evalRes.isFreeOngkirException) {
+        return {
+          promo: rawPromo,
+          eligible: true,
+          isFreeOngkirException: true,
+          reason: evalRes.reason,
+          ongkir: 0,
+          discount: baseOngkir,
+          grandTotal: subtotal
+        };
+      }
+
+      let discount = 0;
+      const rType = rawPromo.rewardType || "nominal";
+      const rVal = Number(rawPromo.rewardValue || 0);
+      if (rType === "percent") {
+        discount = Math.round((subtotal * rVal) / 100);
+      } else {
+        discount = Math.min(subtotal, rVal);
+      }
+
+      return {
+        promo: rawPromo,
+        eligible: true,
+        isFreeOngkirException: false,
+        reason: evalRes.reason,
+        ongkir: baseOngkir,
+        discount,
+        grandTotal: Math.max(0, subtotal + baseOngkir - discount)
+      };
     }
 
-    function updateCartFloatingBar() {
-      const bar = document.getElementById("cartFloatingBar");
-      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-      if (totalQty <= 0) {
-        bar.classList.add("hidden");
+    function renderPromoDropdown() {
+      const selectEl = document.getElementById("promoSelectInput");
+      if (!selectEl) return;
+
+      const entries = Object.entries(promoBannersMap || {});
+      selectEl.innerHTML = `<option value="">-- Tidak memakai promo --</option>` + entries.map(([id, b]) => {
+        const label = b.promoTypeLabel || b.title || "Promo";
+        const minText = Number(b.minOrder || 0) > 0 ? ` (Min. ${formatRp(b.minOrder)})` : "";
+        return `<option value="${id}" ${selectedPromoId === id ? "selected" : ""}>${label} - ${b.title}${minText}</option>`;
+      }).join("");
+    }
+
+    window.handlePromoSelectionChange = () => {
+      selectedPromoId = document.getElementById("promoSelectInput").value;
+      refreshPromoSelectionUi();
+    };
+
+    window.refreshPromoSelectionUi = () => {
+      const calc = computePromoCalculation();
+      const feedbackEl = document.getElementById("promoRuleFeedback");
+      if (!feedbackEl) return;
+
+      if (!calc.promo) {
+        feedbackEl.className = "text-[11px] font-semibold text-slate-600";
+        feedbackEl.textContent = "Promo voucher reguler mengikuti batas pakai per pembeli yang diatur admin. Promo gratis ongkir berlaku jika memenuhi minimal belanja & membeli item tertentu.";
+      } else if (calc.eligible) {
+        feedbackEl.className = "text-[11px] font-bold text-emerald-700";
+        feedbackEl.textContent = calc.reason;
+      } else {
+        feedbackEl.className = "text-[11px] font-bold text-red-600";
+        feedbackEl.textContent = calc.reason;
+      }
+
+      renderSummary();
+    };
+
+    function renderPromos() {
+      const box = document.getElementById("promoBannersContainer");
+      const entries = Object.entries(promoBannersMap || {});
+      if (entries.length === 0) {
+        box.innerHTML = `<p class="text-[11px] text-slate-400">Belum ada promo aktif saat ini.</p>`;
+        renderPromoDropdown();
         return;
       }
-      document.getElementById("cartTotalQtyBadge").textContent = totalQty;
-      document.getElementById("cartSubtotalPreview").textContent = formatRp(getCartSubtotal());
-      bar.classList.remove("hidden");
+
+      box.innerHTML = entries.map(([id, b]) => {
+        const isFree = isFreeOngkirPromo(b);
+        const reqItems = Array.isArray(b.requiredMenuNames) && b.requiredMenuNames.length > 0
+          ? b.requiredMenuNames.join(", ")
+          : "";
+        const maxUses = Math.max(1, Number(b.maxUsesPerBuyer || 1));
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3 shadow-2xs">
+            ${b.image ? `<img src="${b.image}" alt="${b.title}" class="w-16 h-16 rounded-xl object-cover border shrink-0 bg-slate-100" />` : ""}
+            <div class="min-w-0 flex-1">
+              <span class="text-[10px] font-extrabold ${isFree ? "bg-emerald-100 text-emerald-800" : "bg-orange-100 text-orange-700"} px-2 py-0.5 rounded">
+                ${b.promoTypeLabel || (isFree ? "Gratis Ongkir" : "Voucher Promo")}
+              </span>
+              <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${b.title}</div>
+              ${b.description ? `<div class="text-[11px] text-slate-500 line-clamp-1">${b.description}</div>` : ""}
+              <div class="text-[10px] font-semibold text-slate-600 mt-0.5">
+                Min. ${formatRp(b.minOrder || 0)}${isFree && reqItems ? ` • Wajib beli: <b>${reqItems}</b>` : ` • Maks. ${maxUses}x/pembeli`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderPromoDropdown();
+      refreshPromoSelectionUi();
     }
 
-    window.selectCategory = (cat) => {
+    window.filterMenuCategory = (cat) => {
       selectedCategory = cat;
       ["Semua", "Makanan", "Minuman", "Cemilan"].forEach(c => {
         const btn = document.getElementById("catBtn-" + c);
-        if (!btn) return;
         btn.className = c === cat
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-orange-600 text-white whitespace-nowrap shadow-2xs"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap";
+          ? "px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap"
+          : "px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/90 text-slate-800 whitespace-nowrap";
       });
       renderMenus();
     };
 
     function renderMenus() {
-      const container = document.getElementById("menuListContainer");
-      const query = (document.getElementById("searchMenuInput")?.value || "").trim().toLowerCase();
+      const box = document.getElementById("buyerMenusContainer");
+      const entries = Object.entries(menusMap || {}).filter(([, m]) => {
+        if (selectedCategory !== "Semua" && m.category !== selectedCategory) return false;
+        return true;
+      });
 
-      const list = Object.entries(menusMap)
-        .map(([id, m]) => ({ id, ...m }))
-        .filter(m => {
-          const matchCat = selectedCategory === "Semua" || m.category === selectedCategory;
-          const matchQ = !query ||
-            String(m.name || "").toLowerCase().includes(query) ||
-            String(m.desc || "").toLowerCase().includes(query);
-          return matchCat && matchQ;
-        });
-
-      if (list.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Menu tidak ditemukan.</p>`;
+      if (entries.length === 0) {
+        box.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Tidak ada menu pada kategori ini.</p>`;
         return;
       }
 
-      container.innerHTML = list.map(m => {
-        const available = m.available !== false;
-        const inCart = cart.find(c => c.menuId === m.id);
-        const qty = inCart ? inCart.qty : 0;
-
+      box.innerHTML = entries.map(([id, m]) => {
+        const isAvailable = m.available !== false;
         return `
-          <div class="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs flex gap-3 items-center">
-            <img src="${m.image || 'https://placehold.co/120x120/orange/white?text=Menu'}" alt="${m.name}" class="w-20 h-20 rounded-2xl object-cover bg-slate-100 shrink-0 ${!available ? 'grayscale opacity-60' : ''}" />
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${m.category}</span>
-                ${!available ? `<span class="text-[10px] font-extrabold bg-red-100 text-red-600 px-2 py-0.5 rounded-md">Habis</span>` : ''}
-              </div>
-              <h3 class="font-extrabold text-sm text-slate-900 mt-1 truncate">${m.name}</h3>
-              ${m.desc ? `<p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${m.desc}</p>` : ''}
-              <div class="flex items-center justify-between mt-2">
-                <span class="font-extrabold text-xs text-orange-600">${formatRp(m.price)}</span>
-                ${!available || !settings.isOpen
-                  ? `<span class="text-[10px] font-bold text-slate-400">${!settings.isOpen ? 'Toko Tutup' : 'Stok Habis'}</span>`
-                  : qty === 0
-                    ? `<button onclick="addToCart('${m.id}')" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-2xs">+ Tambah</button>`
-                    : `<div class="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-xl px-2 py-1">
-                         <button onclick="changeCartQty('${m.id}', -1)" class="w-5 h-5 rounded-md bg-white text-orange-600 font-extrabold text-xs flex items-center justify-center border">-</button>
-                         <span class="text-xs font-extrabold text-slate-900">${qty}</span>
-                         <button onclick="changeCartQty('${m.id}', 1)" class="w-5 h-5 rounded-md bg-orange-600 text-white font-extrabold text-xs flex items-center justify-center">+</button>
-                       </div>`
-                }
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2.5 shadow-2xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${m.image ? `<img src="${m.image}" alt="${m.name}" class="w-16 h-16 rounded-xl object-cover border shrink-0 bg-slate-100" />` : ""}
+              <div class="min-w-0">
+                <div class="font-extrabold text-xs text-slate-900 truncate">${m.name}</div>
+                <div class="text-[11px] font-extrabold text-orange-600">${formatRp(m.price)}</div>
+                ${m.desc ? `<div class="text-[10px] text-slate-500 line-clamp-1">${m.desc}</div>` : ""}
               </div>
             </div>
+            ${isAvailable
+              ? `<button type="button" onclick="addToCart('${id}')" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3 py-2 rounded-xl text-xs shrink-0">+ Tambah</button>`
+              : `<span class="bg-slate-100 text-slate-500 font-bold px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">Habis</span>`
+            }
           </div>
         `;
       }).join("");
     }
 
     window.addToCart = (menuId) => {
-      if (!settings.isOpen) {
-        alert("Mohon maaf, toko sedang tutup.");
-        return;
-      }
       const m = menusMap[menuId];
       if (!m || m.available === false) return;
-      const existing = cart.find(i => i.menuId === menuId);
+      const existing = cart.find(c => c.id === menuId);
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ menuId, name: m.name, price: Number(m.price || 0), qty: 1, note: "" });
+        cart.push({
+          id: menuId,
+          menuId,
+          name: m.name,
+          price: Number(m.price || 0),
+          qty: 1,
+          note: ""
+        });
       }
-      updateCartFloatingBar();
-      renderMenus();
-      renderMyClaimedVouchers();
-      recalculateCheckoutSummary();
+      renderCart();
+      refreshPromoSelectionUi();
     };
 
-    window.changeCartQty = (menuId, delta) => {
-      const idx = cart.findIndex(i => i.menuId === menuId);
-      if (idx === -1) return;
+    window.changeCartQty = (idx, delta) => {
+      if (!cart[idx]) return;
       cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      updateCartFloatingBar();
-      renderMenus();
-      renderMyClaimedVouchers();
-      recalculateCheckoutSummary();
-      if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
-        renderCheckoutModal();
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
       }
+      renderCart();
+      refreshPromoSelectionUi();
     };
 
-    window.updateItemNote = (menuId, val) => {
-      const item = cart.find(i => i.menuId === menuId);
-      if (item) item.note = val;
+    window.updateCartItemNote = (idx, noteVal) => {
+      if (!cart[idx]) return;
+      cart[idx].note = noteVal;
     };
 
-    function syncClaimedIdsWithFirebase() {
-      const validIds = Object.keys(promoBannersMap);
-      claimedBannerIds = claimedBannerIds.filter(id => validIds.includes(id));
-      saveClaimedBannerIds();
-      if (appliedBannerId && !validIds.includes(appliedBannerId)) {
-        appliedBannerId = null;
-      }
-    }
-
-    function renderPromoBanners() {
-      syncClaimedIdsWithFirebase();
-      const container = document.getElementById("promoBannersContainer");
-      const entries = Object.entries(promoBannersMap);
-
-      if (entries.length === 0) {
-        container.innerHTML = `<div class="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-400 text-center">Belum ada promo banner saat ini.</div>`;
-        renderMyClaimedVouchers();
+    function renderCart() {
+      const listEl = document.getElementById("cartItemsList");
+      if (cart.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 text-center py-3">Keranjang masih kosong.</p>`;
+        renderSummary();
         return;
       }
 
-      container.innerHTML = entries.map(([id, b]) => {
-        const isClaimed = claimedBannerIds.includes(id);
-        return `
-          <div class="w-64 shrink-0 bg-white rounded-2xl border ${isClaimed ? 'border-emerald-400' : 'border-slate-200'} overflow-hidden shadow-2xs flex flex-col justify-between">
-            <div>
-              <img src="${b.image}" alt="${b.title || 'Promo'}" class="w-full h-28 object-cover bg-slate-100" />
-              <div class="p-2.5 space-y-1">
-                <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded inline-block">${getCustomPromoLabel(b)}</span>
-                <h3 class="font-extrabold text-xs text-slate-900 truncate">${b.title || 'Promo Spesial'}</h3>
-                <p class="text-[11px] text-slate-500 line-clamp-2">${b.description || ''}</p>
-              </div>
-            </div>
-            <div class="px-2.5 pb-2.5">
-              <button type="button" onclick="claimPromoBanner('${id}')" class="w-full py-1.5 rounded-xl text-[11px] font-extrabold transition ${
-                isClaimed
-                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                  : 'bg-orange-600 hover:bg-orange-700 text-white shadow-2xs'
-              }">
-                ${isClaimed ? '✓ Sudah Diklaim (Cek Voucher Saya)' : 'Klaim Promo'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      renderMyClaimedVouchers();
-    }
-
-    window.claimPromoBanner = (id) => {
-      if (!promoBannersMap[id]) return;
-      if (!claimedBannerIds.includes(id)) {
-        claimedBannerIds.push(id);
-        saveClaimedBannerIds();
-        renderPromoBanners();
-        alert("✅ Promo berhasil masuk ke Voucher Saya! Silakan buka detail syarat & ketentuan atau klik Apply Voucher.");
-      } else {
-        openVoucherDetailModal(id);
-      }
-    };
-
-    function renderMyClaimedVouchers() {
-      const listEl = document.getElementById("myClaimedVouchersList");
-      const countBadge = document.getElementById("myClaimedCountBadge");
-      const pickerEl = document.getElementById("checkoutClaimedVoucherPicker");
-      const pickerTag = document.getElementById("checkoutAppliedVoucherTag");
-
-      countBadge.textContent = `${claimedBannerIds.length} Diklaim`;
-
-      const subtotal = getCartSubtotal();
-
-      if (claimedBannerIds.length === 0) {
-        listEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Belum ada voucher yang diklaim. Klik <b>Klaim Promo</b> pada banner promo di atas.</p>`;
-        if (pickerEl) {
-          pickerEl.innerHTML = `<p class="text-[11px] text-slate-500">Belum ada voucher yang diklaim.</p>`;
-        }
-        if (pickerTag) {
-          pickerTag.textContent = appliedVoucher ? `Kode: ${appliedVoucher.code}` : "Belum di-apply";
-        }
-        return;
-      }
-
-      listEl.innerHTML = claimedBannerIds.map(id => {
-        const b = promoBannersMap[id];
-        if (!b) return "";
-        const isApplied = appliedBannerId === id;
-        const evalRes = evaluateBannerDetails(b, subtotal);
-
-        return `
-          <div class="bg-slate-50 border ${isApplied ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200'} rounded-xl p-2.5 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${getCustomPromoLabel(b)}</span>
-                  ${isApplied ? `<span class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Sedang Di-apply</span>` : ''}
-                </div>
-                <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${b.title || 'Voucher Promo'}</div>
-                <div class="text-[10px] ${evalRes.eligible ? 'text-emerald-700 font-bold' : 'text-slate-500'} mt-0.5">
-                  ${evalRes.eligible ? '✓ Syarat terpenuhi' : `Syarat: ${evalRes.reasonsMissing.join(", ")}`}
-                </div>
-              </div>
-            </div>
-
-            <div class="flex gap-2">
-              <button type="button" onclick="openVoucherDetailModal('${id}')" class="flex-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold py-1.5 rounded-xl text-[11px]">
-                <i class="fa-solid fa-file-lines mr-1 text-blue-600"></i>Lihat Detail Voucher
-              </button>
-              <button type="button" onclick="toggleApplyClaimedVoucher('${id}')" class="flex-1 font-extrabold py-1.5 rounded-xl text-[11px] shadow-2xs ${
-                isApplied
-                  ? 'bg-slate-800 hover:bg-slate-900 text-white'
-                  : 'bg-orange-600 hover:bg-orange-700 text-white'
-              }">
-                ${isApplied ? 'Batalkan Apply' : 'Apply Voucher'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      if (pickerEl) {
-        pickerEl.innerHTML = claimedBannerIds.map(id => {
-          const b = promoBannersMap[id];
-          if (!b) return "";
-          const isApplied = appliedBannerId === id;
-          return `
-            <div class="flex items-center justify-between gap-2 bg-white border border-orange-200 rounded-xl px-2.5 py-2">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">${b.title || 'Voucher Promo'}</div>
-                <div class="text-[10px] font-bold text-orange-700">${getCustomPromoLabel(b)} • Min. ${formatRp(b.minOrder || 0)}</div>
-              </div>
-              <div class="flex gap-1.5 shrink-0">
-                <button type="button" onclick="openVoucherDetailModal('${id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px]">Detail</button>
-                <button type="button" onclick="toggleApplyClaimedVoucher('${id}')" class="px-2.5 py-1 rounded-lg font-extrabold text-[10px] ${
-                  isApplied ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'
-                }">${isApplied ? 'Di-apply' : 'Apply'}</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      if (pickerTag) {
-        const appliedB = appliedBannerId ? promoBannersMap[appliedBannerId] : null;
-        pickerTag.textContent = appliedB
-          ? `Aktif: ${appliedB.title}`
-          : (appliedVoucher ? `Kode: ${appliedVoucher.code}` : "Belum di-apply");
-      }
-    }
-
-    window.openVoucherDetailModal = (id) => {
-      const b = promoBannersMap[id];
-      if (!b) return;
-      detailBannerId = id;
-
-      document.getElementById("vdBadge").textContent = getCustomPromoLabel(b);
-      document.getElementById("vdTitle").textContent = b.title || "Detail Voucher";
-      document.getElementById("vdDesc").textContent = b.description || "Gunakan voucher ini sesuai syarat dan ketentuan yang berlaku.";
-
-      const terms = getBannerTerms(b);
-      document.getElementById("vdTermsList").innerHTML = terms.map(t => `<li>${t}</li>`).join("");
-
-      const subtotal = getCartSubtotal();
-      const evalRes = evaluateBannerDetails(b, subtotal);
-      const statusBox = document.getElementById("vdCurrentStatusBox");
-
-      if (evalRes.eligible) {
-        statusBox.className = "rounded-2xl p-3 text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800";
-        statusBox.textContent = "✓ Status pesanan saat ini sudah memenuhi syarat voucher.";
-      } else {
-        statusBox.className = "rounded-2xl p-3 text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-900";
-        statusBox.textContent = `Perlu dilengkapi: ${evalRes.reasonsMissing.join(", ")}.`;
-      }
-
-      const isApplied = appliedBannerId === id;
-      const applyBtn = document.getElementById("vdApplyBtn");
-      applyBtn.textContent = isApplied ? "Batalkan Apply Voucher" : "Apply Voucher";
-      applyBtn.className = isApplied
-        ? "flex-1 bg-slate-800 hover:bg-slate-900 text-white font-extrabold py-2.5 rounded-xl text-xs shadow"
-        : "flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow";
-
-      document.getElementById("voucherDetailModal").classList.remove("hidden");
-    };
-
-    window.closeVoucherDetailModal = () => {
-      detailBannerId = null;
-      document.getElementById("voucherDetailModal").classList.add("hidden");
-    };
-
-    window.toggleApplyClaimedVoucher = (id) => {
-      if (!promoBannersMap[id]) return;
-      if (!claimedBannerIds.includes(id)) {
-        claimedBannerIds.push(id);
-        saveClaimedBannerIds();
-      }
-      appliedBannerId = appliedBannerId === id ? null : id;
-      renderMyClaimedVouchers();
-      recalculateCheckoutSummary();
-      if (detailBannerId === id) {
-        openVoucherDetailModal(id);
-      }
-    };
-
-    window.toggleApplyClaimedVoucherFromModal = () => {
-      if (!detailBannerId) return;
-      toggleApplyClaimedVoucher(detailBannerId);
-    };
-
-    window.openCheckoutModal = () => {
-      if (cart.length === 0) return;
-      renderCheckoutModal();
-      document.getElementById("checkoutModal").classList.remove("hidden");
-    };
-
-    window.closeCheckoutModal = () => {
-      document.getElementById("checkoutModal").classList.add("hidden");
-    };
-
-    function renderCheckoutModal() {
-      const listEl = document.getElementById("checkoutItemsList");
-      listEl.innerHTML = cart.map(item => `
-        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+      listEl.innerHTML = cart.map((item, idx) => `
+        <div class="bg-slate-50 border rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900 truncate">${item.name}</div>
-              <div class="text-[11px] text-orange-600 font-bold">${formatRp(item.price)} &times; ${item.qty}</div>
-            </div>
+            <div class="font-extrabold text-slate-900 text-xs">${item.name} • ${formatRp(item.price)}</div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="changeCartQty('${item.menuId}', -1)" class="w-6 h-6 rounded-lg bg-white border font-extrabold text-xs">-</button>
-              <span class="text-xs font-extrabold px-1">${item.qty}</span>
-              <button type="button" onclick="changeCartQty('${item.menuId}', 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
+              <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-200 font-extrabold text-xs">-</button>
+              <span class="font-extrabold text-xs px-1">${item.qty}</span>
+              <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
             </div>
           </div>
-          <input type="text" value="${item.note || ''}" oninput="updateItemNote('${item.menuId}', this.value)" placeholder="Catatan item (misal: pedas sedang, tanpa es)" class="w-full px-2.5 py-1.5 text-[11px] border rounded-lg bg-white" />
+          <input
+            type="text"
+            value="${item.note || ""}"
+            oninput="updateCartItemNote(${idx}, this.value)"
+            placeholder="Catatan item (opsional, misal: pedas sedang)"
+            class="w-full px-2.5 py-1.5 text-[11px] border rounded-lg bg-white"
+          />
         </div>
       `).join("");
 
-      renderMyClaimedVouchers();
-      handlePaymentMethodChange();
-      recalculateCheckoutSummary();
+      renderSummary();
     }
 
-    window.recalculateCheckoutSummary = () => {
+    function renderSummary() {
       const subtotal = getCartSubtotal();
-      const baseOngkir = getBaseOngkir(subtotal);
-      const calc = computePromoBenefit(subtotal, baseOngkir);
-
-      const statusBox = document.getElementById("checkoutPromoStatusBox");
-      const statusText = document.getElementById("checkoutPromoStatusText");
-      if (calc.bannerStatusNote) {
-        statusText.textContent = calc.bannerStatusNote;
-        statusBox.className = calc.discount > 0 || (calc.ongkir === 0 && baseOngkir > 0)
-          ? "bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-[11px] text-emerald-950 space-y-0.5"
-          : "bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 space-y-0.5";
-      } else {
-        statusText.textContent = "Belum ada voucher atau promo yang di-apply pada pesanan ini.";
-        statusBox.className = "bg-slate-100 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-700 space-y-0.5";
-      }
-
-      document.getElementById("sumSubtotal").textContent = formatRp(calc.subtotal);
-      document.getElementById("sumOngkir").textContent = calc.ongkir === 0 && calc.subtotal > 0 ? "GRATIS ONGKIR" : formatRp(calc.ongkir);
-
-      const discRow = document.getElementById("sumDiscountRow");
-      if (calc.discount > 0) {
-        discRow.classList.remove("hidden");
-        document.getElementById("sumDiscountLabel").textContent = calc.promoTitle ? `Diskon (${calc.promoTitle})` : "Diskon Promo";
-        document.getElementById("sumDiscountValue").textContent = `- ${formatRp(calc.discount)}`;
-      } else {
-        discRow.classList.add("hidden");
-      }
-
-      document.getElementById("sumGrandTotal").textContent = formatRp(calc.grandTotal);
-      renderPromoEligibilityInfo();
-      renderMyClaimedVouchers();
-    };
-
-    window.tagCustomerGps = () => {
-      if (!navigator.geolocation) {
-        alert("GPS tidak didukung di perangkat ini.");
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          customerCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          document.getElementById("gpsStatusLabel").textContent = `GPS aktif (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`;
-          recalculateCheckoutSummary();
-        },
-        () => alert("Gagal mengambil lokasi GPS. Pastikan izin lokasi aktif.")
-      );
-    };
-
-    window.applyVoucherCode = () => {
-      const code = (document.getElementById("voucherCodeInput").value || "").trim().toUpperCase();
-      const msgEl = document.getElementById("voucherMessage");
-      msgEl.classList.remove("hidden");
-
-      if (!code) {
-        appliedVoucher = null;
-        msgEl.className = "text-[11px] font-bold text-slate-500";
-        msgEl.textContent = "Kode voucher dikosongkan.";
-        recalculateCheckoutSummary();
-        return;
-      }
-
-      const found = Object.values(vouchersMap).find(v => v.active !== false && String(v.code || "").toUpperCase() === code);
-      if (!found) {
-        appliedVoucher = null;
-        msgEl.className = "text-[11px] font-bold text-red-600";
-        msgEl.textContent = "Kode voucher tidak ditemukan atau tidak aktif.";
-        recalculateCheckoutSummary();
-        return;
-      }
-
-      const subtotal = getCartSubtotal();
-      if (subtotal < Number(found.minOrder || 0)) {
-        appliedVoucher = null;
-        msgEl.className = "text-[11px] font-bold text-amber-700";
-        msgEl.textContent = `Minimal belanja untuk voucher ${found.code} adalah ${formatRp(found.minOrder)}.`;
-        recalculateCheckoutSummary();
-        return;
-      }
-
-      appliedVoucher = found;
-      msgEl.className = "text-[11px] font-bold text-emerald-700";
-      msgEl.textContent = `Voucher ${found.code} berhasil di-apply!`;
-      recalculateCheckoutSummary();
-    };
-
-    function updateProofRequirementUi() {
-      const method = document.getElementById("paymentMethodSelect").value;
-      const isTransfer = method.includes("Transfer");
-      const statusEl = document.getElementById("proofRequirementStatus");
-      const submitBtn = document.getElementById("btnSubmitOrder");
-      if (!statusEl || !submitBtn) return;
-
-      if (isTransfer && !paymentProofBase64) {
-        statusEl.textContent = "Wajib: Upload bukti Transfer atau QRIS terlebih dahulu.";
-        statusEl.className = "text-[10px] font-bold text-red-600 mt-1";
-        submitBtn.className = "w-full bg-slate-400 cursor-not-allowed text-white font-extrabold py-3.5 rounded-2xl text-sm shadow";
-      } else if (isTransfer && paymentProofBase64) {
-        statusEl.textContent = "✓ Bukti Transfer / QRIS sudah terlampir.";
-        statusEl.className = "text-[10px] font-bold text-emerald-700 mt-1";
-        submitBtn.className = "w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg";
-      } else {
-        submitBtn.className = "w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3.5 rounded-2xl text-sm shadow-lg";
-      }
+      const calc = computePromoCalculation();
+      document.getElementById("summarySubtotal").textContent = formatRp(subtotal);
+      document.getElementById("summaryOngkir").textContent = formatRp(calc.ongkir);
+      document.getElementById("summaryDiscount").textContent = `- ${formatRp(calc.discount)}`;
+      document.getElementById("summaryGrandTotal").textContent = formatRp(calc.grandTotal);
     }
 
-    window.handlePaymentMethodChange = () => {
-      const method = document.getElementById("paymentMethodSelect").value;
-      const box = document.getElementById("paymentTransferBox");
-      const isTransfer = method.includes("Transfer");
-      box.classList.toggle("hidden", !isTransfer);
+    window.togglePaymentProofBox = () => {
+      const method = document.getElementById("paymentMethodInput").value;
+      const card = document.getElementById("paymentInfoCard");
+      const bankTxt = document.getElementById("bankDetailText");
+      const qrisImg = document.getElementById("storeQrisImg");
 
-      if (isTransfer) {
-        const infoEl = document.getElementById("bankAccountInfo");
-        if (settings.bankName || settings.bankAccount) {
-          infoEl.innerHTML = `
-            <div class="font-extrabold text-slate-900">${settings.bankName || 'Rekening Toko'}</div>
-            <div class="font-mono text-sm font-extrabold text-blue-700 select-all">${settings.bankAccount || '-'}</div>
-            ${settings.bankHolder ? `<div class="text-[11px] text-slate-600">a.n. <b>${settings.bankHolder}</b></div>` : ''}
-          `;
-        } else {
-          infoEl.innerHTML = `<p class="text-[11px] text-slate-500">Silakan konfirmasi rekening/QRIS ke admin toko.</p>`;
-        }
-
-        const qrisWrap = document.getElementById("qrisDisplayWrap");
-        const qrisImg = document.getElementById("qrisDisplayImg");
-        if (settings.qrisImage) {
-          qrisImg.src = settings.qrisImage;
-          qrisWrap.classList.remove("hidden");
-        } else {
-          qrisWrap.classList.add("hidden");
-        }
+      if (method === "COD") {
+        card.classList.add("hidden");
+        return;
       }
 
-      updateProofRequirementUi();
+      card.classList.remove("hidden");
+      const bankInfo = [settingsMap.bankName, settingsMap.bankAccount, settingsMap.bankHolder ? `a.n ${settingsMap.bankHolder}` : ""]
+        .filter(Boolean)
+        .join(" • ");
+      bankTxt.textContent = bankInfo ? `Rekening: ${bankInfo}` : "Silakan lakukan pembayaran lalu unggah bukti.";
+
+      if (method === "QRIS" && settingsMap.qrisImage) {
+        qrisImg.src = settingsMap.qrisImage;
+        qrisImg.classList.remove("hidden");
+      } else {
+        qrisImg.classList.add("hidden");
+      }
     };
 
-    function compressImage(file, maxWidth = 800, quality = 0.75) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    window.handlePaymentProofUpload = async (event) => {
+    window.handlePaymentProofUpload = (event) => {
       const file = event.target.files?.[0];
+      const prev = document.getElementById("paymentProofPreview");
       if (!file) {
         paymentProofBase64 = "";
-        updateProofRequirementUi();
+        prev.src = "";
+        prev.classList.add("hidden");
         return;
       }
-      try {
-        paymentProofBase64 = await compressImage(file, 750, 0.75);
-        const prev = document.getElementById("paymentProofPreview");
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        paymentProofBase64 = e.target.result;
         prev.src = paymentProofBase64;
         prev.classList.remove("hidden");
-        updateProofRequirementUi();
-      } catch (err) {
-        alert("Gagal memproses bukti pembayaran.");
-      }
+      };
+      reader.readAsDataURL(file);
     };
 
-    function saveMyOrderCode(code) {
-      try {
-        const arr = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
-        if (!arr.includes(code)) {
-          arr.unshift(code);
-          localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(arr.slice(0, 30)));
-        }
-      } catch (e) {}
-    }
-
-    function getMyOrderCodes() {
-      try {
-        return JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
-      } catch (e) {
-        return [];
-      }
-    }
-
-    window.openThankYouModal = (orderCode, customerName, payloadObj = null) => {
-      lastOrderedCode = orderCode || "";
-      lastOrderedCustomerName = customerName || "";
-      if (payloadObj) lastOrderPayload = payloadObj;
-      document.getElementById("thankYouModalOrderCode").textContent = `Kode Pesanan: ${orderCode} • ${customerName}`;
-      document.getElementById("thankYouModal").classList.remove("hidden");
-    };
-
-    window.closeThankYouModal = () => {
-      document.getElementById("thankYouModal").classList.add("hidden");
-    };
-
-    window.submitOrder = async () => {
-      if (!settings.isOpen) {
-        alert("Mohon maaf, toko sedang tutup.");
+    window.submitBuyerOrder = async () => {
+      if (settingsMap.isOpen === false) {
+        alert("Maaf, toko sedang tutup.");
         return;
       }
       if (cart.length === 0) {
-        alert("Keranjang masih kosong.");
+        alert("Keranjang belanja masih kosong!");
         return;
       }
 
-      const customerName = document.getElementById("custName").value.trim();
-      const customerPhone = document.getElementById("custPhone").value.trim();
-      const address = document.getElementById("custAddress").value.trim();
-      const paymentMethod = document.getElementById("paymentMethodSelect").value;
+      const customerName = document.getElementById("buyerNameInput").value.trim();
+      const customerPhone = document.getElementById("buyerPhoneInput").value.trim();
+      const address = document.getElementById("buyerAddressInput").value.trim();
+      const mapsLink = document.getElementById("buyerMapsLinkInput").value.trim();
+      const paymentMethod = document.getElementById("paymentMethodInput").value;
 
       if (!customerName || !customerPhone || !address) {
-        alert("Nama penerima, nomor WhatsApp, dan alamat wajib diisi!");
+        alert("Nama, No. WhatsApp, dan alamat wajib diisi!");
         return;
       }
 
-      if (paymentMethod.includes("Transfer") && !paymentProofBase64) {
-        alert("Wajib mencantumkan foto bukti Transfer atau QRIS sebelum mengirim pesanan!");
-        updateProofRequirementUi();
+      const calc = computePromoCalculation();
+      if (selectedPromoId && !calc.eligible) {
+        alert(calc.reason || "Promo yang dipilih tidak memenuhi syarat.");
         return;
       }
 
-      const subtotal = getCartSubtotal();
-      const baseOngkir = getBaseOngkir(subtotal);
-      const calc = computePromoBenefit(subtotal, baseOngkir);
-      const distKm = customerCoords
-        ? calcDistanceKm(settings.storeLat, settings.storeLng, customerCoords.lat, customerCoords.lng)
-        : null;
+      const nowTs = Date.now();
+      const orderCode = "BN-" + String(nowTs).slice(-6);
+      const orderRef = push(ref(db, "orders"));
+      const orderId = orderRef.key;
+      const isFreeOngkirApplied = Boolean(calc.promo && calc.eligible && calc.isFreeOngkirException);
+      const isRegularVoucherApplied = Boolean(calc.promo && calc.eligible && !calc.isFreeOngkirException);
 
-      const orderCode = "BN-" + Math.floor(100000 + Math.random() * 900000);
-      const mapsLink = customerCoords
-        ? `https://www.google.com/maps/search/?api=1&query=${customerCoords.lat},${customerCoords.lng}`
-        : "";
-
-      const payload = {
+      await set(orderRef, {
         orderCode,
         customerName,
         customerPhone,
         address,
-        distanceKm: distKm !== null ? Number(distKm.toFixed(2)) : null,
         mapsLink,
+        paymentMethod,
+        paymentProof: paymentProofBase64 || "",
         items: cart.map(i => ({
+          id: i.id,
           menuId: i.menuId,
           name: i.name,
           price: Number(i.price || 0),
           qty: Number(i.qty || 0),
-          note: i.note && i.note.trim() ? i.note.trim() : "-"
+          note: i.note || "-"
         })),
-        subtotal: calc.subtotal,
+        subtotal: getCartSubtotal(),
         ongkir: calc.ongkir,
         discount: calc.discount,
-        claimedPromoTitle: calc.promoTitle || "",
-        voucherCode: appliedVoucher ? appliedVoucher.code : "",
         grandTotal: calc.grandTotal,
-        paymentMethod,
-        paymentProof: paymentMethod.includes("Transfer") ? paymentProofBase64 : "",
+        promoId: calc.promo && calc.eligible ? selectedPromoId : "",
+        promoTitle: calc.promo && calc.eligible ? (calc.promo.title || "") : "",
+        isFreeOngkirPromo: isFreeOngkirApplied,
         status: "Menunggu Konfirmasi",
+        createdAt: nowTs
+      });
+
+      if (isRegularVoucherApplied) {
+        const buyerKey = normalizeBuyerKey(customerPhone);
+        recordVoucherUsageLocal(customerPhone, selectedPromoId);
+        await set(push(ref(db, "promoUsage")), {
+          buyerKey,
+          promoId: selectedPromoId,
+          promoTitle: calc.promo?.title || "",
+          isFreeOngkirException: false,
+          orderId,
+          orderCode,
+          usedAt: nowTs
+        });
+      }
+
+      localStorage.setItem(LAST_ORDER_ID_KEY, orderId);
+
+      const storeWa = String(settingsMap.storeWhatsapp || DEFAULT_STORE_WHATSAPP).replace(/\D/g, "") || DEFAULT_STORE_WHATSAPP;
+      const itemsText = cart.map(i => `- ${i.qty}x ${i.name}${i.note ? ` (${i.note})` : ""} = ${formatRp(i.price * i.qty)}`).join("\n");
+      const waMsg =
+`Halo BIKIN NAGIH, saya mau pesan:
+Kode: ${orderCode}
+Nama: ${customerName}
+No. WA: ${customerPhone}
+Alamat: ${address}
+${itemsText}
+Subtotal: ${formatRp(getCartSubtotal())}
+Ongkir: ${formatRp(calc.ongkir)}
+Diskon Promo: -${formatRp(calc.discount)}
+Total Bayar: ${formatRp(calc.grandTotal)}
+Pembayaran: ${paymentMethod}`;
+
+      cart = [];
+      selectedPromoId = "";
+      paymentProofBase64 = "";
+      document.getElementById("paymentProofFile").value = "";
+      document.getElementById("paymentProofPreview").classList.add("hidden");
+      renderCart();
+      renderPromoDropdown();
+      refreshPromoSelectionUi();
+
+      window.open(`https://wa.me/${storeWa}?text=${encodeURIComponent(waMsg)}`, "_blank", "noopener,noreferrer");
+    };
+
+    window.sendBuyerRating = async () => {
+      const lastId = localStorage.getItem(LAST_ORDER_ID_KEY);
+      const lastOrder = lastId ? ordersMap[lastId] : null;
+      const stars = Number(document.getElementById("ratingStarsInput").value || 5);
+      const note = document.getElementById("ratingNoteInput").value.trim();
+
+      await set(push(ref(db, "ratings")), {
+        stars,
+        note,
+        customerName: lastOrder?.customerName || document.getElementById("buyerNameInput").value.trim() || "Pembeli",
+        orderCode: lastOrder?.orderCode || "",
         createdAt: Date.now()
-      };
+      });
 
-      const btn = document.getElementById("btnSubmitOrder");
-      btn.disabled = true;
-      btn.textContent = "Mengirim Pesanan...";
-
-      try {
-        await set(push(ref(db, "orders")), payload);
-        saveMyOrderCode(orderCode);
-        if (appliedBannerId && (calc.discount > 0 || (calc.ongkir === 0 && baseOngkir > 0))) {
-          claimedBannerIds = claimedBannerIds.filter(id => id !== appliedBannerId);
-          saveClaimedBannerIds();
-        }
-        cart = [];
-        appliedBannerId = null;
-        appliedVoucher = null;
-        paymentProofBase64 = "";
-        document.getElementById("paymentProofFile").value = "";
-        document.getElementById("paymentProofPreview").classList.add("hidden");
-        updateCartFloatingBar();
-        renderMenus();
-        renderPromoBanners();
-        closeCheckoutModal();
-        switchCustomerTab("orders");
-        openThankYouModal(orderCode, customerName, payload);
-      } catch (err) {
-        alert("Gagal mengirim pesanan. Periksa koneksi internet Anda.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Kirim Pesanan Sekarang";
-        updateProofRequirementUi();
-      }
+      document.getElementById("ratingNoteInput").value = "";
+      alert("Terima kasih atas rating & ulasan Anda!");
     };
 
-    window.switchCustomerTab = (tab) => {
-      const isHome = tab === "home";
-      document.getElementById("homeView").classList.toggle("hidden", !isHome);
-      document.getElementById("ordersView").classList.toggle("hidden", isHome);
-
-      document.getElementById("navHomeBtn").className = isHome
-        ? "flex flex-col items-center text-orange-600 font-extrabold text-xs"
-        : "flex flex-col items-center text-slate-400 font-semibold text-xs";
-      document.getElementById("navOrdersBtn").className = !isHome
-        ? "flex flex-col items-center text-orange-600 font-extrabold text-xs"
-        : "flex flex-col items-center text-slate-400 font-semibold text-xs";
-
-      if (!isHome) {
-        document.getElementById("cartFloatingBar").classList.add("hidden");
-      } else {
-        updateCartFloatingBar();
-      }
-    };
-
-    function renderCustomerOrders() {
-      const container = document.getElementById("customerOrdersList");
-      const thankYouBanner = document.getElementById("thankYouOrdersBanner");
-      const thankYouDetail = document.getElementById("thankYouDetailText");
-      const myCodes = getMyOrderCodes();
-
-      const mine = Object.entries(allOrdersMap)
-        .map(([id, o]) => ({ id, ...o }))
-        .filter(o => myCodes.includes(o.orderCode))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      if (mine.length > 0) {
-        thankYouBanner.classList.remove("hidden");
-        const latest = mine[0];
-        thankYouDetail.innerHTML = `Terima kasih sudah order, <b>${latest.customerName || 'Kak'}</b>! Pesanan terbaru <b>${latest.orderCode}</b> berstatus <b>${latest.status}</b>.`;
-      } else {
-        thankYouBanner.classList.add("hidden");
-      }
-
-      if (mine.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada pesanan yang tercatat di perangkat ini.</p>`;
+    function renderLatestOrderStatus() {
+      const lastId = localStorage.getItem(LAST_ORDER_ID_KEY);
+      const card = document.getElementById("latestOrderStatusCard");
+      if (!lastId || !ordersMap[lastId]) {
+        card.classList.add("hidden");
         return;
       }
-
-      container.innerHTML = mine.map(o => {
-        const items = Array.isArray(o.items) ? o.items : [];
-        return `
-          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-lg">${o.orderCode}</span>
-              <span class="text-[11px] font-extrabold bg-slate-900 text-white px-2.5 py-0.5 rounded-full">${o.status}</span>
-            </div>
-            <div class="text-xs font-bold text-slate-800">${o.customerName} • ${o.paymentMethod}</div>
-            <div class="text-[11px] text-slate-500">${o.address}</div>
-            <div class="bg-slate-50 rounded-xl p-2 text-xs space-y-1 border border-slate-100">
-              ${items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}</span><span class="font-bold">${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span></div>`).join("")}
-              <div class="border-t pt-1.5 flex justify-between font-extrabold text-orange-600">
-                <span>Total Bayar</span>
-                <span>${formatRp(o.grandTotal)}</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-2 pt-0.5">
-              <span class="text-[11px] font-bold text-emerald-700">❤️ Terima kasih sudah order di Bikin Nagih!</span>
-              <button type="button" onclick="sendSavedOrderToWhatsApp('${o.orderCode}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px] shrink-0 flex items-center gap-1">
-                <i class="fa-brands fa-whatsapp"></i>
-                <span>Kirim WA</span>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const o = ordersMap[lastId];
+      card.classList.remove("hidden");
+      document.getElementById("latestOrderCodeBadge").textContent = o.orderCode || "";
+      document.getElementById("latestOrderStatusText").textContent = `Status saat ini: ${o.status || "Menunggu Konfirmasi"} • Total ${formatRp(o.grandTotal)}`;
     }
 
-    onValue(ref(db, "ratings"), (snap) => {
-      ratingsMap = snap.val() || {};
-      renderStoreRatingHeader();
-    });
-
     onValue(ref(db, "settings"), (snap) => {
-      if (snap.exists()) {
-        settings = { ...settings, ...snap.val() };
-      }
-
+      settingsMap = snap.exists() ? snap.val() : {};
+      const isOpen = settingsMap.isOpen !== false;
       const badge = document.getElementById("storeStatusBadge");
-      if (settings.isOpen) {
-        badge.textContent = "BUKA";
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-white shadow-xs shrink-0";
-      } else {
-        badge.textContent = "TUTUP";
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-extrabold bg-red-600 text-white shadow-xs shrink-0";
+      badge.textContent = isOpen ? "Buka" : "Tutup";
+      badge.className = isOpen
+        ? "bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px] shrink-0"
+        : "bg-red-100 text-red-700 font-extrabold px-2.5 py-1 rounded-full text-[10px] shrink-0";
+
+      if (settingsMap.bannerText) {
+        document.getElementById("storeBannerText").textContent = settingsMap.bannerText;
       }
 
-      document.getElementById("headerBannerInfo").textContent =
-        settings.bannerText || "Pesan antar cepat & praktis langsung ke rumah";
-      document.getElementById("welcomeSubtext").textContent =
-        settings.bannerText
-          ? `${settings.bannerText} — pilih menu favoritmu, klaim promo banner, lalu cek di Voucher Saya!`
-          : "Selamat berbelanja! Pilih menu favoritmu, klaim promo banner, lalu cek di Voucher Saya untuk lihat syarat & apply voucher.";
+      const annBox = document.getElementById("storeAnnouncementBox");
+      if (settingsMap.announcementText) {
+        annBox.textContent = settingsMap.announcementText;
+        annBox.classList.remove("hidden");
+      } else {
+        annBox.classList.add("hidden");
+      }
 
-      renderAnnouncementBanner(settings.announcementText);
-      renderMenus();
-      recalculateCheckoutSummary();
-      handlePaymentMethodChange();
+      togglePaymentProofBox();
+      renderSummary();
     });
 
     onValue(ref(db, "menus"), (snap) => {
       menusMap = snap.val() || {};
       renderMenus();
-      renderPromoBanners();
     });
 
     onValue(ref(db, "promoBanners"), (snap) => {
       promoBannersMap = snap.val() || {};
-      renderPromoBanners();
-      recalculateCheckoutSummary();
-    });
-
-    onValue(ref(db, "promos"), (snap) => {
-      vouchersMap = snap.val() || {};
-      const strip = document.getElementById("activeVouchersStrip");
-      const activeList = Object.values(vouchersMap).filter(v => v.active !== false);
-      if (activeList.length > 0) {
-        strip.classList.remove("hidden");
-        strip.innerHTML = `<span class="font-extrabold">🎟️ Voucher Aktif:</span> ` + activeList.map(v =>
-          `<span class="inline-block bg-white border border-orange-200 px-2 py-0.5 rounded-lg font-extrabold text-orange-700 mx-0.5">${v.code} (${v.type === 'percent' ? v.value + '%' : formatRp(v.value)})</span>`
-        ).join("");
-      } else {
-        strip.classList.add("hidden");
-      }
+      renderPromos();
     });
 
     onValue(ref(db, "orders"), (snap) => {
-      allOrdersMap = snap.val() || {};
-      renderCustomerOrders();
+      ordersMap = snap.val() || {};
+      renderLatestOrderStatus();
+      refreshPromoSelectionUi();
     });
+
+    onValue(ref(db, "promoUsage"), (snap) => {
+      promoUsageMap = snap.val() || {};
+      refreshPromoSelectionUi();
+    });
+
+    renderCart();
   </script>
 </body>
 </html>
