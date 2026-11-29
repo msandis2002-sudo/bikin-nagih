@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Promosi Pembeli - Bikin Nagih</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 2px solid #ea580c !important;
+        margin: 0 auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen py-6 px-4 flex flex-col items-center justify-center gap-5">
+
+  <!-- Panel Pengaturan Link Promosi -->
+  <div class="no-print w-full max-w-md bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+    <h2 class="text-sm font-extrabold text-slate-900">⚙️ Atur Link Pembeli untuk QR Promosi</h2>
+    <div>
+      <label class="text-[11px] font-bold text-slate-600 block mb-1">Link Aplikasi Pembeli</label>
+      <input
+        type="url"
+        id="buyerUrlInput"
+        value="https://msandis2002-sudo.github.io/bikinnagih/"
+        placeholder="https://link-pembeli-anda.com"
+        class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl font-semibold"
+        oninput="generateBuyerQr()"
+      />
+    </div>
+    <div>
+      <label class="text-[11px] font-bold text-slate-600 block mb-1">Judul / Ajakan Promosi</label>
+      <input
+        type="text"
+        id="promoHeadingInput"
+        value="Scan QR Untuk Order"
+        class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl font-semibold"
+        oninput="syncPosterText()"
+      />
+    </div>
+    <div class="flex gap-2 pt-1">
+      <button
+        type="button"
+        onclick="window.print()"
+        class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs"
+      >
+        🖨️ Cetak / Simpan PDF
+      </button>
+      <button
+        type="button"
+        onclick="downloadQrPng()"
+        class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs"
+      >
+        ⬇️ Simpan Gambar QR
+      </button>
+    </div>
+  </div>
+
+  <!-- Kartu Poster QR Promosi -->
+  <div class="print-card w-full max-w-sm bg-gradient-to-b from-orange-600 to-amber-500 rounded-3xl p-5 text-center text-white shadow-xl space-y-4">
+    <div class="space-y-1">
+      <div class="inline-block bg-white/20 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase">
+        Bikin Nagih • Rende
+      </div>
+      <h1 id="posterHeading" class="text-2xl font-extrabold tracking-tight pt-1">
+        Scan QR Untuk Order
+      </h1>
+      <p class="text-xs text-orange-50 font-medium">
+        Arahkan kamera HP ke kode QR di bawah ini untuk membuka menu & pesan langsung.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 flex flex-col items-center justify-center shadow-inner">
+      <div id="qrCodeContainer" class="flex items-center justify-center"></div>
+      <p id="posterUrlLabel" class="mt-3 text-[11px] font-bold text-slate-600 break-all">
+        https://msandis2002-sudo.github.io/bikinnagih/
+      </p>
+    </div>
+
+    <div class="text-xs font-extrabold text-orange-50">
+      Cepat, Praktis & Langsung Diantar!
+    </div>
+  </div>
+
+  <script>
+    let qrInstance = null;
+
+    function getCleanUrl() {
+      const val = document.getElementById("buyerUrlInput").value.trim();
+      return val || "https://msandis2002-sudo.github.io/bikinnagih/";
+    }
+
+    function syncPosterText() {
+      const heading = document.getElementById("promoHeadingInput").value.trim();
+      document.getElementById("posterHeading").textContent = heading || "Scan QR Untuk Order";
+      document.getElementById("posterUrlLabel").textContent = getCleanUrl();
+    }
+
+    function generateBuyerQr() {
+      syncPosterText();
+      const targetUrl = getCleanUrl();
+      const container = document.getElementById("qrCodeContainer");
+      container.innerHTML = "";
+
+      qrInstance = new QRCode(container, {
+        text: targetUrl,
+        width: 210,
+        height: 210,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function downloadQrPng() {
+      const canvas = document.querySelector("#qrCodeContainer canvas");
+      const img = document.querySelector("#qrCodeContainer img");
+      let dataUrl = "";
+
+      if (canvas) {
+        dataUrl = canvas.toDataURL("image/png");
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      }
+
+      if (!dataUrl) {
+        alert("QR code belum siap diunduh.");
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = "qr-pembeli-bikin-nagih.png";
+      link.click();
+    }
+
+    generateBuyerQr();
+  </script>
+</body>
+</html>
