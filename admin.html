@@ -17,16 +17,47 @@
 </head>
 <body class="max-w-lg mx-auto bg-slate-50 min-h-screen pb-24">
 
+  <!-- Layar Kunci PIN Admin -->
+  <div id="adminPinLockScreen" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h2 class="font-extrabold text-base text-slate-900">Login Admin Bikin Nagih</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">Masukkan PIN Admin (Default: 1234)</p>
+      </div>
+      <input
+        type="password"
+        id="adminLoginPinInput"
+        inputmode="numeric"
+        maxlength="12"
+        placeholder="Masukkan PIN Admin"
+        onkeydown="if(event.key==='Enter') unlockAdminPin()"
+        class="w-full px-3.5 py-2.5 text-center text-sm font-extrabold tracking-widest border border-slate-300 rounded-xl focus:outline-none focus:border-orange-600"
+      />
+      <p id="adminPinError" class="hidden text-[11px] font-bold text-red-600">PIN admin salah, silakan coba lagi.</p>
+      <button type="button" onclick="unlockAdminPin()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
+        Masuk Panel Admin
+      </button>
+    </div>
+  </div>
+
   <!-- Header Admin -->
   <header class="bg-slate-900 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow-md rounded-b-3xl space-y-3">
     <div class="flex items-center justify-between gap-2">
       <div>
         <h1 class="font-extrabold text-base leading-tight">⚙️ Admin Bikin Nagih</h1>
-        <p class="text-[11px] text-slate-300">Sandi & Rinda • Kontrol Pesanan, Promo & Omzet</p>
+        <p class="text-[11px] text-slate-300">Sandi & Rinda • Kontrol Pesanan, Setoran Foto & Omzet</p>
       </div>
-      <button type="button" onclick="testAdminSoundAndNotif()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-[11px] shrink-0">
-        <i class="fa-solid fa-volume-high mr-1"></i>Tes Suara
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openAdminPinModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold px-2.5 py-1.5 rounded-xl text-[11px]">
+          <i class="fa-solid fa-key mr-1"></i>PIN
+        </button>
+        <button type="button" onclick="testAdminSoundAndNotif()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-xl text-[11px]">
+          <i class="fa-solid fa-volume-high mr-1"></i>Tes Suara
+        </button>
+      </div>
     </div>
 
     <!-- Perizinan Notifikasi Admin -->
@@ -44,6 +75,7 @@
   <!-- Navigasi Tab Admin -->
   <div class="px-4 pt-3 flex gap-1.5 overflow-x-auto">
     <button onclick="switchAdminTab('orders')" id="tabBtn-orders" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white whitespace-nowrap">📦 Pesanan</button>
+    <button onclick="switchAdminTab('deposits')" id="tabBtn-deposits" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">📸 Setoran Kurir</button>
     <button onclick="switchAdminTab('promo')" id="tabBtn-promo" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">🎁 Promo & Jenis</button>
     <button onclick="switchAdminTab('menus')" id="tabBtn-menus" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">🍽️ Menu</button>
     <button onclick="switchAdminTab('omzet')" id="tabBtn-omzet" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">💰 Rekap Omzet</button>
@@ -57,7 +89,6 @@
       <span id="adminOrdersCount" class="text-xs font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full">0 Total</span>
     </div>
 
-    <!-- Sub-tab Pemisah Status Pesanan -->
     <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
       <button type="button" onclick="switchOrderSubTab('incoming')" id="orderSubBtn-incoming" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white flex items-center justify-center gap-1">
         <span>Terbaru</span>
@@ -73,7 +104,6 @@
       </button>
     </div>
 
-    <!-- 1. Pesanan Terbaru Masuk -->
     <div id="orderGroup-incoming" class="space-y-3">
       <div class="text-xs font-extrabold text-orange-700 flex items-center justify-between">
         <span>🔔 Pesanan Terbaru Masuk</span>
@@ -84,7 +114,6 @@
       </div>
     </div>
 
-    <!-- 2. Pesanan Lagi Diproses -->
     <div id="orderGroup-processing" class="hidden space-y-3">
       <div class="text-xs font-extrabold text-blue-700 flex items-center justify-between">
         <span>🍳 Pesanan Lagi Diproses / Diantar</span>
@@ -95,7 +124,6 @@
       </div>
     </div>
 
-    <!-- 3. Pesanan Selesai -->
     <div id="orderGroup-completed" class="hidden space-y-3">
       <div class="text-xs font-extrabold text-emerald-700 flex items-center justify-between">
         <span>✅ Pesanan Selesai</span>
@@ -104,6 +132,23 @@
       <div id="adminOrdersCompletedList" class="space-y-3">
         <p class="text-center text-xs text-slate-400 py-6">Belum ada pesanan yang selesai.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- TAB SETORAN FOTO KURIR (SIMPAN 7 HARI OTOMATIS RESET + PRATINJAU) -->
+  <section id="adminTab-deposits" class="hidden p-4 space-y-3">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 shadow-2xs">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-extrabold text-sm text-slate-900">📸 Setoran Foto Bukti Sampai Kurir</h2>
+        <span id="adminDepositsCount" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">0 Foto</span>
+      </div>
+      <p class="text-[11px] text-slate-500">
+        Foto bukti barang sampai dari kurir disimpan selama <b>7 hari</b> dan otomatis terhapus/reset setelah 7 hari.
+      </p>
+    </div>
+
+    <div id="adminDepositsList" class="space-y-3">
+      <p class="text-center text-xs text-slate-400 py-8">Memuat setoran foto kurir...</p>
     </div>
   </section>
 
@@ -127,7 +172,6 @@
         <textarea id="promoDescInput" rows="2" placeholder="Keterangan singkat promo..." class="w-full px-3 py-2 text-xs border rounded-xl"></textarea>
       </div>
 
-      <!-- Upload Foto & Pratinjau Promo Banner -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
         <label class="text-[11px] font-extrabold text-slate-800 block">📷 Upload Foto Banner Promo</label>
         <input type="file" id="promoImageFile" accept="image/*" onchange="handlePromoPhotoUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-100 file:text-orange-700" />
@@ -191,7 +235,6 @@
       </div>
       <input type="text" id="menuDescInput" placeholder="Deskripsi singkat menu" class="w-full px-3 py-2 text-xs border rounded-xl" />
 
-      <!-- Upload Foto & Pratinjau Menu -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
         <label class="text-[11px] font-extrabold text-slate-800 block">📷 Upload Foto Menu</label>
         <input type="file" id="menuImageFile" accept="image/*" onchange="handleMenuPhotoUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-900 file:text-white" />
@@ -206,7 +249,7 @@
     <div id="adminMenusList" class="space-y-2.5"></div>
   </section>
 
-  <!-- TAB 4: REKAP OMZET (TANGGAL, BULAN, TAHUN) & RATING -->
+  <!-- TAB 4: REKAP OMZET & RATING -->
   <section id="adminTab-omzet" class="hidden p-4 space-y-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
       <h2 class="font-extrabold text-sm text-slate-900">💰 Rekap Omzet (Filter Tanggal, Bulan & Tahun)</h2>
@@ -261,7 +304,6 @@
       <div id="omzetOrdersBreakdown" class="space-y-2"></div>
     </div>
 
-    <!-- Daftar Rating Pembeli -->
     <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-2xs">
       <h3 class="font-extrabold text-xs text-slate-900">⭐ Ulasan & Rating Pembeli</h3>
       <div id="adminRatingsList" class="space-y-2">
@@ -306,7 +348,6 @@
         </div>
       </div>
 
-      <!-- Lokasi Toko Usaha -->
       <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-extrabold text-blue-950">📍 Lokasi Toko Usaha</span>
@@ -349,7 +390,6 @@
         <input type="text" id="setBankHolder" class="w-full px-3 py-2 text-xs border rounded-xl" />
       </div>
 
-      <!-- Upload Foto & Pratinjau Gambar QRIS Usaha -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
         <label class="text-[11px] font-extrabold text-slate-800 block">📷 Upload Gambar QRIS Usaha & Pratinjau</label>
         <input type="file" id="qrisImageFile" accept="image/*" onchange="handleQrisPhotoUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-emerald-100 file:text-emerald-800" />
@@ -363,16 +403,39 @@
     </div>
   </section>
 
-  <!-- Modal Pratinjau Bukti Transfer / QRIS -->
+  <!-- Modal Ganti PIN Admin -->
+  <div id="adminPinModal" onclick="closeAdminPinModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 shadow-2xl">
+      <h3 class="font-extrabold text-sm text-slate-900">🔑 Ganti PIN Aplikasi Admin</h3>
+      <div>
+        <label class="text-[11px] font-bold text-slate-700 block mb-1">PIN Lama</label>
+        <input type="password" id="oldAdminPinInput" inputmode="numeric" placeholder="Masukkan PIN lama" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-slate-700 block mb-1">PIN Baru</label>
+        <input type="password" id="newAdminPinInput" inputmode="numeric" placeholder="Masukkan PIN baru" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+      </div>
+      <div>
+        <label class="text-[11px] font-bold text-slate-700 block mb-1">Konfirmasi PIN Baru</label>
+        <input type="password" id="confirmAdminPinInput" inputmode="numeric" placeholder="Ulangi PIN baru" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeAdminPinModal()" class="flex-1 bg-slate-100 text-slate-800 font-bold py-2.5 rounded-xl text-xs">Batal</button>
+        <button type="button" onclick="saveNewAdminPin()" class="flex-1 bg-orange-600 text-white font-extrabold py-2.5 rounded-xl text-xs">Simpan PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pratinjau Bukti Transfer / QRIS / Setoran Foto Kurir -->
   <div id="proofPreviewModal" onclick="closeProofPreviewModal()" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b pb-2">
-        <h3 id="proofModalTitle" class="font-extrabold text-xs text-slate-900">Pratinjau Bukti Transfer / QRIS</h3>
+        <h3 id="proofModalTitle" class="font-extrabold text-xs text-slate-900">Pratinjau Foto</h3>
         <button type="button" onclick="closeProofPreviewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <img id="proofModalImg" src="" alt="Pratinjau Bukti Pembayaran" class="w-full max-h-[68vh] object-contain rounded-2xl border bg-slate-50" />
+      <img id="proofModalImg" src="" alt="Pratinjau Foto" class="w-full max-h-[68vh] object-contain rounded-2xl border bg-slate-50" />
       <button type="button" onclick="closeProofPreviewModal()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl text-xs">
         Tutup Pratinjau
       </button>
@@ -398,11 +461,14 @@
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
     const DEFAULT_STORE_WHATSAPP = "6283820880530";
+    const ADMIN_PIN_KEY = "bikin_nagih_admin_pin_v1";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     let ordersMap = {};
     let menusMap = {};
     let promoBannersMap = {};
     let ratingsMap = {};
+    let depositsMap = {};
     let knownOrderKeys = null;
     let soundEnabled = false;
     let currentOrderSubTab = "incoming";
@@ -419,6 +485,58 @@
       daySelect.appendChild(opt);
     }
 
+    // --- PIN LOGIN & GANTI PIN ADMIN ---
+    function getAdminPin() {
+      return localStorage.getItem(ADMIN_PIN_KEY) || "1234";
+    }
+
+    window.unlockAdminPin = () => {
+      const input = document.getElementById("adminLoginPinInput").value.trim();
+      const errEl = document.getElementById("adminPinError");
+      if (input === getAdminPin()) {
+        errEl.classList.add("hidden");
+        document.getElementById("adminPinLockScreen").classList.add("hidden");
+        document.getElementById("adminLoginPinInput").value = "";
+      } else {
+        errEl.classList.remove("hidden");
+      }
+    };
+
+    window.openAdminPinModal = () => {
+      document.getElementById("oldAdminPinInput").value = "";
+      document.getElementById("newAdminPinInput").value = "";
+      document.getElementById("confirmAdminPinInput").value = "";
+      document.getElementById("adminPinModal").classList.remove("hidden");
+    };
+
+    window.closeAdminPinModal = () => {
+      document.getElementById("adminPinModal").classList.add("hidden");
+    };
+
+    window.saveNewAdminPin = () => {
+      const oldPin = document.getElementById("oldAdminPinInput").value.trim();
+      const newPin = document.getElementById("newAdminPinInput").value.trim();
+      const confirmPin = document.getElementById("confirmAdminPinInput").value.trim();
+
+      if (oldPin !== getAdminPin()) {
+        alert("PIN lama admin tidak sesuai!");
+        return;
+      }
+      if (newPin.length < 4) {
+        alert("PIN baru minimal 4 karakter/angka!");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert("Konfirmasi PIN baru tidak sama!");
+        return;
+      }
+
+      localStorage.setItem(ADMIN_PIN_KEY, newPin);
+      alert("PIN aplikasi admin berhasil diganti!");
+      closeAdminPinModal();
+    };
+
+    // --- FOTO & PRATINJAU ---
     function compressPhotoFile(file, maxWidth = 800, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -581,10 +699,10 @@
       );
     };
 
-    window.openProofPreviewModal = (orderCode, paymentMethod, encodedSrc) => {
+    window.openProofPreviewModal = (titleText, encodedSrc) => {
       const src = decodeURIComponent(encodedSrc || "");
       if (!src) return;
-      document.getElementById("proofModalTitle").textContent = `Bukti ${paymentMethod || "Transfer / QRIS"} • ${orderCode || ""}`;
+      document.getElementById("proofModalTitle").textContent = titleText || "Pratinjau Foto";
       document.getElementById("proofModalImg").src = src;
       document.getElementById("proofPreviewModal").classList.remove("hidden");
     };
@@ -594,6 +712,7 @@
       document.getElementById("proofModalImg").src = "";
     };
 
+    // --- SUARA & NOTIFIKASI ---
     function playNotificationSound() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -665,7 +784,7 @@
     };
 
     window.switchAdminTab = (tab) => {
-      ["orders", "promo", "menus", "omzet", "settings"].forEach(t => {
+      ["orders", "deposits", "promo", "menus", "omzet", "settings"].forEach(t => {
         document.getElementById("adminTab-" + t).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("tabBtn-" + t);
         btn.className = t === tab
@@ -673,8 +792,81 @@
           : "px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border whitespace-nowrap";
       });
       if (tab === "omzet") renderOmzetRecap();
+      if (tab === "deposits") renderAdminDeposits();
     };
 
+    // --- SETORAN FOTO KURIR (OTOMATIS RESET SETELAH 7 HARI) ---
+    async function cleanupExpiredDeposits(rawMap) {
+      const now = Date.now();
+      for (const [id, dep] of Object.entries(rawMap || {})) {
+        if (!dep) continue;
+        const exp = Number(dep.expiresAt || (Number(dep.createdAt || 0) + SEVEN_DAYS_MS));
+        if (exp > 0 && now >= exp) {
+          try {
+            await remove(ref(db, `deliveryDeposits/${id}`));
+          } catch (e) {}
+        }
+      }
+    }
+
+    function renderAdminDeposits() {
+      const listEl = document.getElementById("adminDepositsList");
+      const countEl = document.getElementById("adminDepositsCount");
+      const now = Date.now();
+
+      const validDeposits = Object.entries(depositsMap || {})
+        .map(([id, dep]) => ({ id, ...dep }))
+        .filter(dep => {
+          const exp = Number(dep.expiresAt || (Number(dep.createdAt || 0) + SEVEN_DAYS_MS));
+          return dep.photoData && now < exp;
+        })
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      countEl.textContent = `${validDeposits.length} Foto`;
+
+      if (validDeposits.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada setoran foto kurir (foto otomatis terhapus setelah 7 hari).</p>`;
+        return;
+      }
+
+      listEl.innerHTML = validDeposits.map(dep => {
+        const exp = Number(dep.expiresAt || (Number(dep.createdAt || 0) + SEVEN_DAYS_MS));
+        const sisaHari = Math.max(1, Math.ceil((exp - now) / (24 * 60 * 60 * 1000)));
+        const tglStr = dep.createdAt ? new Date(Number(dep.createdAt)).toLocaleString("id-ID") : "";
+        const encodedPhoto = encodeURIComponent(dep.photoData);
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg">${dep.orderCode || "Setoran Kurir"}</span>
+              <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">Sisa ${sisaHari} hari</span>
+            </div>
+
+            <div class="text-xs font-extrabold text-slate-900">${dep.customerName || "Penerima"} • ${formatRp(dep.grandTotal)}</div>
+            <div class="text-[11px] text-slate-600">${dep.address || ""}</div>
+            <div class="text-[10px] text-slate-400">Disetor: ${tglStr}</div>
+            ${dep.note ? `<div class="text-[11px] italic text-slate-700 bg-slate-50 border rounded-xl px-2.5 py-1.5">"${dep.note}"</div>` : ""}
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-800">Pratinjau Foto Bukti Sampai</span>
+                <button type="button" onclick="openProofPreviewModal('Setoran Foto • ${dep.orderCode || ""}', '${encodedPhoto}')" class="bg-slate-900 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
+                  Perbesar Foto
+                </button>
+              </div>
+              <img
+                src="${dep.photoData}"
+                alt="Bukti Sampai Kurir"
+                onclick="openProofPreviewModal('Setoran Foto • ${dep.orderCode || ""}', '${encodedPhoto}')"
+                class="w-full max-h-52 object-contain rounded-xl border bg-slate-50 cursor-pointer"
+              />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- PESANAN ADMIN ---
     function buildOrderCardHtml(o) {
       const items = Array.isArray(o.items) ? o.items : [];
       const isTransferQris = String(o.paymentMethod || "").includes("Transfer") || String(o.paymentMethod || "").includes("QRIS");
@@ -709,11 +901,11 @@
             ? `<div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-2.5 space-y-2">
                  <div class="flex items-center justify-between gap-2">
                    <span class="text-[11px] font-extrabold text-emerald-900">🧾 Pratinjau Bukti Transfer / QRIS</span>
-                   <button type="button" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="bg-slate-900 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
+                   <button type="button" onclick="openProofPreviewModal('Bukti ${o.paymentMethod || "Transfer / QRIS"} • ${o.orderCode || ""}', '${encodedProof}')" class="bg-slate-900 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
                      Perbesar Bukti
                    </button>
                  </div>
-                 <img src="${proofSrc}" alt="Bukti Transfer / QRIS" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="w-full max-h-48 object-contain rounded-xl border bg-white cursor-pointer" />
+                 <img src="${proofSrc}" alt="Bukti Transfer / QRIS" onclick="openProofPreviewModal('Bukti ${o.paymentMethod || "Transfer / QRIS"} • ${o.orderCode || ""}', '${encodedProof}')" class="w-full max-h-48 object-contain rounded-xl border bg-white cursor-pointer" />
                </div>`
             : (isTransferQris
                 ? `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-2.5 py-2 text-[11px] font-bold">
@@ -1036,6 +1228,13 @@
       ordersMap = val;
       renderAdminOrders();
       renderOmzetRecap();
+    });
+
+    onValue(ref(db, "deliveryDeposits"), async (snap) => {
+      const val = snap.val() || {};
+      await cleanupExpiredDeposits(val);
+      depositsMap = val;
+      renderAdminDeposits();
     });
 
     onValue(ref(db, "promoBanners"), (snap) => {
