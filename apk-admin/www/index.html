@@ -50,14 +50,60 @@
     <button onclick="switchAdminTab('settings')" id="tabBtn-settings" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">🛠️ Pengaturan</button>
   </div>
 
-  <!-- TAB 1: PESANAN -->
-  <section id="adminTab-orders" class="p-4 space-y-3">
+  <!-- TAB 1: PESANAN (DIPISAH: TERBARU MASUK, LAGI DIPROSES, SELESAI) -->
+  <section id="adminTab-orders" class="p-4 space-y-4">
     <div class="flex items-center justify-between">
-      <h2 class="font-extrabold text-sm text-slate-900">📦 Daftar Pesanan Masuk</h2>
-      <span id="adminOrdersCount" class="text-xs font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full">0</span>
+      <h2 class="font-extrabold text-sm text-slate-900">📦 Manajemen Pesanan</h2>
+      <span id="adminOrdersCount" class="text-xs font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full">0 Total</span>
     </div>
-    <div id="adminOrdersList" class="space-y-3">
-      <p class="text-center text-xs text-slate-400 py-8">Memuat pesanan...</p>
+
+    <!-- Sub-tab Pemisah Status Pesanan -->
+    <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
+      <button type="button" onclick="switchOrderSubTab('incoming')" id="orderSubBtn-incoming" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white flex items-center justify-center gap-1">
+        <span>Terbaru</span>
+        <span id="badgeIncomingCount" class="bg-white/25 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+      </button>
+      <button type="button" onclick="switchOrderSubTab('processing')" id="orderSubBtn-processing" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1">
+        <span>Diproses</span>
+        <span id="badgeProcessingCount" class="bg-slate-200 text-slate-800 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+      </button>
+      <button type="button" onclick="switchOrderSubTab('completed')" id="orderSubBtn-completed" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1">
+        <span>Selesai</span>
+        <span id="badgeCompletedCount" class="bg-slate-200 text-slate-800 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+      </button>
+    </div>
+
+    <!-- 1. Pesanan Terbaru Masuk -->
+    <div id="orderGroup-incoming" class="space-y-3">
+      <div class="text-xs font-extrabold text-orange-700 flex items-center justify-between">
+        <span>🔔 Pesanan Terbaru Masuk</span>
+        <span id="labelIncomingSub" class="text-[11px] font-semibold text-slate-500">0 pesanan</span>
+      </div>
+      <div id="adminOrdersIncomingList" class="space-y-3">
+        <p class="text-center text-xs text-slate-400 py-6">Memuat pesanan terbaru...</p>
+      </div>
+    </div>
+
+    <!-- 2. Pesanan Lagi Diproses -->
+    <div id="orderGroup-processing" class="hidden space-y-3">
+      <div class="text-xs font-extrabold text-blue-700 flex items-center justify-between">
+        <span>🍳 Pesanan Lagi Diproses / Diantar</span>
+        <span id="labelProcessingSub" class="text-[11px] font-semibold text-slate-500">0 pesanan</span>
+      </div>
+      <div id="adminOrdersProcessingList" class="space-y-3">
+        <p class="text-center text-xs text-slate-400 py-6">Belum ada pesanan yang sedang diproses.</p>
+      </div>
+    </div>
+
+    <!-- 3. Pesanan Selesai -->
+    <div id="orderGroup-completed" class="hidden space-y-3">
+      <div class="text-xs font-extrabold text-emerald-700 flex items-center justify-between">
+        <span>✅ Pesanan Selesai</span>
+        <span id="labelCompletedSub" class="text-[11px] font-semibold text-slate-500">0 pesanan</span>
+      </div>
+      <div id="adminOrdersCompletedList" class="space-y-3">
+        <p class="text-center text-xs text-slate-400 py-6">Belum ada pesanan yang selesai.</p>
+      </div>
     </div>
   </section>
 
@@ -224,7 +270,7 @@
     </div>
   </section>
 
-  <!-- TAB 5: PENGATURAN TOKO & NOMOR WA -->
+  <!-- TAB 5: PENGATURAN TOKO, LOKASI TOKO, QRIS USAHA & NOMOR WA -->
   <section id="adminTab-settings" class="hidden p-4 space-y-3">
     <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
       <h2 class="font-extrabold text-sm text-slate-900">🛠️ Pengaturan Toko Bikin Nagih</h2>
@@ -260,14 +306,30 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="text-[11px] font-bold text-slate-700 block mb-1">Lat Toko</label>
-          <input type="text" id="setStoreLat" class="w-full px-3 py-2 text-xs border rounded-xl" />
+      <!-- Lokasi Toko Usaha -->
+      <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-blue-950">📍 Lokasi Toko Usaha</span>
+          <button type="button" onclick="useCurrentStoreLocation()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
+            Ambil Lokasi Saat Ini
+          </button>
         </div>
         <div>
-          <label class="text-[11px] font-bold text-slate-700 block mb-1">Lng Toko</label>
-          <input type="text" id="setStoreLng" class="w-full px-3 py-2 text-xs border rounded-xl" />
+          <label class="text-[10px] font-bold text-slate-700 block mb-1">Alamat / Patokan Lokasi Toko</label>
+          <input type="text" id="setStoreAddress" placeholder="Contoh: Rende, Cikalong, Kab. Bandung Barat" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-slate-700 block mb-1">Lat Toko</label>
+            <input type="text" id="setStoreLat" oninput="renderStoreLocationPreview()" placeholder="-6.8..." class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-700 block mb-1">Lng Toko</label>
+            <input type="text" id="setStoreLng" oninput="renderStoreLocationPreview()" placeholder="107.4..." class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+          </div>
+        </div>
+        <div id="storeLocationPreviewBox" class="text-[11px] text-blue-900 font-semibold">
+          Lokasi toko belum diatur.
         </div>
       </div>
 
@@ -287,9 +349,12 @@
         <input type="text" id="setBankHolder" class="w-full px-3 py-2 text-xs border rounded-xl" />
       </div>
 
-      <div>
-        <label class="text-[11px] font-bold text-slate-700 block mb-1">URL Gambar QRIS</label>
-        <input type="text" id="setQrisImage" class="w-full px-3 py-2 text-xs border rounded-xl" />
+      <!-- Upload Foto & Pratinjau Gambar QRIS Usaha -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+        <label class="text-[11px] font-extrabold text-slate-800 block">📷 Upload Gambar QRIS Usaha & Pratinjau</label>
+        <input type="file" id="qrisImageFile" accept="image/*" onchange="handleQrisPhotoUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-emerald-100 file:text-emerald-800" />
+        <input type="text" id="setQrisImage" oninput="syncQrisPreviewFromUrl()" placeholder="Atau tempel URL gambar QRIS usaha (opsional)" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+        <img id="qrisImagePreview" src="" alt="Pratinjau QRIS Usaha" class="hidden w-40 h-40 object-contain rounded-xl border bg-white p-1.5 mx-auto" />
       </div>
 
       <button type="button" onclick="saveStoreSettings()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">
@@ -340,8 +405,10 @@
     let ratingsMap = {};
     let knownOrderKeys = null;
     let soundEnabled = false;
+    let currentOrderSubTab = "incoming";
     let promoUploadedPhotoBase64 = "";
     let menuUploadedPhotoBase64 = "";
+    let qrisUploadedPhotoBase64 = "";
 
     const daySelect = document.getElementById("filterDay");
     for (let i = 1; i <= 31; i++) {
@@ -442,6 +509,78 @@
       }
     };
 
+    window.handleQrisPhotoUpload = async (event) => {
+      const file = event.target.files?.[0];
+      const prev = document.getElementById("qrisImagePreview");
+      if (!file) {
+        qrisUploadedPhotoBase64 = "";
+        syncQrisPreviewFromUrl();
+        return;
+      }
+      try {
+        qrisUploadedPhotoBase64 = await compressPhotoFile(file, 750, 0.82);
+        prev.src = qrisUploadedPhotoBase64;
+        prev.classList.remove("hidden");
+      } catch (err) {
+        alert("Gagal memproses foto QRIS.");
+      }
+    };
+
+    window.syncQrisPreviewFromUrl = () => {
+      const prev = document.getElementById("qrisImagePreview");
+      if (qrisUploadedPhotoBase64) {
+        prev.src = qrisUploadedPhotoBase64;
+        prev.classList.remove("hidden");
+        return;
+      }
+      const url = document.getElementById("setQrisImage").value.trim();
+      if (url) {
+        prev.src = url;
+        prev.classList.remove("hidden");
+      } else {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
+    };
+
+    window.renderStoreLocationPreview = () => {
+      const addr = document.getElementById("setStoreAddress")?.value.trim() || "";
+      const lat = document.getElementById("setStoreLat")?.value.trim() || "";
+      const lng = document.getElementById("setStoreLng")?.value.trim() || "";
+      const box = document.getElementById("storeLocationPreviewBox");
+      if (!box) return;
+
+      if (!addr && !lat && !lng) {
+        box.innerHTML = "Lokasi toko belum diatur.";
+        return;
+      }
+
+      const mapsHref = lat && lng
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`
+        : (addr ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}` : "");
+
+      box.innerHTML = `
+        <div>${addr ? `Alamat: <b>${addr}</b>` : ""}</div>
+        ${lat && lng ? `<div class="text-[10px] text-slate-600">Koordinat: ${lat}, ${lng}</div>` : ""}
+        ${mapsHref ? `<a href="${mapsHref}" target="_blank" class="inline-block mt-1 text-blue-700 underline font-bold">Lihat Lokasi Toko di Maps</a>` : ""}
+      `;
+    };
+
+    window.useCurrentStoreLocation = () => {
+      if (!navigator.geolocation) {
+        alert("GPS tidak didukung di perangkat ini.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("setStoreLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("setStoreLng").value = pos.coords.longitude.toFixed(6);
+          renderStoreLocationPreview();
+        },
+        () => alert("Gagal mengambil koordinat lokasi toko. Pastikan izin lokasi aktif.")
+      );
+    };
+
     window.openProofPreviewModal = (orderCode, paymentMethod, encodedSrc) => {
       const src = decodeURIComponent(encodedSrc || "");
       if (!src) return;
@@ -514,6 +653,17 @@
 
     updateNotifStatusUi();
 
+    window.switchOrderSubTab = (sub) => {
+      currentOrderSubTab = sub;
+      ["incoming", "processing", "completed"].forEach(s => {
+        document.getElementById("orderGroup-" + s).classList.toggle("hidden", s !== sub);
+        const btn = document.getElementById("orderSubBtn-" + s);
+        btn.className = s === sub
+          ? "py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white flex items-center justify-center gap-1"
+          : "py-2 px-2 rounded-xl text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1";
+      });
+    };
+
     window.switchAdminTab = (tab) => {
       ["orders", "promo", "menus", "omzet", "settings"].forEach(t => {
         document.getElementById("adminTab-" + t).classList.toggle("hidden", t !== tab);
@@ -525,69 +675,100 @@
       if (tab === "omzet") renderOmzetRecap();
     };
 
+    function buildOrderCardHtml(o) {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const isTransferQris = String(o.paymentMethod || "").includes("Transfer") || String(o.paymentMethod || "").includes("QRIS");
+      const proofSrc = o.paymentProof || o.proofImage || o.transferProof || "";
+      const encodedProof = encodeURIComponent(proofSrc);
+      const statuses = ["Menunggu Konfirmasi", "Diproses", "Diantar Kurir", "Selesai", "Dibatalkan"];
+
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-lg">${o.orderCode}</span>
+            <div class="flex items-center gap-1.5">
+              <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs font-extrabold border rounded-xl px-2 py-1 bg-slate-50">
+                ${statuses.map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+              <button type="button" onclick="deleteOrderItem('${o.id}', '${o.orderCode}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-extrabold px-2.5 py-1 rounded-xl text-xs" title="Hapus Pesanan">
+                <i class="fa-solid fa-trash"></i> Hapus
+              </button>
+            </div>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">${o.customerName} • ${o.customerPhone}</div>
+          <div class="text-[11px] text-slate-600">${o.address}</div>
+          ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="inline-block text-[11px] font-bold text-blue-600 underline">Buka Lokasi GPS</a>` : ''}
+          <div class="bg-slate-50 rounded-xl p-2 text-xs space-y-1 border">
+            ${items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}${i.note && i.note !== '-' ? ` (${i.note})` : ''}</span><span class="font-bold">${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span></div>`).join("")}
+            <div class="border-t pt-1 flex justify-between font-extrabold text-orange-600">
+              <span>Total (${o.paymentMethod})</span>
+              <span>${formatRp(o.grandTotal)}</span>
+            </div>
+          </div>
+          ${proofSrc
+            ? `<div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-2.5 space-y-2">
+                 <div class="flex items-center justify-between gap-2">
+                   <span class="text-[11px] font-extrabold text-emerald-900">🧾 Pratinjau Bukti Transfer / QRIS</span>
+                   <button type="button" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="bg-slate-900 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
+                     Perbesar Bukti
+                   </button>
+                 </div>
+                 <img src="${proofSrc}" alt="Bukti Transfer / QRIS" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="w-full max-h-48 object-contain rounded-xl border bg-white cursor-pointer" />
+               </div>`
+            : (isTransferQris
+                ? `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-2.5 py-2 text-[11px] font-bold">
+                     ⚠️ Pembayaran ${o.paymentMethod}: Bukti transfer / QRIS belum terlampir.
+                   </div>`
+                : "")
+          }
+        </div>
+      `;
+    }
+
     function renderAdminOrders() {
-      const listEl = document.getElementById("adminOrdersList");
       const countEl = document.getElementById("adminOrdersCount");
+      const incomingEl = document.getElementById("adminOrdersIncomingList");
+      const processingEl = document.getElementById("adminOrdersProcessingList");
+      const completedEl = document.getElementById("adminOrdersCompletedList");
+
       const entries = Object.entries(ordersMap)
         .map(([id, o]) => ({ id, ...o }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      countEl.textContent = entries.length;
+      const incoming = entries.filter(o => !o.status || o.status === "Menunggu Konfirmasi");
+      const processing = entries.filter(o => o.status === "Diproses" || o.status === "Diantar Kurir");
+      const completed = entries.filter(o => o.status === "Selesai" || o.status === "Dibatalkan");
 
-      if (entries.length === 0) {
-        listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada pesanan masuk.</p>`;
-        return;
-      }
+      countEl.textContent = `${entries.length} Total`;
+      document.getElementById("badgeIncomingCount").textContent = incoming.length;
+      document.getElementById("badgeProcessingCount").textContent = processing.length;
+      document.getElementById("badgeCompletedCount").textContent = completed.length;
 
-      const statuses = ["Menunggu Konfirmasi", "Diproses", "Diantar Kurir", "Selesai", "Dibatalkan"];
+      document.getElementById("labelIncomingSub").textContent = `${incoming.length} pesanan`;
+      document.getElementById("labelProcessingSub").textContent = `${processing.length} pesanan`;
+      document.getElementById("labelCompletedSub").textContent = `${completed.length} pesanan`;
 
-      listEl.innerHTML = entries.map(o => {
-        const items = Array.isArray(o.items) ? o.items : [];
-        const isTransferQris = String(o.paymentMethod || "").includes("Transfer") || String(o.paymentMethod || "").includes("QRIS");
-        const proofSrc = o.paymentProof || o.proofImage || o.transferProof || "";
-        const encodedProof = encodeURIComponent(proofSrc);
+      incomingEl.innerHTML = incoming.length > 0
+        ? incoming.map(buildOrderCardHtml).join("")
+        : `<p class="text-center text-xs text-slate-400 py-6">Tidak ada pesanan terbaru yang masuk.</p>`;
 
-        return `
-          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-lg">${o.orderCode}</span>
-              <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs font-extrabold border rounded-xl px-2.5 py-1 bg-slate-50">
-                ${statuses.map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
-            </div>
-            <div class="text-xs font-extrabold text-slate-900">${o.customerName} • ${o.customerPhone}</div>
-            <div class="text-[11px] text-slate-600">${o.address}</div>
-            ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="inline-block text-[11px] font-bold text-blue-600 underline">Buka Lokasi GPS</a>` : ''}
-            <div class="bg-slate-50 rounded-xl p-2 text-xs space-y-1 border">
-              ${items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}${i.note && i.note !== '-' ? ` (${i.note})` : ''}</span><span class="font-bold">${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span></div>`).join("")}
-              <div class="border-t pt-1 flex justify-between font-extrabold text-orange-600">
-                <span>Total (${o.paymentMethod})</span>
-                <span>${formatRp(o.grandTotal)}</span>
-              </div>
-            </div>
-            ${proofSrc
-              ? `<div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-2.5 space-y-2">
-                   <div class="flex items-center justify-between gap-2">
-                     <span class="text-[11px] font-extrabold text-emerald-900">🧾 Pratinjau Bukti Transfer / QRIS</span>
-                     <button type="button" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="bg-slate-900 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
-                       Perbesar Bukti
-                     </button>
-                   </div>
-                   <img src="${proofSrc}" alt="Bukti Transfer / QRIS" onclick="openProofPreviewModal('${o.orderCode}', '${o.paymentMethod}', '${encodedProof}')" class="w-full max-h-48 object-contain rounded-xl border bg-white cursor-pointer" />
-                 </div>`
-              : (isTransferQris
-                  ? `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-2.5 py-2 text-[11px] font-bold">
-                       ⚠️ Pembayaran ${o.paymentMethod}: Bukti transfer / QRIS belum terlampir.
-                     </div>`
-                  : "")
-            }
-          </div>
-        `;
-      }).join("");
+      processingEl.innerHTML = processing.length > 0
+        ? processing.map(buildOrderCardHtml).join("")
+        : `<p class="text-center text-xs text-slate-400 py-6">Belum ada pesanan yang sedang diproses.</p>`;
+
+      completedEl.innerHTML = completed.length > 0
+        ? completed.map(buildOrderCardHtml).join("")
+        : `<p class="text-center text-xs text-slate-400 py-6">Belum ada pesanan yang selesai.</p>`;
     }
 
     window.updateOrderStatus = async (orderId, status) => {
       await update(ref(db, `orders/${orderId}`), { status });
+    };
+
+    window.deleteOrderItem = async (orderId, orderCode) => {
+      const ok = confirm(`Hapus pesanan ${orderCode || ""} secara permanen?`);
+      if (!ok) return;
+      await remove(ref(db, `orders/${orderId}`));
     };
 
     window.savePromoBanner = async () => {
@@ -786,6 +967,8 @@
     window.saveStoreSettings = async () => {
       const waRaw = document.getElementById("setStoreWhatsapp").value.trim().replace(/\D/g, "");
       const normalizedWa = waRaw.startsWith("0") ? "62" + waRaw.slice(1) : waRaw;
+      const qrisUrl = document.getElementById("setQrisImage").value.trim();
+      const finalQris = qrisUploadedPhotoBase64 || qrisUrl;
 
       await update(ref(db, "settings"), {
         isOpen: document.getElementById("setIsOpen").checked,
@@ -794,14 +977,20 @@
         announcementText: document.getElementById("setAnnouncementText").value.trim(),
         flatOngkir: Number(document.getElementById("setFlatOngkir").value || 5000),
         minFreeOngkir: Number(document.getElementById("setMinFreeOngkir").value || 50000),
+        storeAddress: document.getElementById("setStoreAddress").value.trim(),
         storeLat: document.getElementById("setStoreLat").value.trim(),
         storeLng: document.getElementById("setStoreLng").value.trim(),
         bankName: document.getElementById("setBankName").value.trim(),
         bankAccount: document.getElementById("setBankAccount").value.trim(),
         bankHolder: document.getElementById("setBankHolder").value.trim(),
-        qrisImage: document.getElementById("setQrisImage").value.trim()
+        qrisImage: finalQris
       });
 
+      qrisUploadedPhotoBase64 = "";
+      document.getElementById("qrisImageFile").value = "";
+      document.getElementById("setQrisImage").value = finalQris;
+      syncQrisPreviewFromUrl();
+      renderStoreLocationPreview();
       alert("Pengaturan toko berhasil disimpan!");
     };
 
@@ -813,12 +1002,15 @@
       document.getElementById("setAnnouncementText").value = s.announcementText || "";
       document.getElementById("setFlatOngkir").value = s.flatOngkir ?? 5000;
       document.getElementById("setMinFreeOngkir").value = s.minFreeOngkir ?? 50000;
+      document.getElementById("setStoreAddress").value = s.storeAddress || "";
       document.getElementById("setStoreLat").value = s.storeLat || "";
       document.getElementById("setStoreLng").value = s.storeLng || "";
       document.getElementById("setBankName").value = s.bankName || "";
       document.getElementById("setBankAccount").value = s.bankAccount || "";
       document.getElementById("setBankHolder").value = s.bankHolder || "";
       document.getElementById("setQrisImage").value = s.qrisImage || "";
+      syncQrisPreviewFromUrl();
+      renderStoreLocationPreview();
     });
 
     onValue(ref(db, "orders"), (snap) => {
