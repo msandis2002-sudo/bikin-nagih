@@ -21,8 +21,8 @@
   <header class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow-md rounded-b-3xl space-y-3">
     <div class="flex items-center justify-between gap-2">
       <div>
-        <h1 class="font-extrabold text-base leading-tight">🛵 Kurir Bikin Nagih</h1>
-        <p class="text-[11px] text-emerald-50">Daftar Pengantaran & Status Pesanan</p>
+        <h1 class="font-extrabold text-base leading-tight">🛵 Kurir Bikin Nagih RENDE</h1>
+        <p class="text-[11px] text-emerald-50">Daftar Pengantaran, Konfirmasi WA & Status Pesanan</p>
       </div>
       <button type="button" onclick="testCourierSound()" class="bg-white/95 text-emerald-800 font-extrabold px-3 py-1.5 rounded-xl text-[11px] shadow-2xs shrink-0">
         <i class="fa-solid fa-bell mr-1"></i>Tes Suara
@@ -71,8 +71,35 @@
     const db = getDatabase(app);
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+    let ordersCache = {};
     let knownOrderKeys = null;
     let soundReady = false;
+
+    function normalizeCustomerWa(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      return digits;
+    }
+
+    window.contactCustomerViaWa = (orderKey) => {
+      const o = ordersCache[orderKey];
+      if (!o) {
+        alert("Data pesanan tidak ditemukan.");
+        return;
+      }
+      const waTarget = normalizeCustomerWa(o.customerPhone);
+      if (!waTarget) {
+        alert("Nomor WhatsApp pelanggan tidak valid atau kosong.");
+        return;
+      }
+
+      const nominalText = formatRp(o.grandTotal);
+      const message = `Assalamu'alaikum bu/pak saya kurir BIKIN NAGIH RENDE ingin mengkonfirmasi pesanan anda dengan nominal ${nominalText} mohon untuk tetap di rumah.Terima kasih`;
+      const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    };
 
     function playCourierAlertSound() {
       try {
@@ -117,7 +144,7 @@
       }
       updateCourierNotifUi();
       if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("Kurir Bikin Nagih", {
+        new Notification("Kurir Bikin Nagih RENDE", {
           body: "Notifikasi dan suara pengantaran sudah diizinkan."
         });
       }
@@ -168,17 +195,21 @@
             <div class="bg-slate-50 rounded-xl p-2 text-xs space-y-1 border">
               ${items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}${i.note && i.note !== '-' ? ` (${i.note})` : ''}</span><span class="font-bold">${formatRp(Number(i.price || 0) * Number(i.qty || 0))}</span></div>`).join("")}
               <div class="border-t pt-1 flex justify-between font-extrabold text-emerald-700">
-                <span>Tagihan (${o.paymentMethod})</span>
+                <span>Nominal (${o.paymentMethod})</span>
                 <span>${formatRp(o.grandTotal)}</span>
               </div>
             </div>
 
             <div class="flex flex-wrap gap-2 pt-1">
-              ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="bg-blue-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">Buka Maps</a>` : ''}
+              <button type="button" onclick="contactCustomerViaWa('${o.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>WA Pelanggan</span>
+              </button>
+              ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="bg-blue-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1"><i class="fa-solid fa-map-location-dot"></i>Buka Maps</a>` : ''}
               <button type="button" onclick="setCourierStatus('${o.id}', 'Diantar Kurir')" class="bg-amber-500 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs">
                 Mulai Antar
               </button>
-              <button type="button" onclick="setCourierStatus('${o.id}', 'Selesai')" class="bg-emerald-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">
+              <button type="button" onclick="setCourierStatus('${o.id}', 'Selesai')" class="bg-slate-900 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">
                 Selesai Diantar
               </button>
             </div>
@@ -189,6 +220,7 @@
 
     onValue(ref(db, "orders"), (snap) => {
       const val = snap.val() || {};
+      ordersCache = val;
       const keys = Object.keys(val);
 
       if (knownOrderKeys === null) {
@@ -199,7 +231,7 @@
           playCourierAlertSound();
           if ("Notification" in window && Notification.permission === "granted") {
             const latest = val[newKeys[newKeys.length - 1]];
-            new Notification("Tugas Antar Baru - Bikin Nagih", {
+            new Notification("Tugas Antar Baru - Bikin Nagih RENDE", {
               body: `${latest?.orderCode || "Order"} • ${latest?.address || ""}`
             });
           }
