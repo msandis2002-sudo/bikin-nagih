@@ -82,7 +82,7 @@
     <button onclick="switchAdminTab('settings')" id="tabBtn-settings" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border whitespace-nowrap">🛠️ Pengaturan</button>
   </div>
 
-  <!-- TAB 1: PESANAN (DIPISAH: TERBARU MASUK, LAGI DIPROSES, SELESAI) -->
+  <!-- TAB 1: PESANAN -->
   <section id="adminTab-orders" class="p-4 space-y-4">
     <div class="flex items-center justify-between">
       <h2 class="font-extrabold text-sm text-slate-900">📦 Manajemen Pesanan</h2>
@@ -135,7 +135,7 @@
     </div>
   </section>
 
-  <!-- TAB SETORAN FOTO KURIR (SIMPAN 7 HARI OTOMATIS RESET + PRATINJAU) -->
+  <!-- TAB SETORAN FOTO KURIR -->
   <section id="adminTab-deposits" class="hidden p-4 space-y-3">
     <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 shadow-2xs">
       <div class="flex items-center justify-between gap-2">
@@ -159,12 +159,12 @@
 
       <div>
         <label class="text-[11px] font-bold text-slate-700 block mb-1">Judul Promo *</label>
-        <input type="text" id="promoTitleInput" placeholder="Contoh: Diskon Makan Berdua" class="w-full px-3 py-2 text-xs border rounded-xl" />
+        <input type="text" id="promoTitleInput" placeholder="Contoh: Gratis Ongkir Beli Menu Spesial" class="w-full px-3 py-2 text-xs border rounded-xl" />
       </div>
 
       <div>
         <label class="text-[11px] font-extrabold text-orange-700 block mb-1">Jenis Promo (Bebas Ditulis Admin) *</label>
-        <input type="text" id="promoTypeCustomInput" placeholder="Tulis jenis promo bebas (misal: Promo Jumat Berkah, Voucher Spesial Rinda & Sandi)" class="w-full px-3 py-2 text-xs border border-orange-300 rounded-xl bg-orange-50/40 font-semibold" />
+        <input type="text" id="promoTypeCustomInput" placeholder="Contoh: Gratis Ongkir / Voucher Diskon Spesial" class="w-full px-3 py-2 text-xs border border-orange-300 rounded-xl bg-orange-50/40 font-semibold" />
       </div>
 
       <div>
@@ -199,7 +199,7 @@
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="text-[11px] font-bold text-slate-700 block mb-1">Minimal Belanja (Rp)</label>
-          <input type="number" id="promoMinOrderInput" placeholder="0" class="w-full px-2.5 py-2 text-xs border rounded-xl" />
+          <input type="number" id="promoMinOrderInput" placeholder="25000" class="w-full px-2.5 py-2 text-xs border rounded-xl" />
         </div>
         <div>
           <label class="text-[11px] font-bold text-slate-700 block mb-1">Target Area (jika per area)</label>
@@ -208,8 +208,30 @@
       </div>
 
       <div>
+        <label class="text-[11px] font-bold text-slate-700 block mb-1">Batas Pakai per Pembeli (Voucher Reguler)</label>
+        <input
+          type="number"
+          id="promoMaxUsesPerBuyerInput"
+          min="1"
+          value="1"
+          placeholder="Contoh: 1"
+          class="w-full px-3 py-2 text-xs border rounded-xl bg-white font-bold"
+        />
+        <span class="text-[10px] text-slate-500">Default: 1x pakai per pembeli (tidak berlaku untuk promo Gratis Ongkir).</span>
+      </div>
+
+      <!-- Syarat Item Tertentu (Khusus Gratis Ongkir / Promo Item Tertentu) -->
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2">
+        <label class="text-[11px] font-extrabold text-emerald-950 block">🍽️ Wajib Beli Item Tertentu (Wajib untuk Promo Gratis Ongkir)</label>
+        <div id="promoRequiredMenusBox" class="max-h-36 overflow-y-auto space-y-1 bg-white border border-emerald-100 rounded-xl p-2">
+          <p class="text-[11px] text-slate-400">Memuat daftar menu...</p>
+        </div>
+        <input type="text" id="promoRequiredMenuManualInput" placeholder="Atau ketik nama item wajib beli (pisahkan koma jika lebih dari 1)" class="w-full px-3 py-2 text-xs border rounded-xl bg-white" />
+      </div>
+
+      <div>
         <label class="text-[11px] font-bold text-slate-700 block mb-1">Catatan Syarat & Ketentuan Tambahan</label>
-        <input type="text" id="promoTermsInput" placeholder="Contoh: Berlaku selama persediaan masih ada" class="w-full px-3 py-2 text-xs border rounded-xl" />
+        <input type="text" id="promoTermsInput" placeholder="Contoh: Voucher reguler sesuai batas pakai per pembeli; Gratis ongkir wajib min. belanja & item tertentu" class="w-full px-3 py-2 text-xs border rounded-xl" />
       </div>
 
       <button type="button" onclick="savePromoBanner()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
@@ -426,7 +448,7 @@
     </div>
   </div>
 
-  <!-- Modal Pratinjau Bukti Transfer / QRIS / Setoran Foto Kurir -->
+  <!-- Modal Pratinjau Foto -->
   <div id="proofPreviewModal" onclick="closeProofPreviewModal()" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b pb-2">
@@ -485,7 +507,6 @@
       daySelect.appendChild(opt);
     }
 
-    // --- PIN LOGIN & GANTI PIN ADMIN ---
     function getAdminPin() {
       return localStorage.getItem(ADMIN_PIN_KEY) || "1234";
     }
@@ -536,7 +557,6 @@
       closeAdminPinModal();
     };
 
-    // --- FOTO & PRATINJAU ---
     function compressPhotoFile(file, maxWidth = 800, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -712,7 +732,6 @@
       document.getElementById("proofModalImg").src = "";
     };
 
-    // --- SUARA & NOTIFIKASI ---
     function playNotificationSound() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -795,7 +814,6 @@
       if (tab === "deposits") renderAdminDeposits();
     };
 
-    // --- SETORAN FOTO KURIR (OTOMATIS RESET SETELAH 7 HARI) ---
     async function cleanupExpiredDeposits(rawMap) {
       const now = Date.now();
       for (const [id, dep] of Object.entries(rawMap || {})) {
@@ -866,7 +884,6 @@
       }).join("");
     }
 
-    // --- PESANAN ADMIN ---
     function buildOrderCardHtml(o) {
       const items = Array.isArray(o.items) ? o.items : [];
       const isTransferQris = String(o.paymentMethod || "").includes("Transfer") || String(o.paymentMethod || "").includes("QRIS");
@@ -963,6 +980,25 @@
       await remove(ref(db, `orders/${orderId}`));
     };
 
+    function renderPromoMenuChecklist() {
+      const box = document.getElementById("promoRequiredMenusBox");
+      if (!box) return;
+      const entries = Object.entries(menusMap || {});
+      if (entries.length === 0) {
+        box.innerHTML = `<p class="text-[11px] text-slate-400">Belum ada menu tersedia. Anda bisa mengisi nama item di kolom bawah.</p>`;
+        return;
+      }
+      box.innerHTML = entries.map(([id, m]) => `
+        <label class="flex items-center justify-between gap-2 text-[11px] py-1 px-1.5 rounded-lg hover:bg-emerald-50 cursor-pointer">
+          <span class="flex items-center gap-2 font-semibold text-slate-800 truncate">
+            <input type="checkbox" class="promo-req-menu-cb accent-emerald-600 rounded" data-menu-id="${id}" data-menu-name="${(m.name || "").replace(/"/g, "&quot;")}" />
+            <span class="truncate">${m.name}</span>
+          </span>
+          <span class="text-[10px] text-slate-500 shrink-0">${formatRp(m.price)}</span>
+        </label>
+      `).join("");
+    }
+
     window.savePromoBanner = async () => {
       const title = document.getElementById("promoTitleInput").value.trim();
       const promoTypeLabel = document.getElementById("promoTypeCustomInput").value.trim();
@@ -975,10 +1011,28 @@
       const targetArea = document.getElementById("promoTargetAreaInput").value.trim();
       const termsText = document.getElementById("promoTermsInput").value.trim();
 
+      const checkedBoxes = Array.from(document.querySelectorAll(".promo-req-menu-cb:checked"));
+      const requiredMenuIds = checkedBoxes.map(cb => cb.getAttribute("data-menu-id")).filter(Boolean);
+      const checkedNames = checkedBoxes.map(cb => cb.getAttribute("data-menu-name")).filter(Boolean);
+      const manualNames = document.getElementById("promoRequiredMenuManualInput").value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+      const requiredMenuNames = Array.from(new Set([...checkedNames, ...manualNames]));
+
       if (!title || !promoTypeLabel) {
         alert("Judul promo dan jenis promo wajib diisi!");
         return;
       }
+
+      const isFreeOngkir = rewardType === "free_ongkir" || promoTypeLabel.toLowerCase().includes("gratis ongkir");
+      if (isFreeOngkir && requiredMenuNames.length === 0) {
+        alert("Untuk promo Gratis Ongkir, pilih atau tulis minimal 1 item menu tertentu yang wajib dibeli!");
+        return;
+      }
+
+      const rawMaxUses = Number(document.getElementById("promoMaxUsesPerBuyerInput")?.value || 1);
+      const maxUsesPerBuyer = isFreeOngkir ? 0 : Math.max(1, rawMaxUses);
 
       await set(push(ref(db, "promoBanners")), {
         title,
@@ -989,6 +1043,9 @@
         rewardValue,
         minOrder,
         targetArea,
+        maxUsesPerBuyer,
+        requiredMenuIds,
+        requiredMenuNames,
         termsText,
         createdAt: Date.now()
       });
@@ -1003,6 +1060,11 @@
       document.getElementById("promoRewardValueInput").value = "";
       document.getElementById("promoMinOrderInput").value = "";
       document.getElementById("promoTargetAreaInput").value = "";
+      if (document.getElementById("promoMaxUsesPerBuyerInput")) {
+        document.getElementById("promoMaxUsesPerBuyerInput").value = "1";
+      }
+      document.getElementById("promoRequiredMenuManualInput").value = "";
+      document.querySelectorAll(".promo-req-menu-cb").forEach(cb => { cb.checked = false; });
       document.getElementById("promoTermsInput").value = "";
       alert("Promo berhasil disimpan dan muncul ke pembeli!");
     };
@@ -1018,19 +1080,24 @@
         el.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">Belum ada promo banner.</p>`;
         return;
       }
-      el.innerHTML = entries.map(([id, b]) => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${b.image ? `<img src="${b.image}" alt="${b.title}" class="w-14 h-14 rounded-xl object-cover border shrink-0 bg-slate-100" />` : ""}
-            <div class="min-w-0">
-              <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${b.promoTypeLabel || b.rewardType}</span>
-              <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${b.title}</div>
-              <div class="text-[11px] text-slate-500 truncate">${b.description || ''}</div>
+      el.innerHTML = entries.map(([id, b]) => {
+        const isFree = b.rewardType === "free_ongkir" || String(b.promoTypeLabel || b.title || "").toLowerCase().includes("gratis ongkir");
+        const reqItems = Array.isArray(b.requiredMenuNames) ? b.requiredMenuNames.join(", ") : "";
+        const quotaInfo = !isFree ? ` • Maks. ${Number(b.maxUsesPerBuyer || 1)}x/pembeli` : "";
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${b.image ? `<img src="${b.image}" alt="${b.title}" class="w-14 h-14 rounded-xl object-cover border shrink-0 bg-slate-100" />` : ""}
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${b.promoTypeLabel || b.rewardType}</span>
+                <div class="font-extrabold text-xs text-slate-900 mt-1 truncate">${b.title}</div>
+                <div class="text-[11px] text-slate-500 truncate">Min. ${formatRp(b.minOrder || 0)}${quotaInfo}${reqItems ? ` • Item: ${reqItems}` : ""}</div>
+              </div>
             </div>
+            <button type="button" onclick="deletePromoBanner('${id}')" class="bg-red-100 text-red-700 font-bold px-2.5 py-1.5 rounded-xl text-xs shrink-0">Hapus</button>
           </div>
-          <button type="button" onclick="deletePromoBanner('${id}')" class="bg-red-100 text-red-700 font-bold px-2.5 py-1.5 rounded-xl text-xs shrink-0">Hapus</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     window.addMenuItem = async () => {
@@ -1245,6 +1312,7 @@
     onValue(ref(db, "menus"), (snap) => {
       menusMap = snap.val() || {};
       renderAdminMenus();
+      renderPromoMenuChecklist();
     });
 
     onValue(ref(db, "ratings"), (snap) => {
