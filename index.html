@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bikin Nagih - Pesan Antar Kuliner</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css)" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)');
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #f8fafc;
@@ -148,7 +148,7 @@
           </div>
         </div>
 
-        <div id="promoSideScrollTrack" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+        <div id="promoSideScrollTrack" class="relative flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
           <p class="text-[11px] text-slate-400">Memuat promo...</p>
         </div>
 
@@ -166,7 +166,7 @@
       </section>
     </div>
 
-    <!-- HALAMAN 2 (ANTARA PILIH PRODUK & CHECKOUT): PILIH OPSI PRODUK & DOUBLE ORDER -->
+    <!-- HALAMAN 2: PILIH OPSI PRODUK & DOUBLE ORDER -->
     <section id="view-options" class="hidden space-y-3.5">
       <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -458,13 +458,13 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js)";
+    import { getDatabase, ref, onValue, push, set } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js)";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxxXHVBAIw0UkhEoeeW-9aJRUaF1W5tgY",
       authDomain: "bikinnagih-cb454.firebaseapp.com",
-      databaseURL: "https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app",
+      databaseURL: "[https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app](https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app)",
       projectId: "bikinnagih-cb454",
       storageBucket: "bikinnagih-cb454.firebasestorage.app",
       messagingSenderId: "880059329556",
@@ -1046,7 +1046,7 @@
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           buyerCoords = { lat, lng };
-          const mapsUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+          const mapsUrl = `[https://www.google.com/maps?q=$](https://www.google.com/maps?q=$){lat.toFixed(6)},${lng.toFixed(6)}`;
           const inputEl = document.getElementById("buyerMapsLinkInput");
           if (inputEl) inputEl.value = mapsUrl;
           renderBuyerGpsSummary();
@@ -1145,14 +1145,21 @@
       `).join("");
     }
 
-    window.scrollToPromoIndex = (idx) => {
+    // Perbaikan: Geser hanya kontainer promo secara horizontal (scrollTo) tanpa memicu vertical scroll halaman/daftar produk
+    function slidePromoTrackHorizontal(idx) {
       if (!promoEntriesList.length) return;
       promoAutoIndex = (idx + promoEntriesList.length) % promoEntriesList.length;
+      const track = document.getElementById("promoSideScrollTrack");
       const cardEl = document.getElementById(`promoSideCard-${promoAutoIndex}`);
-      if (cardEl) {
-        cardEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      if (track && cardEl) {
+        const targetLeft = cardEl.offsetLeft - track.offsetLeft;
+        track.scrollTo({ left: targetLeft, behavior: "smooth" });
       }
       renderPromoDots();
+    }
+
+    window.scrollToPromoIndex = (idx) => {
+      slidePromoTrackHorizontal(idx);
     };
 
     function startPromoAutoSlide() {
@@ -1163,12 +1170,7 @@
       if (promoEntriesList.length > 1) {
         promoAutoTimer = setInterval(() => {
           if (currentView === "shop") {
-            promoAutoIndex = (promoAutoIndex + 1) % promoEntriesList.length;
-            const cardEl = document.getElementById(`promoSideCard-${promoAutoIndex}`);
-            if (cardEl) {
-              cardEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
-            }
-            renderPromoDots();
+            slidePromoTrackHorizontal(promoAutoIndex + 1);
           }
         }, 4500);
       }
@@ -1176,13 +1178,13 @@
 
     window.nextPromoSlide = () => {
       if (!promoEntriesList.length) return;
-      scrollToPromoIndex(promoAutoIndex + 1);
+      slidePromoTrackHorizontal(promoAutoIndex + 1);
       startPromoAutoSlide();
     };
 
     window.prevPromoSlide = () => {
       if (!promoEntriesList.length) return;
-      scrollToPromoIndex(promoAutoIndex - 1);
+      slidePromoTrackHorizontal(promoAutoIndex - 1);
       startPromoAutoSlide();
     };
 
@@ -1210,7 +1212,7 @@
           `Min. belanja ${formatRp(b.minOrder || 0)}`,
           isFree
             ? `Wajib beli: ${reqItems || "item tertentu"}`
-            : `Maks. pakai ${maxUses}x / pembeli`,
+            : `${reqItems ? `Wajib beli: ${reqItems} • ` : ""}Maks. pakai ${maxUses}x / pembeli`,
           b.targetArea ? `Area: ${b.targetArea}` : "",
           b.termsText ? b.termsText : ""
         ].filter(Boolean);
@@ -1241,6 +1243,7 @@
       }).join("");
 
       promoAutoIndex = 0;
+      track.scrollLeft = 0;
       renderPromoDots();
       startPromoAutoSlide();
     }
@@ -1273,6 +1276,16 @@
       const typeStr = String(promo.rewardType || "").toLowerCase();
       const labelStr = String(promo.promoTypeLabel || promo.title || "").toLowerCase();
       return typeStr === "free_ongkir" || labelStr.includes("gratis ongkir");
+    }
+
+    function hasRequiredItemConstraint(promo) {
+      const requiredIds = Array.isArray(promo?.requiredMenuIds)
+        ? promo.requiredMenuIds.map(String).filter(Boolean)
+        : [];
+      const requiredNames = Array.isArray(promo?.requiredMenuNames)
+        ? promo.requiredMenuNames.map((n) => String(n).trim().toLowerCase()).filter(Boolean)
+        : [];
+      return requiredIds.length > 0 || requiredNames.length > 0;
     }
 
     function checkCartHasRequiredItems(promo, cartItems = []) {
@@ -1364,7 +1377,9 @@
     }
 
     function evaluatePromo(promo, buyerPhone, subtotal, cartItems) {
-      if (!promo) return { eligible: false, reason: "" };
+      if (!promo || promo.isActive === false) {
+        return { eligible: false, reason: "Promo sudah tidak aktif." };
+      }
 
       const minOrder = Number(promo.minOrder || 0);
       if (subtotal < minOrder) {
@@ -1374,7 +1389,7 @@
         };
       }
 
-      if (isFreeOngkirPromo(promo)) {
+      if (hasRequiredItemConstraint(promo)) {
         const hasItem = checkCartHasRequiredItems(promo, cartItems);
         const reqLabel = Array.isArray(promo.requiredMenuNames) && promo.requiredMenuNames.length > 0
           ? promo.requiredMenuNames.join(", ")
@@ -1382,13 +1397,16 @@
         if (!hasItem) {
           return {
             eligible: false,
-            reason: `Promo gratis ongkir wajib minimal belanja ${formatRp(minOrder)} & membeli item: ${reqLabel}.`
+            reason: `Promo wajib minimal belanja ${formatRp(minOrder)} & membeli item: ${reqLabel}.`
           };
         }
+      }
+
+      if (isFreeOngkirPromo(promo)) {
         return {
           eligible: true,
           isFreeOngkirException: true,
-          reason: `Promo gratis ongkir aktif (minimal belanja & item ${reqLabel} terpenuhi).`
+          reason: "Promo gratis ongkir aktif & syarat terpenuhi."
         };
       }
 
@@ -1420,7 +1438,7 @@
       const subtotal = getCartSubtotal();
       const baseOngkir = getBaseOngkir();
       const buyerPhone = document.getElementById("buyerPhoneInput")?.value || "";
-      const rawPromo = selectedPromoId && promoBannersMap[selectedPromoId]
+      const rawPromo = selectedPromoId && promoBannersMap[selectedPromoId] && promoBannersMap[selectedPromoId].isActive !== false
         ? { id: selectedPromoId, ...promoBannersMap[selectedPromoId] }
         : null;
 
@@ -1485,7 +1503,11 @@
       const selectEl = document.getElementById("promoSelectInput");
       if (!selectEl) return;
 
-      const entries = Object.entries(promoBannersMap || {});
+      const entries = Object.entries(promoBannersMap || {}).filter(([, b]) => b && b.isActive !== false);
+      if (selectedPromoId && (!promoBannersMap[selectedPromoId] || promoBannersMap[selectedPromoId].isActive === false)) {
+        selectedPromoId = "";
+      }
+
       selectEl.innerHTML = `<option value="">-- Tidak memakai promo --</option>` + entries.map(([id, b]) => {
         const label = b.promoTypeLabel || b.title || "Promo";
         const minText = Number(b.minOrder || 0) > 0 ? ` (Min. ${formatRp(b.minOrder)})` : "";
@@ -1523,7 +1545,7 @@
     };
 
     function renderPromos() {
-      promoEntriesList = Object.entries(promoBannersMap || {});
+      promoEntriesList = Object.entries(promoBannersMap || {}).filter(([, b]) => b && b.isActive !== false);
       renderSideScrollPromos();
       renderPromoDropdown();
       refreshPromoSelectionUi();
@@ -1863,7 +1885,7 @@ Pembayaran: ${paymentMethod}`;
       document.getElementById("thankYouOrderDesc").textContent =
         `Terima kasih ${customerName}! Pesanan ${orderCode} sebesar ${formatRp(calc.grandTotal)} sudah masuk.`;
       document.getElementById("thankYouWaLink").href =
-        `https://wa.me/${storeWa}?text=${encodeURIComponent(waMsg)}`;
+        `[https://wa.me/$](https://wa.me/$){storeWa}?text=${encodeURIComponent(waMsg)}`;
       document.getElementById("thankYouOrderModal")?.classList.remove("hidden");
     };
 
