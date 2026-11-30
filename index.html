@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bikin Nagih - Pesan Antar Kuliner</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <link href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css)" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <style>
-    @import url('[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #f8fafc;
@@ -458,13 +458,13 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js)";
-    import { getDatabase, ref, onValue, push, set } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js)";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxxXHVBAIw0UkhEoeeW-9aJRUaF1W5tgY",
       authDomain: "bikinnagih-cb454.firebaseapp.com",
-      databaseURL: "[https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app](https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app)",
+      databaseURL: "https://bikinnagih-cb454-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "bikinnagih-cb454",
       storageBucket: "bikinnagih-cb454.firebasestorage.app",
       messagingSenderId: "880059329556",
@@ -1046,7 +1046,7 @@
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           buyerCoords = { lat, lng };
-          const mapsUrl = `[https://www.google.com/maps?q=$](https://www.google.com/maps?q=$){lat.toFixed(6)},${lng.toFixed(6)}`;
+          const mapsUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
           const inputEl = document.getElementById("buyerMapsLinkInput");
           if (inputEl) inputEl.value = mapsUrl;
           renderBuyerGpsSummary();
@@ -1145,7 +1145,7 @@
       `).join("");
     }
 
-    // Perbaikan: Geser hanya kontainer promo secara horizontal (scrollTo) tanpa memicu vertical scroll halaman/daftar produk
+    // Geser hanya kontainer promo secara horizontal (scrollTo) agar daftar produk di bawah tidak ikut scroll otomatis
     function slidePromoTrackHorizontal(idx) {
       if (!promoEntriesList.length) return;
       promoAutoIndex = (idx + promoEntriesList.length) % promoEntriesList.length;
@@ -1885,7 +1885,7 @@ Pembayaran: ${paymentMethod}`;
       document.getElementById("thankYouOrderDesc").textContent =
         `Terima kasih ${customerName}! Pesanan ${orderCode} sebesar ${formatRp(calc.grandTotal)} sudah masuk.`;
       document.getElementById("thankYouWaLink").href =
-        `[https://wa.me/$](https://wa.me/$){storeWa}?text=${encodeURIComponent(waMsg)}`;
+        `https://wa.me/${storeWa}?text=${encodeURIComponent(waMsg)}`;
       document.getElementById("thankYouOrderModal")?.classList.remove("hidden");
     };
 
