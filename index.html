@@ -105,18 +105,21 @@
       <div id="announcementDots" class="flex items-center gap-1 shrink-0"></div>
     </div>
 
-    <!-- Navigasi Utama Terpisah: Menu | Checkout | Riwayat -->
-    <div class="grid grid-cols-3 gap-1.5 bg-black/15 p-1 rounded-2xl">
-      <button type="button" onclick="switchMainView('shop')" id="mainNav-shop" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-white text-orange-700 shadow-2xs flex items-center justify-center gap-1">
-        🍽️ Menu & Promo
+    <!-- Navigasi Utama -->
+    <div class="grid grid-cols-4 gap-1 bg-black/15 p-1 rounded-2xl">
+      <button type="button" onclick="switchMainView('shop')" id="mainNav-shop" class="py-2 px-1.5 rounded-xl text-[10px] font-extrabold bg-white text-orange-700 shadow-2xs flex items-center justify-center gap-1">
+        🍽️ Menu
       </button>
-      <button type="button" onclick="switchMainView('checkout')" id="mainNav-checkout" class="py-2 px-2 rounded-xl text-[11px] font-bold text-white/90 flex items-center justify-center gap-1">
-        <span>🧾 Checkout</span>
-        <span id="navCartCountBadge" class="bg-slate-900/40 text-white px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+      <button type="button" onclick="switchMainView('options')" id="mainNav-options" class="py-2 px-1.5 rounded-xl text-[10px] font-bold text-white/90 flex items-center justify-center gap-1">
+        🎛️ Opsi
       </button>
-      <button type="button" onclick="switchMainView('history')" id="mainNav-history" class="py-2 px-2 rounded-xl text-[11px] font-bold text-white/90 flex items-center justify-center gap-1">
+      <button type="button" onclick="switchMainView('checkout')" id="mainNav-checkout" class="py-2 px-1.5 rounded-xl text-[10px] font-bold text-white/90 flex items-center justify-center gap-1">
+        <span>🧾 Bayar</span>
+        <span id="navCartCountBadge" class="bg-slate-900/40 text-white px-1.5 py-0.2 rounded-full text-[9px]">0</span>
+      </button>
+      <button type="button" onclick="switchMainView('history')" id="mainNav-history" class="py-2 px-1.5 rounded-xl text-[10px] font-bold text-white/90 flex items-center justify-center gap-1">
         <span>📜 Riwayat</span>
-        <span id="navHistoryCountBadge" class="bg-slate-900/40 text-white px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        <span id="navHistoryCountBadge" class="bg-slate-900/40 text-white px-1.5 py-0.2 rounded-full text-[9px]">0</span>
       </button>
     </div>
 
@@ -130,7 +133,7 @@
   </header>
 
   <main class="p-4 space-y-4">
-    <!-- HALAMAN 1: MENU & BANNER PROMOSI GAYA SHOPEE (FULL GAMBAR + S&K + DESKRIPSI + PAKAI) -->
+    <!-- HALAMAN 1: PILIH PRODUK / MENU & BANNER PROMOSI -->
     <div id="view-shop" class="space-y-4">
       <section class="space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -145,7 +148,6 @@
           </div>
         </div>
 
-        <!-- Track Banner Menyamping (Bisa Swipe Manual & Auto-Slide) -->
         <div id="promoSideScrollTrack" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
           <p class="text-[11px] text-slate-400">Memuat promo...</p>
         </div>
@@ -155,7 +157,7 @@
 
       <section class="space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-xs text-slate-900">🍽️ Daftar Menu</h2>
+          <h2 class="font-extrabold text-xs text-slate-900">🍽️ Pilih Produk / Menu</h2>
           <span id="menuCountBadge" class="text-[10px] font-bold text-slate-500">0 Menu</span>
         </div>
         <div id="buyerMenusContainer" class="space-y-2.5">
@@ -164,9 +166,71 @@
       </section>
     </div>
 
-    <!-- HALAMAN 2: CHECKOUT PESANAN (DIPISAH KE 3 SUB-HALAMAN / STEP) -->
+    <!-- HALAMAN 2 (ANTARA PILIH PRODUK & CHECKOUT): PILIH OPSI PRODUK & DOUBLE ORDER -->
+    <section id="view-options" class="hidden space-y-3.5">
+      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-900">🎛️ Halaman Pilihan Opsi Produk</h2>
+            <p class="text-[10px] text-slate-500">Atur opsi produk (bisa tambah produk sama / double order)</p>
+          </div>
+          <button type="button" onclick="switchMainView('shop')" class="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">
+            ← Pilih Menu
+          </button>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Produk yang Sedang Diatur Opsinya</label>
+          <select id="optionTargetMenuSelect" onchange="selectMenuForOptionEditor(this.value)" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 font-extrabold text-slate-900"></select>
+        </div>
+
+        <div id="activeOptionMenuHeader" class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div id="activeOptionMenuName" class="font-extrabold text-xs text-slate-900">-</div>
+            <div id="activeOptionMenuMeta" class="text-[10px] text-slate-600">-</div>
+          </div>
+          <div id="activeOptionItemPreviewPrice" class="font-extrabold text-xs text-orange-600">Rp 0</div>
+        </div>
+
+        <div id="dynamicOptionGroupsContainer" class="space-y-3"></div>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="optionItemNoteInput" placeholder="Contoh: Jangan terlalu asin / pisah kuah..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl" />
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+          <span class="text-xs font-bold text-slate-800">Jumlah Porsi (Varian Opsi Ini)</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeOptionDraftQty(-1)" class="w-7 h-7 rounded-lg bg-slate-200 font-extrabold text-xs">-</button>
+            <span id="optionDraftQtyLabel" class="font-extrabold text-xs px-1">1</span>
+            <button type="button" onclick="changeOptionDraftQty(1)" class="w-7 h-7 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="addConfiguredItemToCart()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">
+          + Masukkan Item ke Daftar Pesanan (Bisa Double Order)
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <h3 class="font-extrabold text-xs text-slate-900">🛒 Item Terpilih di Pesanan</h3>
+          <span id="optionsCartCountText" class="text-[10px] font-extrabold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full">0 Item</span>
+        </div>
+
+        <div id="optionsCartItemsList" class="space-y-2 text-xs">
+          <p class="text-slate-400 text-center py-3">Belum ada item ditambahkan.</p>
+        </div>
+
+        <button type="button" onclick="proceedFromOptionsToCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3 rounded-xl text-xs shadow">
+          Lanjut ke Halaman Checkout →
+        </button>
+      </div>
+    </section>
+
+    <!-- HALAMAN 3: CHECKOUT PESANAN -->
     <section id="view-checkout" class="hidden space-y-3">
-      <!-- Bar Langkah Halaman Checkout -->
       <div class="bg-white border border-slate-200 rounded-2xl p-2 grid grid-cols-3 gap-1.5 shadow-2xs">
         <button type="button" onclick="switchCheckoutStep(1)" id="checkoutStepBtn-1" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white">
           1. Data & GPS
@@ -179,15 +243,14 @@
         </button>
       </div>
 
-      <!-- SUB-HALAMAN CHECKOUT 1: LENGKAPI DATA & MENU GPS LOKASI SAAT INI OTOMATIS -->
       <div id="checkoutStep-1" class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
             <h2 class="font-extrabold text-sm text-slate-900">📍 Halaman 1: Data Penerima & GPS</h2>
             <p class="text-[10px] text-slate-500">Titik lokasi GPS otomatis terisi dari lokasi saat ini</p>
           </div>
-          <button type="button" onclick="switchMainView('shop')" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-xl">
-            + Menu
+          <button type="button" onclick="switchMainView('options')" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-xl">
+            ← Ubah Opsi
           </button>
         </div>
 
@@ -209,7 +272,6 @@
             <textarea id="buyerAddressInput" rows="2" placeholder="Contoh: Jl. Raya Rende, dekat warung/gang..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white focus:outline-none focus:border-orange-500"></textarea>
           </div>
 
-          <!-- Menu GPS: Otomatis Pakai Titik Lokasi Saat Ini -->
           <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-extrabold text-blue-950">🛰️ Titik Lokasi GPS Saat Ini (Otomatis)</span>
@@ -232,7 +294,6 @@
         </button>
       </div>
 
-      <!-- SUB-HALAMAN CHECKOUT 2: KLAIM PROMO & METODE PEMBAYARAN (WAJIB UNGGAH BUKTI TRANSFER/QRIS + PRATINJAU QRIS PERUSAHAAN) -->
       <div id="checkoutStep-2" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
@@ -244,7 +305,6 @@
           </button>
         </div>
 
-        <!-- Klaim Promo Voucher / Gratis Ongkir -->
         <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 space-y-2">
           <label class="text-[11px] font-extrabold text-orange-950 block">🎟️ Pilih & Klaim Promo</label>
           <div class="flex gap-1.5">
@@ -260,7 +320,6 @@
           </p>
         </div>
 
-        <!-- Banner Pratinjau QRIS Admin yang Bisa Dipratinjau Pembeli -->
         <div id="qrisQuickPreviewBanner" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <img id="qrisQuickThumbImg" src="" alt="Pratinjau QRIS Admin" onclick="openQrisPreviewModal()" class="w-12 h-12 rounded-xl object-contain border bg-white p-0.5 shrink-0 cursor-pointer" />
@@ -274,7 +333,6 @@
           </button>
         </div>
 
-        <!-- Metode Pembayaran -->
         <div class="space-y-2">
           <label class="text-[11px] font-bold text-slate-700 block">Metode Pembayaran *</label>
           <select id="paymentMethodInput" onchange="togglePaymentProofBox()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-bold">
@@ -286,7 +344,6 @@
           <div id="paymentInfoCard" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5 text-[11px]">
             <div id="bankDetailText" class="font-bold text-slate-800"></div>
 
-            <!-- Pratinjau QRIS Perusahaan yang Ditambahkan Admin -->
             <div id="storeQrisBox" class="hidden bg-white border border-slate-200 rounded-2xl p-2.5 space-y-2 text-center">
               <div class="flex items-center justify-between">
                 <span class="text-[10px] font-extrabold text-emerald-800">QRIS Perusahaan</span>
@@ -303,7 +360,6 @@
               />
             </div>
 
-            <!-- Wajib Unggah Bukti Transfer / QRIS -->
             <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
               <label class="font-extrabold text-amber-950 block">
                 <span id="paymentProofRequiredLabel">Wajib Unggah Bukti Pembayaran *</span>
@@ -325,7 +381,6 @@
         </div>
       </div>
 
-      <!-- SUB-HALAMAN CHECKOUT 3: RINGKASAN & BUAT PESANAN (TERPISAH) -->
       <div id="checkoutStep-3" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
@@ -339,9 +394,8 @@
 
         <div id="finalOrderReviewBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-xs"></div>
 
-        <!-- Ringkasan Pembayaran -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-xs">
-          <div class="flex justify-between"><span>Subtotal Menu</span><span id="summarySubtotal" class="font-bold">Rp 0</span></div>
+          <div class="flex justify-between"><span>Subtotal Menu & Opsi</span><span id="summarySubtotal" class="font-bold">Rp 0</span></div>
           <div class="flex justify-between"><span>Ongkos Kirim</span><span id="summaryOngkir" class="font-bold">Rp 0</span></div>
           <div class="flex justify-between text-emerald-700"><span>Potongan Promo</span><span id="summaryDiscount" class="font-extrabold">- Rp 0</span></div>
           <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm font-extrabold text-orange-600">
@@ -356,7 +410,7 @@
       </div>
     </section>
 
-    <!-- HALAMAN 3: RIWAYAT PESANAN PEMBELI (TERPISAH) -->
+    <!-- HALAMAN 4: RIWAYAT PESANAN PEMBELI -->
     <section id="view-history" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
       <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div>
@@ -370,7 +424,6 @@
         <p class="text-center text-xs text-slate-400 py-4">Belum ada riwayat pesanan.</p>
       </div>
 
-      <!-- Form Rating Pesanan Terakhir -->
       <div id="buyerRatingBox" class="hidden border-t border-slate-100 pt-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-extrabold text-slate-800">⭐ Beri Rating Pesanan</span>
@@ -399,8 +452,8 @@
       <div id="floatingCartMeta" class="text-[10px] font-bold text-amber-300">0 item • Subtotal Rp 0</div>
       <div id="floatingCartTotal" class="text-xs font-extrabold">Total: Rp 0</div>
     </div>
-    <button type="button" onclick="switchMainView('checkout'); switchCheckoutStep(1);" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shrink-0">
-      Ke Checkout →
+    <button type="button" onclick="switchMainView('options')" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shrink-0">
+      Opsi & Checkout →
     </button>
   </div>
 
@@ -439,6 +492,17 @@
     let paymentProofBase64 = "";
     let buyerCoords = null;
     let autoGpsRequested = false;
+
+    let activeOptionMenuId = "";
+    let draftMultiSelections = {
+      topings: [],
+      spicinessLevels: [],
+      brothOptions: [],
+      sweetnessLevels: [],
+      otherOptions: []
+    };
+    let draftSingleIceHotId = "";
+    let draftOptionQty = 1;
 
     let announcementSlides = [];
     let announcementIndex = 0;
@@ -500,30 +564,363 @@
 
     window.switchMainView = (viewName) => {
       currentView = viewName;
-      ["shop", "checkout", "history"].forEach((v) => {
+      ["shop", "options", "checkout", "history"].forEach((v) => {
         document.getElementById("view-" + v)?.classList.toggle("hidden", v !== viewName);
         const btn = document.getElementById("mainNav-" + v);
         if (btn) {
           btn.className = v === viewName
-            ? "py-2 px-2 rounded-xl text-[11px] font-extrabold bg-white text-orange-700 shadow-2xs flex items-center justify-center gap-1"
-            : "py-2 px-2 rounded-xl text-[11px] font-bold text-white/90 flex items-center justify-center gap-1";
+            ? "py-2 px-1.5 rounded-xl text-[10px] font-extrabold bg-white text-orange-700 shadow-2xs flex items-center justify-center gap-1"
+            : "py-2 px-1.5 rounded-xl text-[10px] font-bold text-white/90 flex items-center justify-center gap-1";
         }
       });
 
       document.getElementById("categoryFilterBar")?.classList.toggle("hidden", viewName !== "shop");
-      if (viewName === "checkout") {
+
+      if (viewName === "options") {
+        renderOptionEditorPage();
+      } else if (viewName === "checkout") {
         renderCheckoutStep(currentCheckoutStep);
         if (!buyerCoords && !autoGpsRequested) {
           autoGpsRequested = true;
           useCurrentBuyerGpsLocation(false);
         }
-      }
-      if (viewName === "history") {
+      } else if (viewName === "history") {
         renderBuyerHistory();
       }
       renderSummary();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
+    window.openProductOptionsPage = (menuId) => {
+      if (!menusMap[menuId] || menusMap[menuId].available === false) return;
+      activeOptionMenuId = menuId;
+      resetOptionSelectionsForMenu(menuId);
+      switchMainView("options");
+    };
+
+    function resetOptionSelectionsForMenu(menuId) {
+      const m = menusMap[menuId] || {};
+      draftMultiSelections = {
+        topings: [],
+        spicinessLevels: [],
+        brothOptions: [],
+        sweetnessLevels: [],
+        otherOptions: []
+      };
+      const iceHotList = Array.isArray(m.iceHotOptions) ? m.iceHotOptions : [];
+      draftSingleIceHotId = iceHotList[0]?.id || "";
+      draftOptionQty = 1;
+      const noteInput = document.getElementById("optionItemNoteInput");
+      if (noteInput) noteInput.value = "";
+    }
+
+    window.selectMenuForOptionEditor = (menuId) => {
+      if (!menuId || !menusMap[menuId]) return;
+      activeOptionMenuId = menuId;
+      resetOptionSelectionsForMenu(menuId);
+      renderOptionEditorPage();
+    };
+
+    function getConfiguredUnitPrice(menu) {
+      if (!menu) return 0;
+      let unit = Number(menu.price || 0);
+      const cat = menu.category || "Makanan";
+      const isMakanan = cat === "Makanan";
+      const isMinuman = cat === "Minuman";
+      const supportsSweetness = cat === "Minuman" || cat === "Cemilan";
+
+      const sumMulti = (listKey, allowCategory = true) => {
+        if (!allowCategory) return;
+        const defs = Array.isArray(menu[listKey]) ? menu[listKey] : [];
+        const chosenIds = draftMultiSelections[listKey] || [];
+        chosenIds.forEach((optId) => {
+          const found = defs.find(d => String(d.id) === String(optId));
+          if (found) unit += Number(found.price || 0);
+        });
+      };
+
+      sumMulti("topings", true);
+      sumMulti("spicinessLevels", isMakanan);
+      sumMulti("brothOptions", isMakanan);
+      sumMulti("sweetnessLevels", supportsSweetness);
+      sumMulti("otherOptions", true);
+
+      if (isMinuman && draftSingleIceHotId) {
+        const tempDefs = Array.isArray(menu.iceHotOptions) ? menu.iceHotOptions : [];
+        const foundTemp = tempDefs.find(d => String(d.id) === String(draftSingleIceHotId));
+        if (foundTemp) unit += Number(foundTemp.price || 0);
+      }
+
+      return unit;
+    }
+
+    window.toggleMultiOptionSelection = (groupKey, optId) => {
+      const arr = draftMultiSelections[groupKey] || [];
+      const idx = arr.indexOf(optId);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+      } else {
+        arr.push(optId);
+      }
+      draftMultiSelections[groupKey] = arr;
+      updateOptionDraftPriceLabel();
+    };
+
+    window.selectSingleIceHotOption = (optId) => {
+      draftSingleIceHotId = optId;
+      updateOptionDraftPriceLabel();
+    };
+
+    window.changeOptionDraftQty = (delta) => {
+      draftOptionQty = Math.max(1, draftOptionQty + delta);
+      document.getElementById("optionDraftQtyLabel").textContent = String(draftOptionQty);
+      updateOptionDraftPriceLabel();
+    };
+
+    function updateOptionDraftPriceLabel() {
+      const m = menusMap[activeOptionMenuId];
+      if (!m) return;
+      const unitPrice = getConfiguredUnitPrice(m);
+      document.getElementById("activeOptionItemPreviewPrice").textContent = formatRp(unitPrice * draftOptionQty);
+    }
+
+    function renderOptionEditorPage() {
+      const availableEntries = Object.entries(menusMap || {}).filter(([, m]) => m && m.available !== false);
+      const selectEl = document.getElementById("optionTargetMenuSelect");
+
+      if (!availableEntries.length) {
+        document.getElementById("dynamicOptionGroupsContainer").innerHTML =
+          `<p class="text-xs text-slate-400 text-center py-4">Belum ada produk tersedia.</p>`;
+        renderOptionsCartList();
+        return;
+      }
+
+      if (!activeOptionMenuId || !menusMap[activeOptionMenuId] || menusMap[activeOptionMenuId].available === false) {
+        activeOptionMenuId = availableEntries[0][0];
+        resetOptionSelectionsForMenu(activeOptionMenuId);
+      }
+
+      selectEl.innerHTML = availableEntries.map(([id, m]) =>
+        `<option value="${id}" ${id === activeOptionMenuId ? "selected" : ""}>${m.name} (${m.category || "Makanan"}) - ${formatRp(m.price)}</option>`
+      ).join("");
+
+      const m = menusMap[activeOptionMenuId];
+      const cat = m.category || "Makanan";
+      const isMakanan = cat === "Makanan";
+      const isMinuman = cat === "Minuman";
+      const supportsSweetness = cat === "Minuman" || cat === "Cemilan";
+
+      document.getElementById("activeOptionMenuName").textContent = m.name;
+      document.getElementById("activeOptionMenuMeta").textContent = `Kategori: ${cat} • Harga dasar ${formatRp(m.price)}`;
+      document.getElementById("optionDraftQtyLabel").textContent = String(draftOptionQty);
+
+      const groupsHtml = [];
+
+      const buildMultiGroup = (groupKey, title, badgeText, defs) => {
+        if (!Array.isArray(defs) || defs.length === 0) return;
+        const selectedArr = draftMultiSelections[groupKey] || [];
+        groupsHtml.push(`
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">${title}</span>
+              <span class="text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">${badgeText}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${defs.map((opt) => {
+                const checked = selectedArr.includes(opt.id);
+                return `
+                  <label class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-800 cursor-pointer">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleMultiOptionSelection('${groupKey}', '${opt.id}')" class="rounded text-orange-600" />
+                    <span>${opt.name}${Number(opt.price || 0) > 0 ? ` (+${formatRp(opt.price)})` : ""}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `);
+      };
+
+      buildMultiGroup("topings", "🧀 Toping", "Bisa pilih beberapa", m.topings);
+
+      if (isMakanan) {
+        buildMultiGroup("spicinessLevels", "🌶️ Level Kepedasan", "Bisa pilih beberapa", m.spicinessLevels);
+        buildMultiGroup("brothOptions", "🍲 Pilihan Kuah", "Bisa pilih beberapa", m.brothOptions);
+      }
+
+      if (supportsSweetness) {
+        buildMultiGroup("sweetnessLevels", "🍯 Tingkat Kemanisan", "Bisa pilih beberapa", m.sweetnessLevels);
+      }
+
+      if (isMinuman) {
+        const tempDefs = Array.isArray(m.iceHotOptions) ? m.iceHotOptions : [];
+        if (tempDefs.length > 0) {
+          groupsHtml.push(`
+            <div class="bg-cyan-50/70 border border-cyan-200 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-cyan-950">🧊🔥 Pilihan Ice / Panas</span>
+                <span class="text-[10px] font-extrabold bg-cyan-600 text-white px-2 py-0.5 rounded-full">Pilih salah satu</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${tempDefs.map((opt) => {
+                  const isSel = String(draftSingleIceHotId) === String(opt.id);
+                  return `
+                    <label class="inline-flex items-center gap-1.5 bg-white border border-cyan-200 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-800 cursor-pointer">
+                      <input type="radio" name="singleIceHotRadio" ${isSel ? "checked" : ""} onchange="selectSingleIceHotOption('${opt.id}')" class="text-cyan-600" />
+                      <span>${opt.name}${Number(opt.price || 0) > 0 ? ` (+${formatRp(opt.price)})` : ""}</span>
+                    </label>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `);
+        }
+      }
+
+      buildMultiGroup("otherOptions", "✨ Pilihan Lainnya", "Bisa pilih beberapa", m.otherOptions);
+
+      const container = document.getElementById("dynamicOptionGroupsContainer");
+      container.innerHTML = groupsHtml.length
+        ? groupsHtml.join("")
+        : `<p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-2xl p-3">Menu ini tidak memiliki opsi tambahan khusus. Anda tetap bisa mengatur jumlah porsi atau catatan.</p>`;
+
+      updateOptionDraftPriceLabel();
+      renderOptionsCartList();
+    }
+
+    function formatItemOptionsSummary(item) {
+      const parts = [];
+      if (Array.isArray(item.topings) && item.topings.length) parts.push(`Toping: ${item.topings.map(o => o.name).join(", ")}`);
+      if (Array.isArray(item.spicinessLevels) && item.spicinessLevels.length) parts.push(`Pedas: ${item.spicinessLevels.map(o => o.name).join(", ")}`);
+      if (Array.isArray(item.brothOptions) && item.brothOptions.length) parts.push(`Kuah: ${item.brothOptions.map(o => o.name).join(", ")}`);
+      if (Array.isArray(item.sweetnessLevels) && item.sweetnessLevels.length) parts.push(`Kemanisan: ${item.sweetnessLevels.map(o => o.name).join(", ")}`);
+      if (item.iceHotChoice) parts.push(`Ice/Panas: ${item.iceHotChoice.name}`);
+      if (Array.isArray(item.otherOptions) && item.otherOptions.length) parts.push(`Lainnya: ${item.otherOptions.map(o => o.name).join(", ")}`);
+      if (item.note) parts.push(`Catatan: ${item.note}`);
+      return parts.join(" • ");
+    }
+
+    window.addConfiguredItemToCart = () => {
+      const m = menusMap[activeOptionMenuId];
+      if (!m || m.available === false) return;
+
+      const cat = m.category || "Makanan";
+      const isMakanan = cat === "Makanan";
+      const isMinuman = cat === "Minuman";
+      const supportsSweetness = cat === "Minuman" || cat === "Cemilan";
+
+      const pickMulti = (key) => {
+        const defs = Array.isArray(m[key]) ? m[key] : [];
+        const ids = draftMultiSelections[key] || [];
+        return defs.filter(d => ids.includes(d.id)).map(d => ({ id: d.id, name: d.name, price: Number(d.price || 0) }));
+      };
+
+      const topings = pickMulti("topings");
+      const spicinessLevels = isMakanan ? pickMulti("spicinessLevels") : [];
+      const brothOptions = isMakanan ? pickMulti("brothOptions") : [];
+      const sweetnessLevels = supportsSweetness ? pickMulti("sweetnessLevels") : [];
+      const otherOptions = pickMulti("otherOptions");
+
+      let iceHotChoice = null;
+      if (isMinuman) {
+        const tempDefs = Array.isArray(m.iceHotOptions) ? m.iceHotOptions : [];
+        if (tempDefs.length > 0) {
+          const found = tempDefs.find(d => String(d.id) === String(draftSingleIceHotId)) || tempDefs[0];
+          iceHotChoice = { id: found.id, name: found.name, price: Number(found.price || 0) };
+        }
+      }
+
+      const unitPrice = getConfiguredUnitPrice(m);
+      const note = document.getElementById("optionItemNoteInput")?.value.trim() || "";
+
+      const newItem = {
+        lineId: `line_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: activeOptionMenuId,
+        menuId: activeOptionMenuId,
+        category: cat,
+        name: m.name,
+        price: unitPrice,
+        qty: draftOptionQty,
+        topings,
+        spicinessLevels,
+        brothOptions,
+        sweetnessLevels,
+        iceHotChoice,
+        otherOptions,
+        note
+      };
+
+      cart.push(newItem);
+      renderCart();
+      renderOptionsCartList();
+      refreshPromoSelectionUi();
+      alert(`Item "${m.name}" (${draftOptionQty}x) masuk ke daftar pesanan!`);
+    };
+
+    window.duplicateCartLine = (lineIdx) => {
+      const target = cart[lineIdx];
+      if (!target) return;
+      const cloned = {
+        ...target,
+        lineId: `line_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        qty: 1
+      };
+      cart.splice(lineIdx + 1, 0, cloned);
+      renderCart();
+      renderOptionsCartList();
+      refreshPromoSelectionUi();
+    };
+
+    window.removeCartLine = (lineIdx) => {
+      cart.splice(lineIdx, 1);
+      renderCart();
+      renderOptionsCartList();
+      refreshPromoSelectionUi();
+    };
+
+    window.proceedFromOptionsToCheckout = () => {
+      if (cart.length === 0) {
+        alert("Silakan masukkan minimal 1 item ke daftar pesanan terlebih dahulu!");
+        return;
+      }
+      switchMainView("checkout");
+      switchCheckoutStep(1);
+    };
+
+    function renderOptionsCartList() {
+      const box = document.getElementById("optionsCartItemsList");
+      const countEl = document.getElementById("optionsCartCountText");
+      const totalQty = cart.reduce((s, i) => s + Number(i.qty || 0), 0);
+      if (countEl) countEl.textContent = `${totalQty} Item`;
+
+      if (!box) return;
+      if (cart.length === 0) {
+        box.innerHTML = `<p class="text-slate-400 text-center py-3">Belum ada item ditambahkan.</p>`;
+        return;
+      }
+
+      box.innerHTML = cart.map((item, idx) => {
+        const optSummary = formatItemOptionsSummary(item);
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-slate-900 text-xs">${item.qty}x ${item.name} • ${formatRp(item.price * item.qty)}</div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-200 font-extrabold text-xs">-</button>
+                <span class="font-extrabold text-xs px-1">${item.qty}</span>
+                <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
+              </div>
+            </div>
+            ${optSummary ? `<div class="text-[10px] text-slate-600 leading-snug">${optSummary}</div>` : ""}
+            <div class="flex items-center justify-between pt-1">
+              <button type="button" onclick="duplicateCartLine(${idx})" class="text-[10px] font-extrabold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-lg">
+                + Double Order (Salin Opsi)
+              </button>
+              <button type="button" onclick="removeCartLine(${idx})" class="text-[10px] font-bold text-red-600">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
     window.switchCheckoutStep = (stepNum) => {
       if (stepNum === 2 && !validateStep1Data()) {
@@ -1171,33 +1568,13 @@
               </div>
             </div>
             ${isAvailable
-              ? `<button type="button" onclick="addToCart('${id}')" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3 py-2 rounded-xl text-xs shrink-0">+ Tambah</button>`
+              ? `<button type="button" onclick="openProductOptionsPage('${id}')" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3 py-2 rounded-xl text-xs shrink-0">Pilih Opsi</button>`
               : `<span class="bg-slate-100 text-slate-500 font-bold px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">Habis</span>`
             }
           </div>
         `;
       }).join("");
     }
-
-    window.addToCart = (menuId) => {
-      const m = menusMap[menuId];
-      if (!m || m.available === false) return;
-      const existing = cart.find(c => c.id === menuId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          id: menuId,
-          menuId,
-          name: m.name,
-          price: Number(m.price || 0),
-          qty: 1,
-          note: ""
-        });
-      }
-      renderCart();
-      refreshPromoSelectionUi();
-    };
 
     window.changeCartQty = (idx, delta) => {
       if (!cart[idx]) return;
@@ -1206,12 +1583,8 @@
         cart.splice(idx, 1);
       }
       renderCart();
+      if (currentView === "options") renderOptionsCartList();
       refreshPromoSelectionUi();
-    };
-
-    window.updateCartItemNote = (idx, noteVal) => {
-      if (!cart[idx]) return;
-      cart[idx].note = noteVal;
     };
 
     function renderCart() {
@@ -1226,25 +1599,22 @@
         return;
       }
 
-      listEl.innerHTML = cart.map((item, idx) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-extrabold text-slate-900 text-xs">${item.name} • ${formatRp(item.price)}</div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-200 font-extrabold text-xs">-</button>
-              <span class="font-extrabold text-xs px-1">${item.qty}</span>
-              <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
+      listEl.innerHTML = cart.map((item, idx) => {
+        const optSummary = formatItemOptionsSummary(item);
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-slate-900 text-xs">${item.name} • ${formatRp(item.price)}</div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-200 font-extrabold text-xs">-</button>
+                <span class="font-extrabold text-xs px-1">${item.qty}</span>
+                <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
+              </div>
             </div>
+            ${optSummary ? `<div class="text-[10px] text-slate-600 leading-snug">${optSummary}</div>` : ""}
           </div>
-          <input
-            type="text"
-            value="${item.note || ""}"
-            oninput="updateCartItemNote(${idx}, this.value)"
-            placeholder="Catatan item (opsional, misal: pedas sedang)"
-            class="w-full px-2.5 py-1.5 text-[11px] border rounded-lg bg-white"
-          />
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       renderSummary();
     }
@@ -1263,8 +1633,16 @@
         <div class="font-extrabold text-slate-900">Penerima: ${name} (${phone})</div>
         <div class="text-[11px] text-slate-600">Alamat: ${addr}</div>
         ${maps ? `<div class="text-[10px] text-blue-700 font-semibold truncate">GPS: ${maps}</div>` : ""}
-        <div class="border-t border-slate-200 pt-1.5 mt-1 space-y-1">
-          ${cart.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}${i.note ? ` (${i.note})` : ""}</span><span class="font-bold">${formatRp(i.price * i.qty)}</span></div>`).join("")}
+        <div class="border-t border-slate-200 pt-1.5 mt-1 space-y-1.5">
+          ${cart.map((i) => {
+            const optText = formatItemOptionsSummary(i);
+            return `
+              <div>
+                <div class="flex justify-between"><span>${i.qty}x ${i.name}</span><span class="font-bold">${formatRp(i.price * i.qty)}</span></div>
+                ${optText ? `<div class="text-[10px] text-slate-500">${optText}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
         </div>
         <div class="border-t border-slate-200 pt-1.5 flex justify-between text-[11px]">
           <span>Pembayaran: <b>${method}</b></span>
@@ -1403,14 +1781,25 @@
         gpsLng: buyerCoords ? buyerCoords.lng : "",
         paymentMethod,
         paymentProof: paymentProofBase64 || "",
-        items: cart.map(i => ({
-          id: i.id,
-          menuId: i.menuId,
-          name: i.name,
-          price: Number(i.price || 0),
-          qty: Number(i.qty || 0),
-          note: i.note || "-"
-        })),
+        items: cart.map((i) => {
+          const optDesc = formatItemOptionsSummary(i);
+          return {
+            id: i.id,
+            menuId: i.menuId,
+            category: i.category || "Makanan",
+            name: i.name,
+            price: Number(i.price || 0),
+            qty: Number(i.qty || 0),
+            topings: i.topings || [],
+            spicinessLevels: i.spicinessLevels || [],
+            brothOptions: i.brothOptions || [],
+            sweetnessLevels: i.sweetnessLevels || [],
+            iceHotChoice: i.iceHotChoice || null,
+            otherOptions: i.otherOptions || [],
+            optionsSummary: optDesc,
+            note: i.note || "-"
+          };
+        }),
         subtotal: subtotalVal,
         ongkir: calc.ongkir,
         discount: calc.discount,
@@ -1439,7 +1828,10 @@
       saveOrderIdLocal(orderId);
 
       const storeWa = String(settingsMap.storeWhatsapp || DEFAULT_STORE_WHATSAPP).replace(/\D/g, "") || DEFAULT_STORE_WHATSAPP;
-      const itemsText = cart.map(i => `- ${i.qty}x ${i.name}${i.note ? ` (${i.note})` : ""} = ${formatRp(i.price * i.qty)}`).join("\n");
+      const itemsText = cart.map((i) => {
+        const optDesc = formatItemOptionsSummary(i);
+        return `- ${i.qty}x ${i.name}${optDesc ? ` [${optDesc}]` : ""} = ${formatRp(i.price * i.qty)}`;
+      }).join("\n");
       const waMsg =
 `Halo BIKIN NAGIH, saya mau pesan:
 Kode: ${orderCode}
@@ -1460,6 +1852,7 @@ Pembayaran: ${paymentMethod}`;
       document.getElementById("paymentProofPreview").classList.add("hidden");
       updatePaymentProofStatusUi();
       renderCart();
+      renderOptionsCartList();
       renderPromoDropdown();
       refreshPromoSelectionUi();
       renderBuyerHistory();
@@ -1544,8 +1937,8 @@ Pembayaran: ${paymentMethod}`;
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${statusColor}">${st}</span>
             </div>
             <div class="text-[10px] text-slate-500">${tgl} • ${o.paymentMethod || "COD"}</div>
-            <div class="text-[11px] text-slate-700">
-              ${items.map(i => `${i.qty}x ${i.name}`).join(", ")}
+            <div class="text-[11px] text-slate-700 space-y-0.5">
+              ${items.map(i => `<div>• ${i.qty}x ${i.name}${i.optionsSummary ? ` <span class="text-[10px] text-slate-500">(${i.optionsSummary})</span>` : ""}</div>`).join("")}
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-slate-200/70">
               <span class="text-[11px] text-slate-500 truncate max-w-[60%]">${o.address || ""}</span>
@@ -1583,6 +1976,9 @@ Pembayaran: ${paymentMethod}`;
     onValue(ref(db, "menus"), (snap) => {
       menusMap = snap.val() || {};
       renderMenus();
+      if (currentView === "options") {
+        renderOptionEditorPage();
+      }
     });
 
     onValue(ref(db, "promoBanners"), (snap) => {
