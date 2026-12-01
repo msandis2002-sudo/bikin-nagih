@@ -2,245 +2,80 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kurir Bikin Nagih - Pengiriman & Setoran COD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIKIN NAGIH - Aplikasi Kurir</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
   </style>
 </head>
-<body class="max-w-lg mx-auto bg-slate-50 min-h-screen pb-24">
+<body class="bg-slate-100 min-h-screen max-w-md mx-auto pb-16 text-slate-900 shadow-xl">
 
-  <!-- Layar Kunci PIN Masuk Kurir (Tanpa Menampilkan PIN Default) -->
-  <div id="courierPinGate" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-6 space-y-4 shadow-2xl text-center">
+  <!-- Layar Login PIN Kurir -->
+  <div id="courierLoginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-orange-600 via-red-500 to-amber-500">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4 text-center">
       <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto text-xl">
         <i class="fa-solid fa-motorcycle"></i>
       </div>
-      <div class="space-y-1">
-        <h2 class="font-extrabold text-base text-slate-900">Akses Kurir BIKIN NAGIH</h2>
-        <p class="text-[11px] text-slate-500">Masukkan PIN kurir untuk membuka tugas pengiriman.</p>
-      </div>
-      <form onsubmit="verifyCourierPin(event)" class="space-y-3">
-        <input
-          type="password"
-          inputmode="numeric"
-          id="courierPinLoginInput"
-          placeholder="Masukkan PIN Kurir"
-          autocomplete="off"
-          required
-          class="w-full px-4 py-3 text-center tracking-widest text-sm font-extrabold border border-slate-300 rounded-2xl focus:outline-none focus:border-orange-600"
-        />
-        <p id="courierPinErrorText" class="hidden text-[11px] font-bold text-red-600">PIN salah. Silakan coba lagi.</p>
-        <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-2xl text-xs shadow">
-          Masuk Aplikasi Kurir
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Konfirmasi Selesai Diantar (Info Tagih COD & Unggah Bukti Pengiriman) -->
-  <div id="completeDeliveryModal" onclick="closeCompleteDeliveryModal()" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-extrabold text-xs text-slate-900">✅ Konfirmasi Selesai Diantar</h3>
-        <button type="button" onclick="closeCompleteDeliveryModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-xs"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <div id="completeCodBillingBox" class="rounded-2xl p-3 space-y-1 text-center"></div>
-
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-        <label class="text-[11px] font-extrabold text-slate-800 block">
-          📸 Unggah Foto Bukti Pengiriman (Disetorkan ke Admin) *
-        </label>
-        <input
-          type="file"
-          id="deliveryProofFileInput"
-          accept="image/*"
-          capture="environment"
-          onchange="handleDeliveryProofUpload(event)"
-          class="w-full text-[11px] text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-600 file:text-white"
-        />
-        <div id="deliveryProofStatus" class="text-[10px] font-bold text-red-600">Foto bukti pengiriman wajib diunggah.</div>
-        <img id="deliveryProofPreview" src="" alt="Pratinjau Bukti Pengiriman" class="hidden w-full max-h-48 object-contain rounded-xl border bg-white p-1" />
-      </div>
-
-      <div class="flex gap-2">
-        <button type="button" onclick="closeCompleteDeliveryModal()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs">
-          Batal
-        </button>
-        <button type="button" onclick="confirmCompleteDelivery()" class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-          Simpan & Selesai Diantar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Header Kurir -->
-  <header class="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow rounded-b-3xl space-y-2.5">
-    <div class="flex items-center justify-between gap-2">
       <div>
-        <h1 class="font-extrabold text-base leading-tight">🛵 Kurir BIKIN NAGIH</h1>
-        <p class="text-[11px] text-slate-300">Tugas pengiriman, chat WA, bukti kirim & setoran COD</p>
+        <h1 class="font-extrabold text-lg text-slate-900">Kurir BIKIN NAGIH</h1>
+        <p class="text-xs text-slate-500">Masukkan PIN Kurir untuk melihat daftar pengiriman</p>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span class="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full">
-          Online
-        </span>
-        <button type="button" onclick="lockCourierSession()" class="text-[10px] font-extrabold bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-full" title="Kunci Layar">
-          <i class="fa-solid fa-lock"></i>
+      <input type="password" id="courierPinInput" placeholder="PIN Kurir" class="w-full px-3.5 py-2.5 text-center text-sm font-extrabold border border-slate-200 rounded-xl bg-slate-50" />
+      <button type="button" onclick="loginCourier()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
+        Masuk Aplikasi Kurir
+      </button>
+      <p id="courierLoginError" class="text-[11px] font-bold text-red-600 hidden"></p>
+    </div>
+  </div>
+
+  <!-- Halaman Utama Kurir -->
+  <div id="courierDashboard" class="hidden">
+    <header class="bg-slate-900 text-white px-4 py-3.5 sticky top-0 z-30 shadow-md flex items-center justify-between gap-2">
+      <div>
+        <h1 class="font-extrabold text-sm leading-tight">🛵 BIKIN NAGIH • KURIR</h1>
+        <p id="courierSyncStatus" class="text-[10px] text-emerald-300 font-semibold">Terhubung ke Firebase</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="refreshCourierData()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>Refresh</span>
+        </button>
+        <button type="button" onclick="logoutCourier()" class="bg-red-600 hover:bg-red-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">
+          Logout
         </button>
       </div>
-    </div>
+    </header>
 
-    <div class="grid grid-cols-3 gap-1.5 bg-white/10 p-1 rounded-2xl">
-      <button type="button" onclick="switchCourierView('deliveries')" id="courierNav-deliveries" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white">
-        📦 Tugas Kirim
-      </button>
-      <button type="button" onclick="switchCourierView('cod')" id="courierNav-cod" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-200">
-        💵 Setoran COD
-      </button>
-      <button type="button" onclick="switchCourierView('pin')" id="courierNav-pin" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-200">
-        🔐 PIN Kurir
-      </button>
-    </div>
-  </header>
-
-  <main class="p-4 space-y-4">
-    <!-- HALAMAN 1: DAFTAR PENGIRIMAN KURIR -->
-    <section id="courierView-deliveries" class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-extrabold text-xs text-slate-900">📦 Daftar Pesanan Pengiriman</h2>
-        <select id="courierStatusFilter" onchange="renderCourierDeliveries()" class="px-2.5 py-1 text-[11px] border rounded-xl bg-white font-bold">
-          <option value="aktif">Perlu Diantar / Proses</option>
-          <option value="Selesai">Selesai</option>
-          <option value="Semua">Semua</option>
-        </select>
-      </div>
-      <div id="courierOrdersList" class="space-y-2.5">
-        <p class="text-xs text-slate-400 text-center py-6">Memuat tugas pengiriman...</p>
-      </div>
-    </section>
-
-    <!-- HALAMAN 2: UANG YANG HARUS DISETORKAN KE ADMIN (UANG COD) + CHECKLIST SATU PER SATU -->
-    <section id="courierView-cod" class="hidden space-y-3">
-      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-          <div>
-            <h2 class="font-extrabold text-sm text-slate-900">💵 Setoran Uang COD ke Admin</h2>
-            <p class="text-[10px] text-slate-500">Filter Tanggal, Bulan, Tahun & checklist item COD yang disetorkan</p>
-          </div>
-          <button type="button" onclick="resetCodFilters()" class="text-[10px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-xl">
-            Reset Filter
+    <main class="p-4 space-y-4">
+      <!-- Filter Tanggal Spesifik -->
+      <div class="bg-white rounded-3xl p-3.5 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="courierFilterDateInput" class="text-xs font-extrabold text-slate-900">📅 Filter Tanggal Spesifik</label>
+          <button type="button" onclick="clearCourierDateFilter()" class="text-[11px] font-bold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-xl">
+            Semua Tanggal
           </button>
         </div>
-
-        <!-- Kontrol Filter Tanggal, Bulan, Tahun -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
-          <div>
-            <label class="text-[10px] font-bold text-slate-600 block mb-1">Tanggal Spesifik</label>
-            <input type="date" id="codFilterDate" onchange="renderCodDepositSection()" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-bold" />
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-slate-600 block mb-1">Bulan</label>
-            <select id="codFilterMonth" onchange="renderCodDepositSection()" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-bold">
-              <option value="all">Semua Bulan</option>
-              <option value="01">Januari</option>
-              <option value="02">Februari</option>
-              <option value="03">Maret</option>
-              <option value="04">April</option>
-              <option value="05">Mei</option>
-              <option value="06">Juni</option>
-              <option value="07">Juli</option>
-              <option value="08">Agustus</option>
-              <option value="09">September</option>
-              <option value="10">Oktober</option>
-              <option value="11">November</option>
-              <option value="12">Desember</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-slate-600 block mb-1">Tahun</label>
-            <input type="number" id="codFilterYear" oninput="renderCodDepositSection()" min="2020" max="2099" placeholder="Contoh: 2026" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-bold" />
-          </div>
-        </div>
-
-        <div id="codFilterActiveLabel" class="text-[11px] font-bold text-slate-600">
-          Menampilkan: Semua Periode COD
-        </div>
-
-        <!-- Ringkasan Uang COD -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3">
-            <div class="text-[10px] font-bold text-orange-800">Wajib Setor (Belum Disetor)</div>
-            <div id="codUnsettledTotal" class="font-extrabold text-sm text-orange-700 mt-0.5">Rp 0</div>
-          </div>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-            <div class="text-[10px] font-bold text-emerald-800">Sudah Disetor ke Admin</div>
-            <div id="codSettledTotal" class="font-extrabold text-sm text-emerald-700 mt-0.5">Rp 0</div>
-          </div>
-          <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3">
-            <div class="text-[10px] font-bold text-slate-700">Total COD Periode Ini</div>
-            <div id="codAllPeriodTotal" class="font-extrabold text-sm text-slate-900 mt-0.5">Rp 0</div>
-          </div>
-        </div>
+        <input type="date" id="courierFilterDateInput" onchange="renderCourierOrders()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 font-bold" />
       </div>
 
-      <!-- Rincian Transaksi COD dengan Checklist Satu per Satu & Tombol Setorkan ke Admin -->
-      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-extrabold text-xs text-slate-900">📋 Rincian Transaksi COD (Checklist Setoran)</h3>
-            <p class="text-[10px] text-slate-500">Centang transaksi COD satu per satu untuk menghitung jumlah setoran</p>
-          </div>
-          <span id="codFilteredCountBadge" class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">0 Order</span>
-        </div>
-
-        <div id="codOrdersList" class="space-y-2">
-          <p class="text-xs text-slate-400 text-center py-4">Memuat data COD...</p>
-        </div>
-
-        <!-- Box Jumlah Setoran Terpilih & Tombol Setorkan ke Admin -->
-        <div class="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-300 font-bold">Transaksi COD Dicentang:</span>
-            <span id="codCheckedCountText" class="font-extrabold text-amber-300">0 Transaksi</span>
-          </div>
-          <div class="flex items-center justify-between text-sm border-t border-white/15 pt-2">
-            <span class="font-bold">Jumlah Setoran:</span>
-            <span id="codCheckedSumText" class="font-extrabold text-emerald-400">Rp 0</span>
-          </div>
-          <button type="button" onclick="submitCheckedCodDeposit()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-            Setorkan ke Admin
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- HALAMAN 3: GANTI PIN KURIR -->
-    <section id="courierView-pin" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
-      <h2 class="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-2">🔐 Ganti PIN Masuk Kurir</h2>
-      <div class="space-y-2.5">
-        <div>
-          <label class="text-[11px] font-bold text-slate-700 block mb-1">PIN Lama *</label>
-          <input type="password" inputmode="numeric" id="oldCourierPinInput" placeholder="••••" class="w-full px-3 py-2 text-xs border rounded-xl" />
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-slate-700 block mb-1">PIN Baru (Min. 4 digit) *</label>
-          <input type="password" inputmode="numeric" id="newCourierPinInput" placeholder="••••" class="w-full px-3 py-2 text-xs border rounded-xl" />
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-slate-700 block mb-1">Ulangi PIN Baru *</label>
-          <input type="password" inputmode="numeric" id="confirmCourierPinInput" placeholder="••••" class="w-full px-3 py-2 text-xs border rounded-xl" />
-        </div>
-        <button type="button" onclick="changeCourierPin()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-          Simpan PIN Baru
+      <!-- Filter Status Tugas -->
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="setCourierStatusTab('aktif')" id="courierTab-aktif" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-orange-600 text-white">
+          Tugas Aktif
+        </button>
+        <button type="button" onclick="setCourierStatusTab('selesai')" id="courierTab-selesai" class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-slate-700">
+          Riwayat Selesai
         </button>
       </div>
-    </section>
-  </main>
+
+      <div id="courierOrdersList" class="space-y-3">
+        <p class="text-xs text-slate-400 text-center py-6">Memuat daftar pengiriman...</p>
+      </div>
+    </main>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -258,463 +93,163 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-    const INTERNAL_FALLBACK_PIN = "1234";
-    const COURIER_AUTH_SESSION_KEY = "bn_courier_unlocked_v1";
+
+    const COURIER_SESSION_KEY = "bikin_nagih_courier_logged_v1";
+    const DEFAULT_COURIER_PIN = "5678";
+    const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
     let settingsMap = {};
     let ordersMap = {};
-    let currentCourierView = "deliveries";
-    let completingOrderId = "";
-    let deliveryProofBase64 = "";
-    let selectedCodOrderIds = new Set();
+    let currentCourierTab = "aktif";
 
-    const MONTH_NAMES = {
-      "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
-      "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
-      "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
-    };
-
-    function getActiveCourierPin() {
-      const saved = String(settingsMap?.courierPin || "").trim();
-      return saved || INTERNAL_FALLBACK_PIN;
+    function toLocalDateInputValue(ts) {
+      if (!ts) return "";
+      const d = new Date(Number(ts));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
-    if (sessionStorage.getItem(COURIER_AUTH_SESSION_KEY) === "1") {
-      document.getElementById("courierPinGate")?.classList.add("hidden");
+    function matchesSpecificDate(ts, dateStr) {
+      if (!dateStr) return true;
+      return toLocalDateInputValue(ts) === dateStr;
     }
 
-    window.verifyCourierPin = (e) => {
-      e.preventDefault();
-      const inputVal = document.getElementById("courierPinLoginInput")?.value.trim() || "";
-      const errEl = document.getElementById("courierPinErrorText");
-      if (inputVal && inputVal === getActiveCourierPin()) {
-        sessionStorage.setItem(COURIER_AUTH_SESSION_KEY, "1");
-        document.getElementById("courierPinGate")?.classList.add("hidden");
-        document.getElementById("courierPinLoginInput").value = "";
-        errEl?.classList.add("hidden");
+    window.loginCourier = () => {
+      const pin = (document.getElementById("courierPinInput").value || "").trim();
+      const expectedPin = String(settingsMap.courierPin || DEFAULT_COURIER_PIN);
+      const errEl = document.getElementById("courierLoginError");
+      if (pin === expectedPin) {
+        sessionStorage.setItem(COURIER_SESSION_KEY, "1");
+        errEl.classList.add("hidden");
+        showCourierDashboard();
       } else {
-        errEl?.classList.remove("hidden");
+        errEl.textContent = "PIN Kurir salah.";
+        errEl.classList.remove("hidden");
       }
     };
 
-    window.lockCourierSession = () => {
-      sessionStorage.removeItem(COURIER_AUTH_SESSION_KEY);
-      document.getElementById("courierPinGate")?.classList.remove("hidden");
+    window.logoutCourier = () => {
+      sessionStorage.removeItem(COURIER_SESSION_KEY);
+      document.getElementById("courierDashboard").classList.add("hidden");
+      document.getElementById("courierLoginScreen").classList.remove("hidden");
+      document.getElementById("courierPinInput").value = "";
     };
 
-    window.changeCourierPin = async () => {
-      const oldPin = document.getElementById("oldCourierPinInput").value.trim();
-      const newPin = document.getElementById("newCourierPinInput").value.trim();
-      const confirmPin = document.getElementById("confirmCourierPinInput").value.trim();
+    function showCourierDashboard() {
+      document.getElementById("courierLoginScreen").classList.add("hidden");
+      document.getElementById("courierDashboard").classList.remove("hidden");
+      renderCourierOrders();
+    }
 
-      if (oldPin !== getActiveCourierPin()) {
-        alert("PIN lama tidak sesuai!");
-        return;
-      }
-      if (newPin.length < 4) {
-        alert("PIN baru minimal 4 digit/karakter!");
-        return;
-      }
-      if (newPin !== confirmPin) {
-        alert("Konfirmasi PIN baru tidak cocok!");
-        return;
-      }
-
-      await update(ref(db, "settings"), { courierPin: newPin });
-      document.getElementById("oldCourierPinInput").value = "";
-      document.getElementById("newCourierPinInput").value = "";
-      document.getElementById("confirmCourierPinInput").value = "";
-      alert("PIN Kurir berhasil diperbarui!");
+    window.refreshCourierData = () => {
+      const statusEl = document.getElementById("courierSyncStatus");
+      if (statusEl) statusEl.textContent = "Memperbarui data...";
+      renderCourierOrders();
+      setTimeout(() => {
+        if (statusEl) statusEl.textContent = "Terhubung ke Firebase • Diperbarui";
+      }, 300);
     };
 
-    window.switchCourierView = (viewName) => {
-      currentCourierView = viewName;
-      ["deliveries", "cod", "pin"].forEach((v) => {
-        document.getElementById("courierView-" + v)?.classList.toggle("hidden", v !== viewName);
-        const btn = document.getElementById("courierNav-" + v);
+    window.clearCourierDateFilter = () => {
+      document.getElementById("courierFilterDateInput").value = "";
+      renderCourierOrders();
+    };
+
+    window.setCourierStatusTab = (tab) => {
+      currentCourierTab = tab;
+      ["aktif", "selesai"].forEach((t) => {
+        const btn = document.getElementById("courierTab-" + t);
         if (btn) {
-          btn.className = v === viewName
-            ? "py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white"
-            : "py-2 px-2 rounded-xl text-[11px] font-bold text-slate-200";
+          btn.className = t === tab
+            ? "py-2 px-3 rounded-xl text-xs font-extrabold bg-orange-600 text-white"
+            : "py-2 px-3 rounded-xl text-xs font-bold bg-white text-slate-700";
         }
       });
-      if (viewName === "cod") {
-        renderCodDepositSection();
-      } else if (viewName === "deliveries") {
-        renderCourierDeliveries();
-      }
+      renderCourierOrders();
     };
 
-    function formatWaPhone(phone) {
-      const digits = String(phone || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("0")) return "62" + digits.slice(1);
-      if (digits.startsWith("8")) return "62" + digits;
-      return digits;
-    }
-
-    function buildBuyerWhatsappUrl(o) {
-      const waNumber = formatWaPhone(o.customerPhone);
-      if (!waNumber) return "";
-      const items = Array.isArray(o.items) ? o.items : [];
-      const itemsText = items.map(i => `- ${i.qty}x ${i.name}${i.optionsSummary ? ` [${i.optionsSummary}]` : ""}`).join("\n");
-      const isCod = (o.paymentMethod || "COD") === "COD";
-      const tagihanLine = isCod
-        ? `Total Tagihan COD (Bayar di Tempat): ${formatRp(o.grandTotal)}`
-        : `Pembayaran: ${o.paymentMethod} (Sudah Lunas / Bukti Terlampir)`;
-
-      const msg =
-`Halo Kak *${o.customerName || "Pelanggan"}*, saya Kurir *BIKIN NAGIH* sedang mengantar pesanan Anda:
-
-Kode Pesanan: *${o.orderCode || o.id}*
-Alamat: ${o.address || "-"}
-Rincian Pesanan:
-${itemsText}
-
-${tagihanLine}
-Mohon ditunggu ya Kak, terima kasih!`;
-
-      return `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
-    }
-
-    function compressImageToDataUrl(file, maxDim = 900, quality = 0.78) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = () => resolve(e.target.result);
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    window.openCompleteDeliveryModal = (orderId) => {
-      const o = ordersMap[orderId];
-      if (!o) return;
-      completingOrderId = orderId;
-      deliveryProofBase64 = "";
-      document.getElementById("deliveryProofFileInput").value = "";
-      const prev = document.getElementById("deliveryProofPreview");
-      prev.src = "";
-      prev.classList.add("hidden");
-      const statusEl = document.getElementById("deliveryProofStatus");
-      statusEl.className = "text-[10px] font-bold text-red-600";
-      statusEl.textContent = "Foto bukti pengiriman wajib diunggah.";
-
-      const isCod = (o.paymentMethod || "COD") === "COD";
-      const billingBox = document.getElementById("completeCodBillingBox");
-      if (isCod) {
-        billingBox.className = "bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-1 text-center";
-        billingBox.innerHTML = `
-          <div class="text-[11px] font-extrabold text-amber-900">💵 TAGIH TUNAI DI PEMBELI (COD)</div>
-          <div class="text-lg font-extrabold text-orange-600">${formatRp(o.grandTotal)}</div>
-          <div class="text-[10px] text-amber-800">Pastikan uang tunai sebesar <b>${formatRp(o.grandTotal)}</b> diterima dari <b>${o.customerName || "Pembeli"}</b> sebelum menyelesaikan pengantaran.</div>
-        `;
-      } else {
-        billingBox.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1 text-center";
-        billingBox.innerHTML = `
-          <div class="text-[11px] font-extrabold text-emerald-900">✅ NON-TUNAI (${o.paymentMethod})</div>
-          <div class="text-sm font-extrabold text-emerald-700">Tidak Perlu Tagih Tunai (Rp 0)</div>
-          <div class="text-[10px] text-emerald-800">Unggah foto bukti penerimaan paket oleh pembeli.</div>
-        `;
-      }
-
-      document.getElementById("completeDeliveryModal")?.classList.remove("hidden");
-    };
-
-    window.closeCompleteDeliveryModal = () => {
-      document.getElementById("completeDeliveryModal")?.classList.add("hidden");
-      completingOrderId = "";
-      deliveryProofBase64 = "";
-    };
-
-    window.handleDeliveryProofUpload = async (ev) => {
-      const file = ev.target.files?.[0];
-      const prev = document.getElementById("deliveryProofPreview");
-      const statusEl = document.getElementById("deliveryProofStatus");
-      if (!file) {
-        deliveryProofBase64 = "";
-        prev.src = "";
-        prev.classList.add("hidden");
-        statusEl.className = "text-[10px] font-bold text-red-600";
-        statusEl.textContent = "Foto bukti pengiriman wajib diunggah.";
-        return;
-      }
-      deliveryProofBase64 = await compressImageToDataUrl(file, 900, 0.78);
-      prev.src = deliveryProofBase64;
-      prev.classList.remove("hidden");
-      statusEl.className = "text-[10px] font-bold text-emerald-700";
-      statusEl.textContent = "Foto bukti pengiriman siap disimpan.";
-    };
-
-    window.confirmCompleteDelivery = async () => {
-      if (!completingOrderId) return;
-      if (!deliveryProofBase64) {
-        alert("Wajib unggah foto bukti pengiriman terlebih dahulu!");
-        return;
-      }
-      await update(ref(db, "orders/" + completingOrderId), {
-        status: "Selesai",
-        deliveryProof: deliveryProofBase64,
-        deliveredAt: Date.now(),
+    window.courierUpdateStatus = async (orderId, nextStatus) => {
+      if (!orderId || !nextStatus) return;
+      await update(ref(db, `orders/${orderId}`), {
+        status: nextStatus,
         updatedAt: Date.now()
       });
-      closeCompleteDeliveryModal();
-      alert("Pengiriman selesai! Bukti pengiriman tersimpan dan siap disetorkan ke admin.");
     };
 
-    function getDateParts(ts) {
-      const d = new Date(Number(ts || Date.now()));
-      const yyyy = String(d.getFullYear());
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return {
-        yyyy,
-        mm,
-        dd,
-        isoDate: `${yyyy}-${mm}-${dd}`,
-        formatted: d.toLocaleString("id-ID")
-      };
-    }
-
-    window.resetCodFilters = () => {
-      document.getElementById("codFilterDate").value = "";
-      document.getElementById("codFilterMonth").value = "all";
-      document.getElementById("codFilterYear").value = "";
-      renderCodDepositSection();
-    };
-
-    window.courierSetDeliveryStatus = async (orderId, status) => {
-      await update(ref(db, "orders/" + orderId), { status, updatedAt: Date.now() });
-    };
-
-    function renderCourierDeliveries() {
+    function renderCourierOrders() {
       const box = document.getElementById("courierOrdersList");
-      const filterVal = document.getElementById("courierStatusFilter")?.value || "aktif";
+      if (!box) return;
+      const dateStr = document.getElementById("courierFilterDateInput")?.value || "";
+
       const list = Object.entries(ordersMap || {})
         .map(([id, o]) => ({ id, ...o }))
-        .filter(o => o && o.status !== "Dibatalkan")
-        .filter(o => {
-          const st = o.status || "Menunggu Konfirmasi";
-          if (filterVal === "aktif") return st !== "Selesai";
-          if (filterVal === "Selesai") return st === "Selesai";
-          return true;
+        .filter((o) => {
+          if (!o || o.status === "Dibatalkan") return false;
+          if (!matchesSpecificDate(o.createdAt, dateStr)) return false;
+          const isDone = o.status === "Selesai";
+          return currentCourierTab === "selesai" ? isDone : !isDone;
         })
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (!list.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Tidak ada tugas pengiriman pada filter ini.</p>`;
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Tidak ada pengiriman pada filter ini.</p>`;
         return;
       }
 
       box.innerHTML = list.map((o) => {
         const items = Array.isArray(o.items) ? o.items : [];
-        const isCod = (o.paymentMethod || "COD") === "COD";
-        const waUrl = buildBuyerWhatsappUrl(o);
+        const tgl = o.createdAt ? new Date(Number(o.createdAt)).toLocaleString("id-ID") : "-";
+        const cleanWa = String(o.customerPhone || "").replace(/\D/g, "");
+        const waHref = cleanWa ? `https://wa.me/${cleanWa.startsWith("0") ? "62" + cleanWa.slice(1) : cleanWa}` : "";
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs shadow-2xs">
             <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="font-extrabold text-slate-900">${o.orderCode || o.id}</span>
-                <span class="ml-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isCod ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800"}">
-                  ${o.paymentMethod || "COD"}
-                </span>
+              <span class="font-extrabold text-sm text-slate-900">${o.orderCode || "ORDER"}</span>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">${o.status || "Diproses"}</span>
+            </div>
+            <div class="text-[10px] text-slate-500">${tgl} • Bayar: <b>${o.paymentMethod || "COD"}</b></div>
+            <div class="font-extrabold text-slate-900">${o.customerName || "-"} (${o.customerPhone || "-"})</div>
+            <div class="text-[11px] text-slate-600">Alamat: ${o.address || "-"}</div>
+            ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-bold text-blue-600 underline">Buka Rute Maps</a>` : ""}
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
+              ${items.map((i) => `<div class="text-[11px] text-slate-800">• ${i.qty}x ${i.name}${i.optionsSummary ? ` <span class="text-[10px] text-slate-500">(${i.optionsSummary})</span>` : ""}</div>`).join("")}
+            </div>
+
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
+              <span class="font-extrabold text-sm text-orange-600">${formatRp(o.grandTotal)}</span>
+              <div class="flex items-center gap-1.5">
+                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-1.5 rounded-xl text-[11px]">WA</a>` : ""}
+                ${o.status !== "Sedang Diantar" && o.status !== "Selesai"
+                  ? `<button type="button" onclick="courierUpdateStatus('${o.id}', 'Sedang Diantar')" class="bg-amber-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-xl text-[11px]">Antar</button>`
+                  : ""}
+                ${o.status !== "Selesai"
+                  ? `<button type="button" onclick="courierUpdateStatus('${o.id}', 'Selesai')" class="bg-emerald-600 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[11px]">Selesai</button>`
+                  : ""}
               </div>
-              <span class="text-xs font-extrabold text-orange-600">${formatRp(o.grandTotal)}</span>
-            </div>
-
-            <div class="text-[11px] font-bold text-slate-800">${o.customerName || "-"} • ${o.customerPhone || "-"}</div>
-            <div class="text-[11px] text-slate-600">${o.address || "-"}</div>
-
-            <div class="flex flex-wrap gap-1.5">
-              ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-xl"><i class="fa-solid fa-location-dot"></i>Buka Rute GPS</a>` : ""}
-              ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl"><i class="fa-brands fa-whatsapp"></i>Chat WhatsApp Pembeli</a>` : ""}
-            </div>
-
-            <div class="bg-slate-50 rounded-xl p-2 space-y-0.5 text-[11px] text-slate-700">
-              ${items.map(i => `<div>• ${i.qty}x ${i.name}${i.optionsSummary ? ` <span class="text-[10px] text-slate-500">(${i.optionsSummary})</span>` : ""}</div>`).join("")}
-            </div>
-
-            <div class="flex gap-1.5 pt-1">
-              ${(o.status || "") !== "Dikirim Kurir" && (o.status || "") !== "Selesai"
-                ? `<button type="button" onclick="courierSetDeliveryStatus('${o.id}', 'Dikirim Kurir')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2 rounded-xl text-[11px]">Mulai Antar</button>`
-                : ""
-              }
-              ${(o.status || "") !== "Selesai"
-                ? `<button type="button" onclick="openCompleteDeliveryModal('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-xl text-[11px]">Selesai Diantar</button>`
-                : `<span class="flex-1 text-center bg-emerald-50 text-emerald-800 font-extrabold py-2 rounded-xl text-[11px]">✓ Terkirim ${o.deliveryProof ? "(Bukti Terlampir)" : ""}</span>`
-              }
             </div>
           </div>
         `;
       }).join("");
     }
 
-    window.toggleCodOrderChecklist = (orderId, isChecked) => {
-      if (isChecked) {
-        selectedCodOrderIds.add(orderId);
-      } else {
-        selectedCodOrderIds.delete(orderId);
-      }
-      updateCodCheckedSummary();
-    };
-
-    function updateCodCheckedSummary() {
-      let count = 0;
-      let sum = 0;
-      selectedCodOrderIds.forEach((id) => {
-        const o = ordersMap[id];
-        if (o && !o.codSettled && o.status !== "Dibatalkan") {
-          count += 1;
-          sum += Number(o.grandTotal || 0);
-        }
-      });
-      const countEl = document.getElementById("codCheckedCountText");
-      const sumEl = document.getElementById("codCheckedSumText");
-      if (countEl) countEl.textContent = `${count} Transaksi`;
-      if (sumEl) sumEl.textContent = formatRp(sum);
-    }
-
-    window.submitCheckedCodDeposit = async () => {
-      const validIds = Array.from(selectedCodOrderIds).filter((id) => {
-        const o = ordersMap[id];
-        return o && !o.codSettled && o.status !== "Dibatalkan";
-      });
-
-      if (!validIds.length) {
-        alert("Centang minimal 1 transaksi COD terlebih dahulu untuk disetorkan ke admin!");
-        return;
-      }
-
-      const totalNominal = validIds.reduce((s, id) => s + Number(ordersMap[id]?.grandTotal || 0), 0);
-      if (!confirm(`Setorkan ${validIds.length} transaksi COD senilai ${formatRp(totalNominal)} ke admin?`)) {
-        return;
-      }
-
-      const updates = {};
-      const nowTs = Date.now();
-      validIds.forEach((id) => {
-        updates[`orders/${id}/codSettled`] = true;
-        updates[`orders/${id}/codSettledAt`] = nowTs;
-        updates[`orders/${id}/codDepositRequested`] = true;
-      });
-
-      await update(ref(db), updates);
-      selectedCodOrderIds.clear();
-      renderCodDepositSection();
-      alert(`Setoran COD sebesar ${formatRp(totalNominal)} berhasil dikirim ke admin!`);
-    };
-
-    function renderCodDepositSection() {
-      const dateVal = document.getElementById("codFilterDate")?.value || "";
-      const monthVal = document.getElementById("codFilterMonth")?.value || "all";
-      const yearVal = (document.getElementById("codFilterYear")?.value || "").trim();
-
-      const labelParts = [];
-      if (dateVal) labelParts.push(`Tanggal: ${dateVal}`);
-      if (monthVal !== "all") labelParts.push(`Bulan: ${MONTH_NAMES[monthVal] || monthVal}`);
-      if (yearVal) labelParts.push(`Tahun: ${yearVal}`);
-      document.getElementById("codFilterActiveLabel").textContent =
-        `Menampilkan: ${labelParts.length ? labelParts.join(" • ") : "Semua Periode COD"}`;
-
-      const filteredCod = Object.entries(ordersMap || {})
-        .map(([id, o]) => ({ id, ...o }))
-        .filter(o => o && (o.paymentMethod || "COD") === "COD" && o.status !== "Dibatalkan")
-        .filter(o => {
-          const p = getDateParts(o.createdAt);
-          if (dateVal && p.isoDate !== dateVal) return false;
-          if (monthVal !== "all" && p.mm !== monthVal) return false;
-          if (yearVal && p.yyyy !== yearVal) return false;
-          return true;
-        })
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      const unsettledSum = filteredCod
-        .filter(o => !o.codSettled)
-        .reduce((acc, o) => acc + Number(o.grandTotal || 0), 0);
-
-      const settledSum = filteredCod
-        .filter(o => Boolean(o.codSettled))
-        .reduce((acc, o) => acc + Number(o.grandTotal || 0), 0);
-
-      const allSum = unsettledSum + settledSum;
-
-      document.getElementById("codUnsettledTotal").textContent = formatRp(unsettledSum);
-      document.getElementById("codSettledTotal").textContent = formatRp(settledSum);
-      document.getElementById("codAllPeriodTotal").textContent = formatRp(allSum);
-      document.getElementById("codFilteredCountBadge").textContent = `${filteredCod.length} Order`;
-
-      const listEl = document.getElementById("codOrdersList");
-      if (!filteredCod.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada transaksi COD untuk filter ini.</p>`;
-        updateCodCheckedSummary();
-        return;
-      }
-
-      listEl.innerHTML = filteredCod.map((o) => {
-        const p = getDateParts(o.createdAt);
-        const settled = Boolean(o.codSettled);
-        const checked = !settled && selectedCodOrderIds.has(o.id);
-
-        return `
-          <label class="border ${checked ? "border-orange-400 bg-orange-50/40" : "border-slate-200"} rounded-2xl p-3 flex items-center justify-between gap-2.5 text-xs cursor-pointer">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <input
-                type="checkbox"
-                ${settled ? "disabled" : ""}
-                ${checked ? "checked" : ""}
-                onchange="toggleCodOrderChecklist('${o.id}', this.checked)"
-                class="mt-1 w-4 h-4 rounded text-orange-600 shrink-0"
-              />
-              <div class="min-w-0">
-                <div class="font-extrabold text-slate-900">
-                  ${o.orderCode || o.id} • <span class="text-orange-600">${formatRp(o.grandTotal)}</span>
-                  ${o.deliveryProof ? `<span class="ml-1 text-[9px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded">Ada Foto Bukti</span>` : ""}
-                </div>
-                <div class="text-[10px] text-slate-500">${p.formatted} • ${o.customerName || "-"} • Status: ${o.status || "-"}</div>
-              </div>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold shrink-0 ${settled ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">
-              ${settled ? "✓ Sudah Disetor" : "Belum Disetor"}
-            </span>
-          </label>
-        `;
-      }).join("");
-
-      updateCodCheckedSummary();
-    }
-
     onValue(ref(db, "settings"), (snap) => {
-      settingsMap = snap.val() || {};
+      settingsMap = snap.exists() ? snap.val() : {};
     });
 
     onValue(ref(db, "orders"), (snap) => {
       ordersMap = snap.val() || {};
-      renderCourierDeliveries();
-      renderCodDepositSection();
+      if (sessionStorage.getItem(COURIER_SESSION_KEY) === "1") {
+        renderCourierOrders();
+      }
     });
+
+    if (sessionStorage.getItem(COURIER_SESSION_KEY) === "1") {
+      showCourierDashboard();
+    }
   </script>
 </body>
 </html>
