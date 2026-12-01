@@ -57,16 +57,41 @@
     </div>
   </div>
 
+  <!-- Modal Selayar Penuh Khusus Pesanan Masuk -->
+  <div id="fullscreenIncomingOrdersModal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col">
+    <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
+      <div>
+        <h3 class="font-extrabold text-sm">🖥️ Pesanan Masuk — Tampilan Selayar Penuh</h3>
+        <p id="fullscreenIncomingMeta" class="text-[11px] text-amber-300 font-semibold">0 Pesanan Masuk</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="date" id="fullscreenIncomingDateInput" onchange="syncAdminOrderDateFromFullscreen(this.value)" class="px-2.5 py-1.5 text-xs rounded-xl bg-slate-800 text-white border border-slate-700 font-bold" />
+        <button type="button" onclick="refreshAdminData()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold px-3 py-1.5 rounded-xl text-xs">
+          <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
+        </button>
+        <button type="button" onclick="closeFullscreenIncomingOrders()" class="bg-red-600 hover:bg-red-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs">
+          Tutup Selayar
+        </button>
+      </div>
+    </div>
+    <div id="fullscreenIncomingOrdersList" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 content-start"></div>
+  </div>
+
   <!-- Header Admin -->
   <header class="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow rounded-b-3xl space-y-3">
     <div class="flex items-center justify-between gap-2">
       <div>
         <h1 class="font-extrabold text-base leading-tight">🛠️ Admin BIKIN NAGIH</h1>
-        <p class="text-[11px] text-slate-300">Kelola pesanan, menu, promo, setoran COD & pengaturan toko</p>
+        <p id="adminHeaderSubtitle" class="text-[11px] text-slate-300">Kelola pesanan, menu, promo, setoran COD & pengaturan toko</p>
       </div>
-      <button type="button" onclick="lockAdminSession()" class="text-[11px] font-extrabold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-xl">
-        <i class="fa-solid fa-lock mr-1"></i>Kunci
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="refreshAdminData()" class="text-[11px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 px-3 py-1.5 rounded-xl">
+          <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
+        </button>
+        <button type="button" onclick="lockAdminSession()" class="text-[11px] font-extrabold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-xl">
+          <i class="fa-solid fa-lock mr-1"></i>Kunci
+        </button>
+      </div>
     </div>
 
     <div class="grid grid-cols-5 gap-1 bg-white/10 p-1 rounded-2xl">
@@ -116,15 +141,41 @@
           <h2 class="font-extrabold text-sm text-slate-900">📦 Daftar Pesanan Masuk</h2>
           <p class="text-[10px] text-slate-500">Update status pesanan & cek bukti bayar / bukti kirim</p>
         </div>
-        <select id="orderStatusFilter" onchange="renderAdminOrders()" class="px-3 py-1.5 text-xs border rounded-xl bg-slate-50 font-bold">
-          <option value="Semua">Semua Status</option>
-          <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
-          <option value="Diproses">Diproses</option>
-          <option value="Dikirim Kurir">Dikirim Kurir</option>
-          <option value="Selesai">Selesai</option>
-          <option value="Dibatalkan">Dibatalkan</option>
-        </select>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input type="date" id="orderSpecificDateInput" onchange="renderAdminOrders()" class="px-2.5 py-1.5 text-xs border rounded-xl bg-slate-50 font-bold" />
+          <button type="button" onclick="clearOrderSpecificDate()" class="px-2 py-1.5 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">
+            Semua Tgl
+          </button>
+          <select id="orderStatusFilter" onchange="renderAdminOrders()" class="px-3 py-1.5 text-xs border rounded-xl bg-slate-50 font-bold">
+            <option value="Semua">Semua Status</option>
+            <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Dikirim Kurir">Dikirim Kurir</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
       </div>
+
+      <!-- Pemisah Pesanan Masuk / Diproses / Selesai + Tombol Selayar Penuh -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl flex-1 min-w-[240px]">
+          <button type="button" onclick="setOrderStageTab('masuk')" id="orderStageTab-masuk" class="py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white">
+            Pesanan Masuk (<span id="orderStageCount-masuk">0</span>)
+          </button>
+          <button type="button" onclick="setOrderStageTab('diproses')" id="orderStageTab-diproses" class="py-1.5 px-2.5 rounded-xl text-[11px] font-bold text-slate-700">
+            Diproses (<span id="orderStageCount-diproses">0</span>)
+          </button>
+          <button type="button" onclick="setOrderStageTab('selesai')" id="orderStageTab-selesai" class="py-1.5 px-2.5 rounded-xl text-[11px] font-bold text-slate-700">
+            Selesai (<span id="orderStageCount-selesai">0</span>)
+          </button>
+        </div>
+        <button type="button" onclick="openFullscreenIncomingOrders()" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-3 py-2 rounded-xl text-[11px] flex items-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-expand"></i>
+          <span>Layar Penuh Pesanan Masuk</span>
+        </button>
+      </div>
+
       <div id="adminOrdersList" class="space-y-2.5"></div>
     </section>
 
@@ -293,6 +344,7 @@
               <option value="nominal">Potongan Nominal (Rp)</option>
               <option value="percent">Diskon Persen (%)</option>
               <option value="free_ongkir">Gratis Ongkir (Potong Ongkir 100%)</option>
+              <option value="other">Lainnya</option>
             </select>
           </div>
           <div>
@@ -306,6 +358,14 @@
           <div>
             <label class="text-[11px] font-bold text-slate-700 block mb-1">Maks. Pakai / Pembeli</label>
             <input type="number" id="promoMaxUsesInput" min="1" value="1" class="w-full px-3 py-2 text-xs border rounded-xl" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-700 block mb-1">Ambil Hadiah</label>
+            <input type="text" id="promoFreeGiftInput" placeholder="Contoh: Es Teh Manis / Merch Bikin Nagih" class="w-full px-3 py-2 text-xs border rounded-xl" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-700 block mb-1">Pilihan Produk Gratis (Pisahkan Koma)</label>
+            <input type="text" id="promoFreeProductsInput" placeholder="Contoh: Cimol, Tahu Walik, Es Jeruk" class="w-full px-3 py-2 text-xs border rounded-xl" />
           </div>
           <div>
             <label class="text-[11px] font-bold text-slate-700 block mb-1">Status Awal Promo</label>
@@ -493,6 +553,7 @@
     let qrisBase64Temp = "";
     let menuImageBase64Temp = "";
     let promoImageBase64Temp = "";
+    let currentOrderStageTab = "masuk";
 
     const optionDraft = {
       topings: [],
@@ -540,6 +601,18 @@
       document.getElementById("adminPinGate")?.classList.remove("hidden");
     };
 
+    window.refreshAdminData = () => {
+      const subEl = document.getElementById("adminHeaderSubtitle");
+      if (subEl) subEl.textContent = "Memperbarui data...";
+      renderAdminOrders();
+      renderAdminMenus();
+      renderAdminPromos();
+      renderAdminCodDeposits();
+      setTimeout(() => {
+        if (subEl) subEl.textContent = "Kelola pesanan, menu, promo, setoran COD & pengaturan toko";
+      }, 300);
+    };
+
     window.changeAdminPin = async () => {
       const oldPin = document.getElementById("oldAdminPinInput").value.trim();
       const newPin = document.getElementById("newAdminPinInput").value.trim();
@@ -578,6 +651,51 @@
       if (tab === "cod") renderAdminCodDeposits();
       if (tab === "promos") renderPromoActiveMenusSelector();
     };
+
+    window.setOrderStageTab = (stage) => {
+      currentOrderStageTab = stage;
+      ["masuk", "diproses", "selesai"].forEach((s) => {
+        const btn = document.getElementById("orderStageTab-" + s);
+        if (btn) {
+          btn.className = s === stage
+            ? "py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white"
+            : "py-1.5 px-2.5 rounded-xl text-[11px] font-bold text-slate-700";
+        }
+      });
+      renderAdminOrders();
+    };
+
+    window.clearOrderSpecificDate = () => {
+      const inp = document.getElementById("orderSpecificDateInput");
+      if (inp) inp.value = "";
+      renderAdminOrders();
+    };
+
+    window.openFullscreenIncomingOrders = () => {
+      const mainDate = document.getElementById("orderSpecificDateInput")?.value || "";
+      const fsDate = document.getElementById("fullscreenIncomingDateInput");
+      if (fsDate) fsDate.value = mainDate;
+      document.getElementById("fullscreenIncomingOrdersModal")?.classList.remove("hidden");
+      renderFullscreenIncomingOrders();
+    };
+
+    window.closeFullscreenIncomingOrders = () => {
+      document.getElementById("fullscreenIncomingOrdersModal")?.classList.add("hidden");
+    };
+
+    window.syncAdminOrderDateFromFullscreen = (val) => {
+      const mainDate = document.getElementById("orderSpecificDateInput");
+      if (mainDate) mainDate.value = val;
+      renderAdminOrders();
+      renderFullscreenIncomingOrders();
+    };
+
+    function classifyOrderStage(status) {
+      const st = String(status || "Menunggu Konfirmasi");
+      if (st === "Selesai" || st === "Dibatalkan") return "selesai";
+      if (st === "Diproses" || st === "Dikirim Kurir" || st === "Sedang Diantar") return "diproses";
+      return "masuk";
+    }
 
     window.openProofModal = (imgSrc, titleText = "Bukti Foto") => {
       if (!imgSrc) return;
@@ -891,9 +1009,86 @@
       });
     };
 
+    function getDatePartsFromTs(ts) {
+      const d = new Date(Number(ts || Date.now()));
+      const yyyy = String(d.getFullYear());
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return { yyyy, mm, dd, isoDate: `${yyyy}-${mm}-${dd}` };
+    }
+
+    function renderSingleOrderCard(o, isFullscreen = false) {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const tgl = o.createdAt ? new Date(Number(o.createdAt)).toLocaleString("id-ID") : "";
+      const giftBadge = o.freeProductChoice
+        ? `<div class="text-[11px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1">🎁 Produk Gratis Dipilih: ${o.freeProductChoice}</div>`
+        : "";
+
+      return `
+        <div class="${isFullscreen ? "bg-white" : ""} border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-extrabold text-slate-900">${o.orderCode || o.id}</span>
+              <span class="text-[11px] font-bold text-slate-700 ml-1.5">${o.customerName || "-"} (${o.customerPhone || "-"})</span>
+            </div>
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1 text-[11px] border rounded-xl bg-slate-50 font-extrabold">
+              ${["Menunggu Konfirmasi", "Diproses", "Dikirim Kurir", "Selesai", "Dibatalkan"].map(st =>
+                `<option value="${st}" ${(o.status || "Menunggu Konfirmasi") === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </div>
+          <div class="text-[10px] text-slate-500">${tgl} • Bayar: <b>${o.paymentMethod || "COD"}</b> • Total: <b class="text-orange-600">${formatRp(o.grandTotal)}</b></div>
+          <div class="text-[11px] text-slate-700">Alamat: ${o.address || "-"} ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="text-blue-600 underline font-bold ml-1">Maps</a>` : ""}</div>
+          ${giftBadge}
+          <div class="bg-slate-50 rounded-xl p-2 space-y-0.5 text-[11px]">
+            ${items.map(i => `<div>• ${i.qty}x ${i.name}${i.optionsSummary ? ` <span class="text-[10px] text-slate-500">[${i.optionsSummary}]</span>` : ""}</div>`).join("")}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+            <div class="flex flex-wrap gap-1.5">
+              ${o.paymentProof
+                ? `<button type="button" onclick="openProofModal('${o.paymentProof}', 'Bukti Pembayaran Pelanggan')" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl">Bukti Bayar Pembeli</button>`
+                : `<span class="text-[10px] text-slate-400">Tanpa bukti bayar</span>`
+              }
+              ${o.deliveryProof
+                ? `<button type="button" onclick="openProofModal('${o.deliveryProof}', 'Bukti Pengiriman Kurir')" class="text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-xl">Bukti Kirim Kurir</button>`
+                : ""
+              }
+            </div>
+            ${(o.paymentMethod || "COD") === "COD"
+              ? `<button type="button" onclick="toggleCodSettled('${o.id}', ${!o.codSettled})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl ${o.codSettled ? "bg-emerald-600 text-white" : (o.codDepositRequested ? "bg-orange-600 text-white" : "bg-amber-100 text-amber-900")}">${o.codSettled ? "COD Sudah Disetor" : (o.codDepositRequested ? "Kurir Ajukan Setor • Terima" : "Tandai COD Disetor")}</button>`
+              : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFullscreenIncomingOrders() {
+      const box = document.getElementById("fullscreenIncomingOrdersList");
+      const meta = document.getElementById("fullscreenIncomingMeta");
+      if (!box) return;
+      const specificDate = document.getElementById("fullscreenIncomingDateInput")?.value || "";
+      const list = Object.entries(ordersMap || {})
+        .map(([id, o]) => ({ id, ...o }))
+        .filter(o => o && classifyOrderStage(o.status) === "masuk")
+        .filter(o => !specificDate || getDatePartsFromTs(o.createdAt).isoDate === specificDate)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (meta) {
+        meta.textContent = `${list.length} Pesanan Masuk${specificDate ? ` • Tanggal ${specificDate}` : ""}`;
+      }
+      if (!list.length) {
+        box.innerHTML = `<div class="col-span-full text-center text-slate-400 text-xs py-10">Tidak ada pesanan masuk.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(o => renderSingleOrderCard(o, true)).join("");
+    }
+
     function renderAdminOrders() {
       const box = document.getElementById("adminOrdersList");
       const filterVal = document.getElementById("orderStatusFilter")?.value || "Semua";
+      const specificDate = document.getElementById("orderSpecificDateInput")?.value || "";
+
       const allEntries = Object.entries(ordersMap || {}).map(([id, o]) => ({ id, ...o }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -906,61 +1101,31 @@
         .reduce((s, o) => s + Number(o.grandTotal || 0), 0);
       document.getElementById("kpiPendingCod").textContent = formatRp(pendingCodSum);
 
-      const filtered = allEntries.filter(o => filterVal === "Semua" || (o.status || "Menunggu Konfirmasi") === filterVal);
+      const dateMatched = allEntries.filter(o => !specificDate || getDatePartsFromTs(o.createdAt).isoDate === specificDate);
+      const masukCount = dateMatched.filter(o => classifyOrderStage(o.status) === "masuk").length;
+      const diprosesCount = dateMatched.filter(o => classifyOrderStage(o.status) === "diproses").length;
+      const selesaiCount = dateMatched.filter(o => classifyOrderStage(o.status) === "selesai").length;
+
+      const cMasuk = document.getElementById("orderStageCount-masuk");
+      const cDiproses = document.getElementById("orderStageCount-diproses");
+      const cSelesai = document.getElementById("orderStageCount-selesai");
+      if (cMasuk) cMasuk.textContent = String(masukCount);
+      if (cDiproses) cDiproses.textContent = String(diprosesCount);
+      if (cSelesai) cSelesai.textContent = String(selesaiCount);
+
+      const filtered = dateMatched
+        .filter(o => classifyOrderStage(o.status) === currentOrderStageTab)
+        .filter(o => filterVal === "Semua" || (o.status || "Menunggu Konfirmasi") === filterVal);
 
       if (!filtered.length) {
         box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada pesanan.</p>`;
-        return;
+      } else {
+        box.innerHTML = filtered.map(o => renderSingleOrderCard(o, false)).join("");
       }
 
-      box.innerHTML = filtered.map((o) => {
-        const items = Array.isArray(o.items) ? o.items : [];
-        const tgl = o.createdAt ? new Date(Number(o.createdAt)).toLocaleString("id-ID") : "";
-        return `
-          <div class="border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="font-extrabold text-slate-900">${o.orderCode || o.id}</span>
-                <span class="text-[11px] font-bold text-slate-700 ml-1.5">${o.customerName || "-"} (${o.customerPhone || "-"})</span>
-              </div>
-              <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1 text-[11px] border rounded-xl bg-slate-50 font-extrabold">
-                ${["Menunggu Konfirmasi", "Diproses", "Dikirim Kurir", "Selesai", "Dibatalkan"].map(st =>
-                  `<option value="${st}" ${(o.status || "Menunggu Konfirmasi") === st ? "selected" : ""}>${st}</option>`
-                ).join("")}
-              </select>
-            </div>
-            <div class="text-[10px] text-slate-500">${tgl} • Bayar: <b>${o.paymentMethod || "COD"}</b> • Total: <b class="text-orange-600">${formatRp(o.grandTotal)}</b></div>
-            <div class="text-[11px] text-slate-700">Alamat: ${o.address || "-"} ${o.mapsLink ? `<a href="${o.mapsLink}" target="_blank" class="text-blue-600 underline font-bold ml-1">Maps</a>` : ""}</div>
-            <div class="bg-slate-50 rounded-xl p-2 space-y-0.5 text-[11px]">
-              ${items.map(i => `<div>• ${i.qty}x ${i.name}${i.optionsSummary ? ` <span class="text-[10px] text-slate-500">[${i.optionsSummary}]</span>` : ""}</div>`).join("")}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
-              <div class="flex flex-wrap gap-1.5">
-                ${o.paymentProof
-                  ? `<button type="button" onclick="openProofModal('${o.paymentProof}', 'Bukti Pembayaran Pelanggan')" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl">Bukti Bayar Pembeli</button>`
-                  : `<span class="text-[10px] text-slate-400">Tanpa bukti bayar</span>`
-                }
-                ${o.deliveryProof
-                  ? `<button type="button" onclick="openProofModal('${o.deliveryProof}', 'Bukti Pengiriman Kurir')" class="text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-xl">Bukti Kirim Kurir</button>`
-                  : ""
-                }
-              </div>
-              ${(o.paymentMethod || "COD") === "COD"
-                ? `<button type="button" onclick="toggleCodSettled('${o.id}', ${!o.codSettled})" class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl ${o.codSettled ? "bg-emerald-600 text-white" : (o.codDepositRequested ? "bg-orange-600 text-white" : "bg-amber-100 text-amber-900")}">${o.codSettled ? "COD Sudah Disetor" : (o.codDepositRequested ? "Kurir Ajukan Setor • Terima" : "Tandai COD Disetor")}</button>`
-                : ""
-              }
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function getDatePartsFromTs(ts) {
-      const d = new Date(Number(ts || Date.now()));
-      const yyyy = String(d.getFullYear());
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return { yyyy, mm, dd, isoDate: `${yyyy}-${mm}-${dd}` };
+      if (!document.getElementById("fullscreenIncomingOrdersModal")?.classList.contains("hidden")) {
+        renderFullscreenIncomingOrders();
+      }
     }
 
     window.resetAdminCodFilter = () => {
@@ -1041,6 +1206,11 @@
       const rewardValue = Number(document.getElementById("promoRewardValueInput").value || 0);
       const minOrder = Number(document.getElementById("promoMinOrderInput").value || 0);
       const maxUsesPerBuyer = Math.max(1, Number(document.getElementById("promoMaxUsesInput").value || 1));
+      const freeGiftLabel = document.getElementById("promoFreeGiftInput").value.trim();
+      const freeProductOptions = String(document.getElementById("promoFreeProductsInput").value || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
       const isActive = document.getElementById("promoActiveInput").value === "true";
 
       const checkedBoxes = Array.from(document.querySelectorAll('input[name="promoRequiredMenuCheckbox"]:checked'));
@@ -1064,6 +1234,8 @@
         rewardValue,
         minOrder,
         maxUsesPerBuyer,
+        freeGiftLabel,
+        freeProductOptions,
         requiredMenuIds,
         requiredMenuNames,
         image: finalImage,
@@ -1074,7 +1246,7 @@
       });
 
       promoImageBase64Temp = "";
-      ["promoTitleInput", "promoManualTypeInput", "promoRewardValueInput", "promoMinOrderInput", "promoImageInput", "promoImageFileInput", "promoTermsInput", "promoDescInput"]
+      ["promoTitleInput", "promoManualTypeInput", "promoRewardValueInput", "promoMinOrderInput", "promoFreeGiftInput", "promoFreeProductsInput", "promoImageInput", "promoImageFileInput", "promoTermsInput", "promoDescInput"]
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       document.getElementById("promoMaxUsesInput").value = "1";
       document.getElementById("promoActiveInput").value = "true";
@@ -1111,6 +1283,10 @@
         const reqText = Array.isArray(p.requiredMenuNames) && p.requiredMenuNames.length
           ? ` • Wajib: ${p.requiredMenuNames.join(", ")}`
           : "";
+        const giftText = p.freeGiftLabel ? ` • Hadiah: ${p.freeGiftLabel}` : "";
+        const freeProdText = Array.isArray(p.freeProductOptions) && p.freeProductOptions.length
+          ? ` • Produk Gratis: ${p.freeProductOptions.join(", ")}`
+          : "";
         return `
           <div class="border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -1120,7 +1296,7 @@
                   ${p.title}
                   <span class="text-[10px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full ml-1">${p.promoTypeLabel || "Promo"}</span>
                 </div>
-                <div class="text-[10px] text-slate-500">Min. ${formatRp(p.minOrder || 0)} • Maks ${p.maxUsesPerBuyer || 1}x/pembeli${reqText}</div>
+                <div class="text-[10px] text-slate-500">Min. ${formatRp(p.minOrder || 0)} • Maks ${p.maxUsesPerBuyer || 1}x/pembeli${reqText}${giftText}${freeProdText}</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
