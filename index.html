@@ -3,127 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bikin Nagih - Pesan Antar Kuliner</title>
+  <title>BIKIN NAGIH - Pesan Makanan, Minuman & Cemilan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #f8fafc;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="max-w-lg mx-auto bg-slate-50 min-h-screen pb-28">
+<body class="bg-gradient-to-b from-amber-500 via-orange-500 to-amber-100 min-h-screen max-w-md mx-auto pb-28 shadow-2xl">
 
-  <!-- Pop-up Selamat Datang -->
-  <div id="welcomePopupModal" onclick="closeWelcomePopup()" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3.5 shadow-2xl text-center">
+  <!-- Pop-up Selamat Datang Saat Pertama Kali Buka Aplikasi -->
+  <div id="welcomePopupModal" onclick="closeWelcomePopup()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl text-center">
       <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto text-xl">
         <i class="fa-solid fa-fire-flame-curved"></i>
       </div>
       <div class="space-y-1">
-        <span class="text-[10px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-0.5 rounded-full">Selamat Datang</span>
-        <h2 class="font-extrabold text-base text-slate-900">Halo di BIKIN NAGIH!</h2>
+        <span class="inline-block text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">BIKIN NAGIH</span>
+        <h2 class="font-extrabold text-base text-slate-900">Selamat Datang di BIKIN NAGIH!</h2>
         <p id="welcomePopupMessage" class="text-xs text-slate-600 leading-relaxed">
-          Nikmati menu favorit hangat & siap antar. Cek promo voucher & gratis ongkir sebelum checkout!
+          Nikmati aneka seblak, minuman segar, dan cemilan favorit. Pilih menu, atur opsi, lalu checkout dengan mudah!
         </p>
       </div>
-      <button type="button" onclick="closeWelcomePopup()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-        Mulai Belanja
+      <button type="button" onclick="closeWelcomePopup()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-2xl text-xs shadow">
+        Mulai Jajan Sekarang
       </button>
     </div>
   </div>
 
-  <!-- Pop-up Terima Kasih Order -->
-  <div id="thankYouOrderModal" onclick="closeThankYouPopup()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3.5 shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl">
-        <i class="fa-solid fa-circle-check"></i>
+  <!-- Pop-up Tambah Jajan Lagi atau Tidak Setelah Masukkan Item -->
+  <div id="addMoreSnackModal" onclick="closeAddMoreSnackModal()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-bag-shopping"></i>
       </div>
       <div class="space-y-1">
-        <span id="thankYouOrderCode" class="text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">BN-000000</span>
-        <h2 class="font-extrabold text-base text-slate-900">Terima Kasih atas Pesanan Anda!</h2>
-        <p id="thankYouOrderDesc" class="text-xs text-slate-600 leading-relaxed">
-          Pesanan sudah tercatat. Silakan lanjutkan konfirmasi ke WhatsApp toko atau pantau di menu Riwayat.
-        </p>
+        <h2 class="font-extrabold text-base text-slate-900">Item Masuk ke Daftar Pesanan!</h2>
+        <p class="text-xs text-slate-600">Tambah jajan lagi atau tidak?</p>
       </div>
-      <div class="space-y-2 pt-1">
-        <a id="thankYouWaLink" href="#" target="_blank" rel="noopener noreferrer" onclick="closeThankYouPopup()" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
-          <i class="fa-brands fa-whatsapp mr-1"></i>Kirim Konfirmasi ke WhatsApp
-        </a>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeThankYouPopup(); switchMainView('history');" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2 rounded-xl text-xs">
-            Lihat Riwayat
-          </button>
-          <button type="button" onclick="closeThankYouPopup()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2 rounded-xl text-xs">
-            Tutup
-          </button>
-        </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="chooseAddMoreSnack(true)" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 px-3 rounded-2xl text-xs shadow">
+          Tambah Lagi
+        </button>
+        <button type="button" onclick="chooseAddMoreSnack(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 px-3 rounded-2xl text-xs">
+          Tidak
+        </button>
       </div>
     </div>
   </div>
 
   <!-- Modal Pratinjau QRIS Perusahaan -->
   <div id="qrisPreviewModal" onclick="closeQrisPreviewModal()" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xs rounded-3xl p-4 space-y-3 shadow-2xl text-center">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl text-center">
       <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-extrabold text-xs text-slate-900">QRIS Perusahaan Bikin Nagih</h3>
-        <button type="button" onclick="closeQrisPreviewModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs">
+        <h3 class="font-extrabold text-xs text-slate-900">QRIS Pembayaran BIKIN NAGIH</h3>
+        <button type="button" onclick="closeQrisPreviewModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-xs">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <img id="qrisModalImg" src="" alt="QRIS Perusahaan" class="w-full max-h-72 object-contain rounded-2xl border bg-white p-2" />
-      <p id="qrisModalCaption" class="text-[11px] font-semibold text-slate-600"></p>
+      <img id="qrisModalImg" src="" alt="QRIS Perusahaan" class="w-full max-h-80 object-contain rounded-2xl border bg-slate-50 p-2" />
+      <p id="qrisModalCaption" class="text-[11px] text-slate-600 font-semibold"></p>
       <button type="button" onclick="closeQrisPreviewModal()" class="w-full bg-slate-900 text-white font-extrabold py-2.5 rounded-xl text-xs">
-        Tutup Pratinjau
+        Tutup QRIS
       </button>
     </div>
   </div>
 
-  <!-- Header Toko Pembeli -->
-  <header class="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow-md rounded-b-3xl space-y-2.5">
+  <!-- Pop-up Terima Kasih Setelah Pesanan Berhasil Dikirim -->
+  <div id="thankYouOrderModal" onclick="closeThankYouPopup()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div class="space-y-1">
+        <span id="thankYouOrderCode" class="inline-block text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">ORDER</span>
+        <h2 class="font-extrabold text-base text-slate-900">Terima Kasih Atas Pesanan Anda!</h2>
+        <p id="thankYouOrderDesc" class="text-xs text-slate-600 leading-relaxed">
+          Pesanan Anda sudah kami terima dan sedang menunggu konfirmasi penjual.
+        </p>
+      </div>
+      <div class="space-y-2 pt-1">
+        <a id="thankYouWaLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-2xl text-xs shadow flex items-center justify-center gap-1.5">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span>Konfirmasi ke WhatsApp Toko</span>
+        </a>
+        <button type="button" onclick="closeThankYouPopup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 rounded-2xl text-xs">
+          Selesai &amp; Lihat Riwayat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-orange-600 via-red-500 to-amber-500 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow-lg rounded-b-3xl space-y-2.5">
     <div class="flex items-center justify-between gap-2">
       <div>
-        <h1 class="font-extrabold text-base leading-tight tracking-tight">🔥 BIKIN NAGIH</h1>
-        <p id="storeBannerText" class="text-[11px] text-orange-50">Pesan antar cepat & praktis langsung ke rumah</p>
+        <h1 class="font-extrabold text-lg tracking-tight leading-tight">🔥 BIKIN NAGIH</h1>
+        <p id="storeBannerText" class="text-[11px] text-amber-100 font-medium">Pesan cepat &amp; fresh langsung dari dapur</p>
       </div>
       <span id="storeStatusBadge" class="bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px] shrink-0">
-        Buka
+        Memuat...
       </span>
     </div>
 
-    <!-- Pengumuman Bergeser Otomatis -->
-    <div id="announcementSliderWrap" class="hidden bg-black/20 border border-white/25 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="bg-amber-400 text-slate-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase shrink-0">Info</span>
-        <p id="announcementSlideText" class="text-[11px] font-bold text-amber-50 truncate transition-all duration-300"></p>
+    <div id="announcementSliderWrap" class="hidden bg-black/20 border border-white/20 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <i class="fa-solid fa-bullhorn text-[11px] text-amber-200 shrink-0"></i>
+        <span id="announcementSlideText" class="text-[11px] font-bold text-white truncate"></span>
       </div>
       <div id="announcementDots" class="flex items-center gap-1 shrink-0"></div>
     </div>
 
-    <!-- Navigasi Utama -->
-    <div class="grid grid-cols-4 gap-1 bg-black/15 p-1 rounded-2xl">
+    <nav class="grid grid-cols-4 gap-1 bg-black/15 p-1 rounded-2xl">
       <button type="button" onclick="switchMainView('shop')" id="mainNav-shop" class="py-2 px-1.5 rounded-xl text-[10px] font-extrabold bg-white text-orange-700 shadow-2xs flex items-center justify-center gap-1">
-        🍽️ Menu
+        <span>🍽️</span><span>Menu</span>
       </button>
       <button type="button" onclick="switchMainView('options')" id="mainNav-options" class="py-2 px-1.5 rounded-xl text-[10px] font-bold text-white/90 flex items-center justify-center gap-1">
-        🎛️ Opsi
+        <span>🎛️</span><span>Opsi</span><span id="navCartCountBadge" class="bg-amber-300 text-slate-950 font-extrabold px-1.5 py-0.2 rounded-full text-[9px]">0</span>
       </button>
       <button type="button" onclick="switchMainView('checkout')" id="mainNav-checkout" class="py-2 px-1.5 rounded-xl text-[10px] font-bold text-white/90 flex items-center justify-center gap-1">
-        <span>🧾 Bayar</span>
-        <span id="navCartCountBadge" class="bg-slate-900/40 text-white px-1.5 py-0.2 rounded-full text-[9px]">0</span>
+        <span>🧾</span><span>Checkout</span>
       </button>
       <button type="button" onclick="switchMainView('history')" id="mainNav-history" class="py-2 px-1.5 rounded-xl text-[10px] font-bold text-white/90 flex items-center justify-center gap-1">
-        <span>📜 Riwayat</span>
-        <span id="navHistoryCountBadge" class="bg-slate-900/40 text-white px-1.5 py-0.2 rounded-full text-[9px]">0</span>
+        <span>🕒</span><span>Riwayat</span><span id="navHistoryCountBadge" class="bg-white/25 text-white font-extrabold px-1.5 py-0.2 rounded-full text-[9px]">0</span>
       </button>
-    </div>
+    </nav>
 
-    <!-- Filter Kategori Menu -->
     <div id="categoryFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
       <button type="button" onclick="filterMenuCategory('Semua')" id="catBtn-Semua" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white whitespace-nowrap">Semua</button>
       <button type="button" onclick="filterMenuCategory('Makanan')" id="catBtn-Makanan" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/90 text-slate-800 whitespace-nowrap">Makanan</button>
@@ -133,301 +141,257 @@
   </header>
 
   <main class="p-4 space-y-4">
-    <!-- HALAMAN 1: PILIH PRODUK / MENU & BANNER PROMOSI -->
-    <div id="view-shop" class="space-y-4">
-      <section class="space-y-2">
+    <!-- HALAMAN 1: MENU & PROMO -->
+    <section id="view-shop" class="space-y-4">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-3.5 shadow-md space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-extrabold text-xs text-slate-900">🎁 Promo & Penawaran</h2>
+          <h2 class="font-extrabold text-xs text-slate-900">🎁 Promo &amp; Voucher Aktif</h2>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="prevPromoSlide()" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] flex items-center justify-center shadow-2xs" title="Promo Sebelumnya">
+            <button type="button" onclick="prevPromoSlide()" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <button type="button" onclick="nextPromoSlide()" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] flex items-center justify-center shadow-2xs" title="Promo Berikutnya">
+            <button type="button" onclick="nextPromoSlide()" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] flex items-center justify-center">
               <i class="fa-solid fa-chevron-right"></i>
             </button>
           </div>
         </div>
-
-        <div id="promoSideScrollTrack" class="relative flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+        <div id="promoSideScrollTrack" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-1">
           <p class="text-[11px] text-slate-400">Memuat promo...</p>
         </div>
-
         <div id="promoCarouselDots" class="flex items-center justify-center gap-1.5 pt-0.5"></div>
-      </section>
+      </div>
 
-      <section class="space-y-2.5">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-4 shadow-md space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-xs text-slate-900">🍽️ Pilih Produk / Menu</h2>
-          <span id="menuCountBadge" class="text-[10px] font-bold text-slate-500">0 Menu</span>
+          <h2 class="font-extrabold text-sm text-slate-900">🍽️ Daftar Menu</h2>
+          <span id="menuCountBadge" class="text-[11px] font-bold text-orange-700 bg-orange-100 px-2.5 py-0.5 rounded-full">0 Menu</span>
         </div>
         <div id="buyerMenusContainer" class="space-y-2.5">
-          <p class="text-center text-xs text-slate-400 py-6">Memuat menu...</p>
+          <p class="text-center text-xs text-slate-400 py-6">Memuat daftar menu dari Firebase...</p>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <!-- HALAMAN 2: PILIH OPSI PRODUK & DOUBLE ORDER -->
-    <section id="view-options" class="hidden space-y-3.5">
-      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
+    <!-- HALAMAN 2: OPSI PRODUK & DAFTAR PESANAN -->
+    <section id="view-options" class="hidden space-y-4">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-4 shadow-md space-y-3.5">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
-            <h2 class="font-extrabold text-sm text-slate-900">🎛️ Halaman Pilihan Opsi Produk</h2>
-            <p class="text-[10px] text-slate-500">Atur opsi produk (bisa tambah produk sama / double order)</p>
+            <h2 class="font-extrabold text-sm text-slate-900">🎛️ Pengaturan Opsi Produk</h2>
+            <p class="text-[11px] text-slate-500">Pilih produk, atur jumlah toping, level pedas/kuah/kemanisan/ice-panas</p>
           </div>
-          <button type="button" onclick="switchMainView('shop')" class="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">
-            ← Pilih Menu
+          <button type="button" onclick="switchMainView('shop')" class="text-[11px] font-bold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-xl">
+            + Menu Lain
           </button>
         </div>
 
         <div>
-          <label class="text-[11px] font-bold text-slate-700 block mb-1">Produk yang Sedang Diatur Opsinya</label>
-          <select id="optionTargetMenuSelect" onchange="selectMenuForOptionEditor(this.value)" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 font-extrabold text-slate-900"></select>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Pilih Produk yang Diatur</label>
+          <select id="optionTargetMenuSelect" onchange="selectMenuForOptionEditor(this.value)" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 font-bold"></select>
         </div>
 
-        <div id="activeOptionMenuHeader" class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
           <div>
             <div id="activeOptionMenuName" class="font-extrabold text-xs text-slate-900">-</div>
             <div id="activeOptionMenuMeta" class="text-[10px] text-slate-600">-</div>
           </div>
-          <div id="activeOptionItemPreviewPrice" class="font-extrabold text-xs text-orange-600">Rp 0</div>
+          <div id="activeOptionItemPreviewPrice" class="font-extrabold text-sm text-orange-600">Rp 0</div>
         </div>
 
         <div id="dynamicOptionGroupsContainer" class="space-y-3"></div>
 
         <div>
-          <label class="text-[11px] font-bold text-slate-700 block mb-1">Catatan Tambahan (Opsional)</label>
-          <input type="text" id="optionItemNoteInput" placeholder="Contoh: Jangan terlalu asin / pisah kuah..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl" />
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Catatan Item (Opsional)</label>
+          <input type="text" id="optionItemNoteInput" placeholder="Contoh: pisahkan sambal / kuah banyak..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50" />
         </div>
 
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
-          <span class="text-xs font-bold text-slate-800">Jumlah Porsi (Varian Opsi Ini)</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeOptionDraftQty(-1)" class="w-7 h-7 rounded-lg bg-slate-200 font-extrabold text-xs">-</button>
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2 bg-slate-100 rounded-xl px-2.5 py-1.5">
+            <button type="button" onclick="changeOptionDraftQty(-1)" class="w-7 h-7 rounded-lg bg-white font-extrabold text-xs shadow-2xs">-</button>
             <span id="optionDraftQtyLabel" class="font-extrabold text-xs px-1">1</span>
-            <button type="button" onclick="changeOptionDraftQty(1)" class="w-7 h-7 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
+            <button type="button" onclick="changeOptionDraftQty(1)" class="w-7 h-7 rounded-lg bg-orange-600 text-white font-extrabold text-xs shadow-2xs">+</button>
           </div>
+          <button type="button" onclick="addConfiguredItemToCart()" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs shadow">
+            Masukkan Item ke Daftar Pesanan
+          </button>
         </div>
-
-        <button type="button" onclick="addConfiguredItemToCart()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">
-          + Masukkan Item ke Daftar Pesanan (Bisa Double Order)
-        </button>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h3 class="font-extrabold text-xs text-slate-900">🛒 Item Terpilih di Pesanan</h3>
-          <span id="optionsCartCountText" class="text-[10px] font-extrabold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full">0 Item</span>
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-4 shadow-md space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-xs text-slate-900">🛒 Daftar Pesanan Anda</h3>
+          <span id="optionsCartCountText" class="text-[11px] font-bold text-orange-700">0 Item</span>
         </div>
-
         <div id="optionsCartItemsList" class="space-y-2 text-xs">
           <p class="text-slate-400 text-center py-3">Belum ada item ditambahkan.</p>
         </div>
-
-        <button type="button" onclick="proceedFromOptionsToCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3 rounded-xl text-xs shadow">
-          Lanjut ke Halaman Checkout →
+        <button type="button" onclick="proceedFromOptionsToCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
+          Lanjut ke Checkout →
         </button>
       </div>
     </section>
 
-    <!-- HALAMAN 3: CHECKOUT PESANAN -->
-    <section id="view-checkout" class="hidden space-y-3">
-      <div class="bg-white border border-slate-200 rounded-2xl p-2 grid grid-cols-3 gap-1.5 shadow-2xs">
-        <button type="button" onclick="switchCheckoutStep(1)" id="checkoutStepBtn-1" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white">
-          1. Data & GPS
-        </button>
-        <button type="button" onclick="switchCheckoutStep(2)" id="checkoutStepBtn-2" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700">
-          2. Promo & Bayar
-        </button>
-        <button type="button" onclick="switchCheckoutStep(3)" id="checkoutStepBtn-3" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700">
-          3. Buat Pesanan
-        </button>
-      </div>
-
-      <div id="checkoutStep-1" class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <div>
-            <h2 class="font-extrabold text-sm text-slate-900">📍 Halaman 1: Data Penerima & GPS</h2>
-            <p class="text-[10px] text-slate-500">Titik lokasi GPS otomatis terisi dari lokasi saat ini</p>
-          </div>
-          <button type="button" onclick="switchMainView('options')" class="text-[11px] font-extrabold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-xl">
-            ← Ubah Opsi
+    <!-- HALAMAN 3: CHECKOUT (3 LANGKAH TERPISAH) -->
+    <section id="view-checkout" class="hidden space-y-4">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-4 shadow-md space-y-4">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="switchCheckoutStep(1)" id="checkoutStepBtn-1" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white">
+            1. Pengiriman
+          </button>
+          <button type="button" onclick="switchCheckoutStep(2)" id="checkoutStepBtn-2" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700">
+            2. Promo &amp; Bayar
+          </button>
+          <button type="button" onclick="switchCheckoutStep(3)" id="checkoutStepBtn-3" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700">
+            3. Ringkasan
           </button>
         </div>
 
-        <div id="cartItemsList" class="space-y-2 text-xs">
-          <p class="text-slate-400 text-center py-3">Keranjang masih kosong. Silakan pilih menu di tab Menu.</p>
-        </div>
-
-        <div class="space-y-2.5 pt-1">
-          <div>
-            <label class="text-[11px] font-bold text-slate-700 block mb-1">Nama Penerima *</label>
-            <input type="text" id="buyerNameInput" placeholder="Nama Anda" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white focus:outline-none focus:border-orange-500" />
+        <!-- LANGKAH 1 -->
+        <div id="checkoutStep-1" class="space-y-3">
+          <h2 class="font-extrabold text-sm text-slate-900">📍 Langkah 1: Data &amp; Alamat Pengiriman</h2>
+          <div id="cartItemsList" class="space-y-2 text-xs">
+            <p class="text-slate-400 text-center py-3">Keranjang masih kosong. Silakan pilih menu di tab Menu.</p>
           </div>
-          <div>
-            <label class="text-[11px] font-bold text-slate-700 block mb-1">No. WhatsApp Pembeli *</label>
-            <input type="tel" id="buyerPhoneInput" oninput="handleBuyerPhoneInput()" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white focus:outline-none focus:border-orange-500 font-semibold" />
-          </div>
-          <div>
-            <label class="text-[11px] font-bold text-slate-700 block mb-1">Alamat Lengkap & Patokan Rumah *</label>
-            <textarea id="buyerAddressInput" rows="2" placeholder="Contoh: Jl. Raya Rende, dekat warung/gang..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50/60 focus:bg-white focus:outline-none focus:border-orange-500"></textarea>
-          </div>
+          <div class="space-y-2 pt-1">
+            <input type="text" id="buyerNameInput" placeholder="Nama Penerima *" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50" />
+            <input type="tel" id="buyerPhoneInput" oninput="handleBuyerPhoneInput()" placeholder="No. WhatsApp Aktif (cth: 08123456789) *" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50" />
+            <textarea id="buyerAddressInput" rows="2" placeholder="Alamat Lengkap (Jalan, No. Rumah, Patokan) *" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50"></textarea>
 
-          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-blue-950">🛰️ Titik Lokasi GPS Saat Ini (Otomatis)</span>
-              <button type="button" onclick="useCurrentBuyerGpsLocation(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-[10px] shadow-2xs">
-                <i class="fa-solid fa-rotate mr-1"></i>Perbarui Lokasi
-              </button>
-            </div>
-            <div>
-              <label class="text-[10px] font-bold text-slate-700 block mb-1">Link Google Maps / Koordinat GPS</label>
-              <input type="url" id="buyerMapsLinkInput" oninput="renderBuyerGpsSummary()" placeholder="Mengambil titik lokasi GPS otomatis..." class="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl bg-white" />
-            </div>
-            <div id="buyerGpsInfoBox" class="text-[11px] text-blue-900 font-semibold">
-              Memuat titik lokasi GPS saat ini...
-            </div>
-          </div>
-        </div>
-
-        <button type="button" onclick="goToCheckoutStep2()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">
-          Lanjut ke Halaman Klaim Promo & Bayar →
-        </button>
-      </div>
-
-      <div id="checkoutStep-2" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <div>
-            <h2 class="font-extrabold text-sm text-slate-900">🎟️ Halaman 2: Klaim Promo & Pembayaran</h2>
-            <p class="text-[10px] text-slate-500">Klaim promo jika memenuhi syarat & wajib unggah bukti bayar</p>
-          </div>
-          <button type="button" onclick="switchCheckoutStep(1)" class="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">
-            ← Data & GPS
-          </button>
-        </div>
-
-        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 space-y-2">
-          <label class="text-[11px] font-extrabold text-orange-950 block">🎟️ Pilih & Klaim Promo</label>
-          <div class="flex gap-1.5">
-            <select id="promoSelectInput" onchange="handlePromoSelectionChange()" class="flex-1 px-3 py-2 text-xs border border-orange-200 rounded-xl bg-white font-bold">
-              <option value="">-- Tidak memakai promo --</option>
-            </select>
-            <button type="button" onclick="claimSelectedPromo()" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3 py-2 rounded-xl text-xs shrink-0">
-              Klaim Promo
-            </button>
-          </div>
-          <p id="promoRuleFeedback" class="text-[11px] font-semibold text-slate-600">
-            Promo voucher reguler mengikuti batas pakai per pembeli yang diatur admin. Promo gratis ongkir berlaku jika memenuhi minimal belanja & membeli item tertentu.
-          </p>
-        </div>
-
-        <div id="qrisQuickPreviewBanner" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img id="qrisQuickThumbImg" src="" alt="Pratinjau QRIS Admin" onclick="openQrisPreviewModal()" class="w-12 h-12 rounded-xl object-contain border bg-white p-0.5 shrink-0 cursor-pointer" />
-            <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-emerald-950">QRIS Perusahaan Tersedia</div>
-              <div class="text-[10px] text-emerald-800 truncate">Klik pratinjau untuk melihat & scan kode QRIS</div>
-            </div>
-          </div>
-          <button type="button" onclick="openQrisPreviewModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold px-3 py-1.5 rounded-xl text-[10px] shrink-0">
-            Pratinjau QRIS
-          </button>
-        </div>
-
-        <div class="space-y-2">
-          <label class="text-[11px] font-bold text-slate-700 block">Metode Pembayaran *</label>
-          <select id="paymentMethodInput" onchange="togglePaymentProofBox()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-bold">
-            <option value="COD">COD (Bayar di Tempat)</option>
-            <option value="Transfer Bank">Transfer Bank (Wajib Bukti Transfer)</option>
-            <option value="QRIS">QRIS (Wajib Bukti QRIS)</option>
-          </select>
-
-          <div id="paymentInfoCard" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5 text-[11px]">
-            <div id="bankDetailText" class="font-bold text-slate-800"></div>
-
-            <div id="storeQrisBox" class="hidden bg-white border border-slate-200 rounded-2xl p-2.5 space-y-2 text-center">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold text-emerald-800">QRIS Perusahaan</span>
-                <button type="button" onclick="openQrisPreviewModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
-                  Pratinjau QRIS
+            <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-blue-950">📌 Titik Lokasi GPS Saat Ini</span>
+                <button type="button" onclick="useCurrentBuyerGpsLocation(true)" class="text-[10px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg">
+                  Ambil Ulang GPS
                 </button>
               </div>
-              <img
-                id="storeQrisImg"
-                src=""
-                alt="QRIS Perusahaan"
-                onclick="openQrisPreviewModal()"
-                class="w-40 h-40 object-contain rounded-xl border bg-white p-1 mx-auto cursor-pointer"
-              />
+              <input type="text" id="buyerMapsLinkInput" oninput="renderBuyerGpsSummary()" placeholder="Link Google Maps titik lokasi GPS (otomatis terisi)" class="w-full px-2.5 py-1.5 text-[11px] border border-blue-200 rounded-xl bg-white" />
+              <div id="buyerGpsInfoBox" class="text-[10px] text-slate-600">
+                Mengambil titik lokasi GPS saat ini secara otomatis...
+              </div>
             </div>
+          </div>
+          <button type="button" onclick="goToCheckoutStep2()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
+            Lanjut ke Promo &amp; Pembayaran →
+          </button>
+        </div>
 
-            <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
-              <label class="font-extrabold text-amber-950 block">
-                <span id="paymentProofRequiredLabel">Wajib Unggah Bukti Pembayaran *</span>
+        <!-- LANGKAH 2 -->
+        <div id="checkoutStep-2" class="hidden space-y-3">
+          <h2 class="font-extrabold text-sm text-slate-900">🎁 Langkah 2: Voucher Promo &amp; Pembayaran</h2>
+
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2.5">
+            <label class="text-[11px] font-extrabold text-amber-950 block">Pilih Promo / Voucher</label>
+            <div class="flex gap-2">
+              <select id="promoSelectInput" onchange="handlePromoSelectionChange()" class="flex-1 px-3 py-2 text-xs border border-amber-300 rounded-xl bg-white font-bold">
+                <option value="">-- Tidak memakai promo --</option>
+              </select>
+              <button type="button" onclick="claimSelectedPromo()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs shrink-0">
+                Klaim
+              </button>
+            </div>
+            <p id="promoRuleFeedback" class="text-[11px] font-semibold text-slate-600">
+              Promo voucher reguler mengikuti batas pakai per pembeli yang diatur admin. Promo gratis ongkir berlaku jika memenuhi minimal belanja &amp; membeli item tertentu.
+            </p>
+
+            <!-- Pilihan Produk Gratis Sebelum Checkout Jika Admin Mengatur Gratis Produk -->
+            <div id="freeProductPickerBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+              <label for="freeProductChoiceSelect" class="text-[11px] font-extrabold text-emerald-950 block">
+                🎁 Pilih Produk Gratis Promo Sebelum Checkout
               </label>
-              <input type="file" id="paymentProofFile" accept="image/*" required onchange="handlePaymentProofUpload(event)" class="w-full text-[11px] text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-600 file:text-white" />
-              <div id="paymentProofStatusText" class="text-[10px] font-bold text-red-600">Bukti pembayaran belum diunggah (wajib).</div>
-              <img id="paymentProofPreview" src="" alt="Pratinjau Bukti Pembayaran" class="hidden w-32 h-32 object-contain rounded-xl border bg-white mt-1.5" />
+              <select id="freeProductChoiceSelect" onchange="handleFreeProductChoiceChange()" class="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-xl bg-white font-bold text-slate-800">
+                <option value="">-- Pilih produk gratis --</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <div class="flex gap-2">
-          <button type="button" onclick="switchCheckoutStep(1)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl text-xs">
-            ← Kembali
-          </button>
-          <button type="button" onclick="goToCheckoutStep3()" class="w-2/3 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl text-xs shadow">
-            Lanjut ke Halaman Buat Pesanan →
-          </button>
-        </div>
-      </div>
-
-      <div id="checkoutStep-3" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
-            <h2 class="font-extrabold text-sm text-slate-900">✅ Halaman 3: Konfirmasi & Buat Pesanan</h2>
-            <p class="text-[10px] text-slate-500">Periksa kembali data, promo & total sebelum membuat pesanan</p>
+            <label class="text-[11px] font-bold text-slate-700 block mb-1">Metode Pembayaran</label>
+            <select id="paymentMethodInput" onchange="togglePaymentProofBox()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 font-bold">
+              <option value="COD">COD (Bayar di Tempat)</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="QRIS">QRIS</option>
+            </select>
           </div>
-          <button type="button" onclick="switchCheckoutStep(2)" class="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">
-            ← Promo & Bayar
-          </button>
+
+          <div id="qrisQuickPreviewBanner" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="qrisQuickThumbImg" src="" alt="QRIS Toko" class="w-11 h-11 rounded-xl object-cover border bg-white shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold text-slate-900 truncate">QRIS Pembayaran Toko</div>
+                <div class="text-[10px] text-slate-500 truncate">Ketuk untuk memperbesar kode QRIS</div>
+              </div>
+            </div>
+            <button type="button" onclick="openQrisPreviewModal()" class="text-[10px] font-extrabold bg-slate-900 text-white px-2.5 py-1.5 rounded-xl shrink-0">
+              Lihat QRIS
+            </button>
+          </div>
+
+          <div id="paymentInfoCard" class="hidden bg-orange-50 border border-orange-200 rounded-2xl p-3 space-y-2">
+            <p id="bankDetailText" class="text-[11px] font-bold text-orange-950"></p>
+            <div id="storeQrisBox" class="hidden space-y-1">
+              <span class="text-[10px] font-bold text-orange-900 block">QRIS Perusahaan:</span>
+              <img id="storeQrisImg" src="" alt="QRIS Toko" onclick="openQrisPreviewModal()" class="w-40 h-40 object-contain rounded-xl border bg-white p-1 cursor-pointer" />
+            </div>
+            <div>
+              <label id="paymentProofRequiredLabel" class="text-[11px] font-extrabold text-red-700 block mb-1">
+                Wajib Unggah Bukti Transfer / QRIS *
+              </label>
+              <input type="file" id="paymentProofFile" accept="image/*" onchange="handlePaymentProofUpload(event)" class="w-full text-[11px] text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-orange-600 file:text-white" />
+              <p id="paymentProofStatusText" class="text-[10px] font-bold text-red-600 mt-1">Bukti pembayaran belum diunggah (wajib).</p>
+              <img id="paymentProofPreview" alt="Bukti Pembayaran" class="hidden mt-2 w-28 h-28 object-cover rounded-xl border" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="switchCheckoutStep(1)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs">
+              ← Kembali
+            </button>
+            <button type="button" onclick="goToCheckoutStep3()" class="w-2/3 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow">
+              Lanjut ke Ringkasan →
+            </button>
+          </div>
         </div>
 
-        <div id="finalOrderReviewBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-xs"></div>
+        <!-- LANGKAH 3 -->
+        <div id="checkoutStep-3" class="hidden space-y-3">
+          <h2 class="font-extrabold text-sm text-slate-900">🧾 Langkah 3: Ringkasan &amp; Kirim Pesanan</h2>
+          <div id="finalOrderReviewBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-xs"></div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5 text-xs">
-          <div class="flex justify-between"><span>Subtotal Menu & Opsi</span><span id="summarySubtotal" class="font-bold">Rp 0</span></div>
-          <div class="flex justify-between"><span>Ongkos Kirim</span><span id="summaryOngkir" class="font-bold">Rp 0</span></div>
-          <div class="flex justify-between text-emerald-700"><span>Potongan Promo</span><span id="summaryDiscount" class="font-extrabold">- Rp 0</span></div>
-          <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm font-extrabold text-orange-600">
-            <span>Total Bayar</span>
-            <span id="summaryGrandTotal">Rp 0</span>
+          <div class="border-t border-slate-100 pt-3 space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="summarySubtotal" class="font-bold">Rp 0</span></div>
+            <div class="flex justify-between text-slate-600"><span>Ongkir</span><span id="summaryOngkir" class="font-bold">Rp 0</span></div>
+            <div class="flex justify-between text-emerald-700"><span>Diskon Promo</span><span id="summaryDiscount" class="font-bold">- Rp 0</span></div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t">
+              <span>Total Bayar</span><span id="summaryGrandTotal" class="text-orange-600">Rp 0</span>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="switchCheckoutStep(2)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs">
+              ← Kembali
+            </button>
+            <button type="button" onclick="submitBuyerOrder()" class="w-2/3 bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-2xl text-xs shadow-lg">
+              Kirim Pesanan Sekarang
+            </button>
           </div>
         </div>
-
-        <button type="button" id="submitOrderBtn" onclick="submitBuyerOrder()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl text-xs shadow-md">
-          Buat Pesanan Sekarang
-        </button>
       </div>
     </section>
 
-    <!-- HALAMAN 4: RIWAYAT PESANAN PEMBELI -->
-    <section id="view-history" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
-      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-        <div>
-          <h2 class="font-extrabold text-sm text-slate-900">📜 Riwayat Pesanan Saya</h2>
-          <p class="text-[10px] text-slate-500">Menampilkan pesanan berdasarkan No. WA / riwayat perangkat Anda</p>
-        </div>
-        <span id="buyerHistoryCountBadge" class="text-[11px] font-extrabold bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-full">0 Order</span>
+    <!-- HALAMAN 4: RIWAYAT PESANAN & RATING -->
+    <section id="view-history" class="hidden bg-white/95 backdrop-blur rounded-3xl p-4 shadow-md space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-sm text-slate-900">🕒 Riwayat Pesanan Saya</h2>
+        <span id="buyerHistoryCountBadge" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">0 Order</span>
       </div>
-
       <div id="buyerHistoryList" class="space-y-2.5">
-        <p class="text-center text-xs text-slate-400 py-4">Belum ada riwayat pesanan.</p>
+        <p class="text-center text-xs text-slate-400 py-4">Belum ada riwayat pesanan. Pesanan yang Anda buat akan muncul di sini.</p>
       </div>
 
-      <div id="buyerRatingBox" class="hidden border-t border-slate-100 pt-3 space-y-2">
+      <div id="buyerRatingBox" class="hidden border-t border-slate-200 pt-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold text-slate-800">⭐ Beri Rating Pesanan</span>
-          <span id="ratingTargetOrderCode" class="text-[10px] font-extrabold text-orange-700 bg-orange-50 px-2 py-0.5 rounded"></span>
+          <span class="text-xs font-extrabold text-slate-900">⭐ Beri Rating Pesanan</span>
+          <span id="ratingTargetOrderCode" class="text-[10px] font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded"></span>
         </div>
         <div class="flex gap-1.5">
           <select id="ratingStarsInput" class="px-2.5 py-1.5 text-xs border rounded-xl bg-white font-bold">
@@ -446,14 +410,13 @@
     </section>
   </main>
 
-  <!-- Floating Bottom Cart Bar -->
   <div id="floatingCartBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl z-40 flex items-center justify-between gap-3">
     <div>
       <div id="floatingCartMeta" class="text-[10px] font-bold text-amber-300">0 item • Subtotal Rp 0</div>
       <div id="floatingCartTotal" class="text-xs font-extrabold">Total: Rp 0</div>
     </div>
     <button type="button" onclick="switchMainView('options')" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shrink-0">
-      Opsi & Checkout →
+      Opsi &amp; Checkout →
     </button>
   </div>
 
@@ -489,13 +452,14 @@
     let currentCheckoutStep = 1;
     let selectedCategory = "Semua";
     let selectedPromoId = "";
+    let selectedFreeProductChoice = "";
     let paymentProofBase64 = "";
     let buyerCoords = null;
     let autoGpsRequested = false;
 
     let activeOptionMenuId = "";
+    let draftTopingQtyMap = {};
     let draftMultiSelections = {
-      topings: [],
       spicinessLevels: [],
       brothOptions: [],
       sweetnessLevels: [],
@@ -522,6 +486,17 @@
 
     window.closeThankYouPopup = () => {
       document.getElementById("thankYouOrderModal")?.classList.add("hidden");
+    };
+
+    window.closeAddMoreSnackModal = () => {
+      document.getElementById("addMoreSnackModal")?.classList.add("hidden");
+    };
+
+    window.chooseAddMoreSnack = (addMore) => {
+      closeAddMoreSnackModal();
+      if (addMore) {
+        switchMainView("shop");
+      }
     };
 
     window.openQrisPreviewModal = () => {
@@ -600,8 +575,8 @@
 
     function resetOptionSelectionsForMenu(menuId) {
       const m = menusMap[menuId] || {};
+      draftTopingQtyMap = {};
       draftMultiSelections = {
-        topings: [],
         spicinessLevels: [],
         brothOptions: [],
         sweetnessLevels: [],
@@ -621,6 +596,19 @@
       renderOptionEditorPage();
     };
 
+    window.changeTopingQty = (topingId, delta) => {
+      const cur = Number(draftTopingQtyMap[topingId] || 0);
+      const next = Math.max(0, cur + delta);
+      if (next === 0) {
+        delete draftTopingQtyMap[topingId];
+      } else {
+        draftTopingQtyMap[topingId] = next;
+      }
+      const lbl = document.getElementById(`topingQtyLabel-${topingId}`);
+      if (lbl) lbl.textContent = String(next);
+      updateOptionDraftPriceLabel();
+    };
+
     function getConfiguredUnitPrice(menu) {
       if (!menu) return 0;
       let unit = Number(menu.price || 0);
@@ -628,6 +616,14 @@
       const isMakanan = cat === "Makanan";
       const isMinuman = cat === "Minuman";
       const supportsSweetness = cat === "Minuman" || cat === "Cemilan";
+
+      const topingDefs = Array.isArray(menu.topings) ? menu.topings : [];
+      topingDefs.forEach((opt) => {
+        const tQty = Number(draftTopingQtyMap[opt.id] || 0);
+        if (tQty > 0) {
+          unit += Number(opt.price || 0) * tQty;
+        }
+      });
 
       const sumMulti = (listKey, allowCategory = true) => {
         if (!allowCategory) return;
@@ -639,7 +635,6 @@
         });
       };
 
-      sumMulti("topings", true);
       sumMulti("spicinessLevels", isMakanan);
       sumMulti("brothOptions", isMakanan);
       sumMulti("sweetnessLevels", supportsSweetness);
@@ -716,6 +711,35 @@
 
       const groupsHtml = [];
 
+      if (Array.isArray(m.topings) && m.topings.length > 0) {
+        groupsHtml.push(`
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">🧀 Toping</span>
+              <span class="text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">Bisa atur jumlah</span>
+            </div>
+            <div class="space-y-1.5">
+              ${m.topings.map((opt) => {
+                const tQty = Number(draftTopingQtyMap[opt.id] || 0);
+                return `
+                  <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+                    <div class="min-w-0">
+                      <span class="font-bold text-slate-800">${opt.name}</span>
+                      <span class="text-orange-600 font-bold ml-1">${Number(opt.price || 0) > 0 ? `(+${formatRp(opt.price)})` : "(Gratis)"}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="changeTopingQty('${opt.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-200 font-extrabold text-xs">-</button>
+                      <span id="topingQtyLabel-${opt.id}" class="font-extrabold text-xs w-4 text-center">${tQty}</span>
+                      <button type="button" onclick="changeTopingQty('${opt.id}', 1)" class="w-6 h-6 rounded-lg bg-orange-600 text-white font-extrabold text-xs">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `);
+      }
+
       const buildMultiGroup = (groupKey, title, badgeText, defs) => {
         if (!Array.isArray(defs) || defs.length === 0) return;
         const selectedArr = draftMultiSelections[groupKey] || [];
@@ -739,8 +763,6 @@
           </div>
         `);
       };
-
-      buildMultiGroup("topings", "🧀 Toping", "Bisa pilih beberapa", m.topings);
 
       if (isMakanan) {
         buildMultiGroup("spicinessLevels", "🌶️ Level Kepedasan", "Bisa pilih beberapa", m.spicinessLevels);
@@ -789,7 +811,9 @@
 
     function formatItemOptionsSummary(item) {
       const parts = [];
-      if (Array.isArray(item.topings) && item.topings.length) parts.push(`Toping: ${item.topings.map(o => o.name).join(", ")}`);
+      if (Array.isArray(item.topings) && item.topings.length) {
+        parts.push(`Toping: ${item.topings.map(o => `${o.name}${Number(o.qty || 1) > 1 ? ` (x${o.qty})` : ""}`).join(", ")}`);
+      }
       if (Array.isArray(item.spicinessLevels) && item.spicinessLevels.length) parts.push(`Pedas: ${item.spicinessLevels.map(o => o.name).join(", ")}`);
       if (Array.isArray(item.brothOptions) && item.brothOptions.length) parts.push(`Kuah: ${item.brothOptions.map(o => o.name).join(", ")}`);
       if (Array.isArray(item.sweetnessLevels) && item.sweetnessLevels.length) parts.push(`Kemanisan: ${item.sweetnessLevels.map(o => o.name).join(", ")}`);
@@ -808,13 +832,17 @@
       const isMinuman = cat === "Minuman";
       const supportsSweetness = cat === "Minuman" || cat === "Cemilan";
 
+      const topingDefs = Array.isArray(m.topings) ? m.topings : [];
+      const topings = topingDefs
+        .map((d) => ({ id: d.id, name: d.name, price: Number(d.price || 0), qty: Number(draftTopingQtyMap[d.id] || 0) }))
+        .filter((t) => t.qty > 0);
+
       const pickMulti = (key) => {
         const defs = Array.isArray(m[key]) ? m[key] : [];
         const ids = draftMultiSelections[key] || [];
         return defs.filter(d => ids.includes(d.id)).map(d => ({ id: d.id, name: d.name, price: Number(d.price || 0) }));
       };
 
-      const topings = pickMulti("topings");
       const spicinessLevels = isMakanan ? pickMulti("spicinessLevels") : [];
       const brothOptions = isMakanan ? pickMulti("brothOptions") : [];
       const sweetnessLevels = supportsSweetness ? pickMulti("sweetnessLevels") : [];
@@ -853,7 +881,7 @@
       renderCart();
       renderOptionsCartList();
       refreshPromoSelectionUi();
-      alert(`Item "${m.name}" (${draftOptionQty}x) masuk ke daftar pesanan!`);
+      document.getElementById("addMoreSnackModal")?.classList.remove("hidden");
     };
 
     window.duplicateCartLine = (lineIdx) => {
@@ -975,6 +1003,10 @@
         alert(calc.reason || "Promo yang dipilih belum memenuhi syarat.");
         return false;
       }
+      if (calc.promo && calc.eligible && hasFreeProductOption(calc.promo) && !getChosenFreeProductLabel(calc.promo)) {
+        alert("Silakan pilih produk gratis terlebih dahulu sebelum lanjut checkout!");
+        return false;
+      }
       const method = document.getElementById("paymentMethodInput").value;
       if ((method === "Transfer Bank" || method === "QRIS") && !paymentProofBase64) {
         alert(`Metode ${method} wajib mengunggah bukti transfer / QRIS terlebih dahulu!`);
@@ -995,20 +1027,6 @@
       renderCheckoutStep(3);
     };
 
-    function calcDistanceKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = ((lat2 - lat1) * Math.PI) / 180;
-      const dLon = ((lon2 - lon1) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((lat1 * Math.PI) / 180) *
-          Math.cos((lat2 * Math.PI) / 180) *
-          Math.sin(dLon / 2) *
-          Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
-
     window.renderBuyerGpsSummary = () => {
       const box = document.getElementById("buyerGpsInfoBox");
       const mapsVal = document.getElementById("buyerMapsLinkInput")?.value.trim() || "";
@@ -1019,16 +1037,8 @@
         return;
       }
 
-      let distText = "";
-      const sLat = Number(settingsMap.storeLat);
-      const sLng = Number(settingsMap.storeLng);
-      if (buyerCoords && !Number.isNaN(sLat) && !Number.isNaN(sLng) && (sLat !== 0 || sLng !== 0)) {
-        const km = calcDistanceKm(sLat, sLng, buyerCoords.lat, buyerCoords.lng);
-        distText = ` • Jarak dari toko: <b>${km.toFixed(1)} km</b>`;
-      }
-
       box.innerHTML = `
-        <div>${buyerCoords ? `Titik lokasi GPS aktif: <b>${buyerCoords.lat.toFixed(6)}, ${buyerCoords.lng.toFixed(6)}</b>${distText}` : "Link lokasi tersimpan."}</div>
+        <div>${buyerCoords ? `Titik lokasi GPS aktif: <b>${buyerCoords.lat.toFixed(6)}, ${buyerCoords.lng.toFixed(6)}</b>` : "Link lokasi tersimpan."}</div>
         ${mapsVal ? `<a href="${mapsVal}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-blue-700 underline font-bold">Buka Titik Lokasi di Google Maps</a>` : ""}
       `;
     };
@@ -1145,7 +1155,6 @@
       `).join("");
     }
 
-    // Geser hanya kontainer promo secara horizontal (scrollTo) agar daftar produk di bawah tidak ikut scroll otomatis
     function slidePromoTrackHorizontal(idx) {
       if (!promoEntriesList.length) return;
       promoAutoIndex = (idx + promoEntriesList.length) % promoEntriesList.length;
@@ -1188,6 +1197,77 @@
       startPromoAutoSlide();
     };
 
+    function getFreeProductCandidates(promo) {
+      const candidates = [];
+      if (Array.isArray(promo?.freeProductOptions)) {
+        promo.freeProductOptions.forEach((p) => {
+          const lbl = typeof p === "string" ? p.trim() : String(p?.name || p?.label || "").trim();
+          if (lbl && !candidates.includes(lbl)) candidates.push(lbl);
+        });
+      }
+      const rawGift = String(promo?.freeGiftLabel || promo?.freeProductName || "").trim();
+      if (rawGift) {
+        rawGift.split(/[|,]/).map(s => s.trim()).filter(Boolean).forEach((part) => {
+          if (!candidates.includes(part)) candidates.push(part);
+        });
+      }
+      return candidates;
+    }
+
+    function hasFreeProductOption(promo) {
+      if (!promo) return false;
+      const rType = String(promo.rewardType || "").toLowerCase();
+      return rType === "free_product" || getFreeProductCandidates(promo).length > 0;
+    }
+
+    function getChosenFreeProductLabel(promo) {
+      if (!hasFreeProductOption(promo)) return "";
+      const candidates = getFreeProductCandidates(promo);
+      if (selectedFreeProductChoice && candidates.includes(selectedFreeProductChoice)) {
+        return selectedFreeProductChoice;
+      }
+      return candidates[0] || String(promo.freeGiftLabel || promo.freeProductName || "").trim();
+    }
+
+    function syncFreeProductPickerUi(calc) {
+      const box = document.getElementById("freeProductPickerBox");
+      const sel = document.getElementById("freeProductChoiceSelect");
+      if (!box || !sel) return;
+
+      const promo = calc?.promo;
+      if (!promo || !calc.eligible || !hasFreeProductOption(promo)) {
+        box.classList.add("hidden");
+        sel.innerHTML = `<option value="">-- Pilih produk gratis --</option>`;
+        return;
+      }
+
+      let candidates = getFreeProductCandidates(promo);
+      if (!candidates.length) {
+        candidates = Object.values(menusMap || {})
+          .filter(m => m && m.available !== false && m.name)
+          .map(m => m.name);
+      }
+
+      if (!candidates.length) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      if (!selectedFreeProductChoice || !candidates.includes(selectedFreeProductChoice)) {
+        selectedFreeProductChoice = candidates[0];
+      }
+
+      sel.innerHTML = candidates.map(name =>
+        `<option value="${name}" ${selectedFreeProductChoice === name ? "selected" : ""}>${name} (Gratis)</option>`
+      ).join("");
+      box.classList.remove("hidden");
+    }
+
+    window.handleFreeProductChoiceChange = () => {
+      selectedFreeProductChoice = document.getElementById("freeProductChoiceSelect")?.value || "";
+      renderSummary();
+    };
+
     function renderSideScrollPromos() {
       const track = document.getElementById("promoSideScrollTrack");
       if (!track) return;
@@ -1206,14 +1286,14 @@
         const maxUses = Math.max(1, Number(b.maxUsesPerBuyer || 1));
         const rewardText = b.rewardType === "percent"
           ? `Diskon ${Number(b.rewardValue || 0)}%`
-          : (isFree ? "Gratis Ongkir" : `Potongan ${formatRp(b.rewardValue || 0)}`);
+          : (isFree ? "Gratis Ongkir" : (b.rewardType === "free_product" ? "Gratis Produk" : (b.rewardType === "other" ? "Promo Lainnya" : `Potongan ${formatRp(b.rewardValue || 0)}`)));
 
         const snkParts = [
           `Min. belanja ${formatRp(b.minOrder || 0)}`,
+          b.freeGiftLabel ? `Hadiah: ${b.freeGiftLabel}` : "",
           isFree
             ? `Wajib beli: ${reqItems || "item tertentu"}`
             : `${reqItems ? `Wajib beli: ${reqItems} • ` : ""}Maks. pakai ${maxUses}x / pembeli`,
-          b.targetArea ? `Area: ${b.targetArea}` : "",
           b.termsText ? b.termsText : ""
         ].filter(Boolean);
 
@@ -1235,7 +1315,7 @@
               <div class="font-extrabold text-xs text-slate-900 leading-snug">${b.title}</div>
               ${b.description ? `<p class="text-[11px] text-slate-600 leading-snug">${b.description}</p>` : ""}
               <div class="text-[10px] text-slate-600 bg-orange-50/70 border border-orange-100 rounded-xl px-2.5 py-1.5 leading-relaxed">
-                <b class="text-orange-950">S&K:</b> ${snkParts.join(" • ")}
+                <b class="text-orange-950">S&amp;K:</b> ${snkParts.join(" • ")}
               </div>
             </div>
           </div>
@@ -1250,6 +1330,7 @@
 
     window.selectPromoFromBanner = (promoId) => {
       selectedPromoId = promoId;
+      selectedFreeProductChoice = "";
       renderPromoDropdown();
       refreshPromoSelectionUi();
       switchMainView("checkout");
@@ -1258,6 +1339,7 @@
 
     window.claimSelectedPromo = () => {
       selectedPromoId = document.getElementById("promoSelectInput").value;
+      selectedFreeProductChoice = "";
       if (!selectedPromoId) {
         refreshPromoSelectionUi();
         return;
@@ -1265,7 +1347,7 @@
       const calc = computePromoCalculation();
       refreshPromoSelectionUi();
       if (calc.eligible) {
-        alert("Promo berhasil diklaim dan potongan diterapkan!");
+        alert("Promo berhasil diklaim!");
       } else {
         alert(calc.reason || "Syarat promo belum terpenuhi.");
       }
@@ -1447,6 +1529,7 @@
           promo: null,
           eligible: false,
           isFreeOngkirException: false,
+          freeProductLabel: "",
           reason: "",
           ongkir: baseOngkir,
           discount: 0,
@@ -1460,6 +1543,7 @@
           promo: rawPromo,
           eligible: false,
           isFreeOngkirException: false,
+          freeProductLabel: "",
           reason: evalRes.reason,
           ongkir: baseOngkir,
           discount: 0,
@@ -1467,11 +1551,14 @@
         };
       }
 
+      const freeProductLabel = getChosenFreeProductLabel(rawPromo);
+
       if (evalRes.isFreeOngkirException) {
         return {
           promo: rawPromo,
           eligible: true,
           isFreeOngkirException: true,
+          freeProductLabel,
           reason: evalRes.reason,
           ongkir: 0,
           discount: baseOngkir,
@@ -1484,6 +1571,8 @@
       const rVal = Number(rawPromo.rewardValue || 0);
       if (rType === "percent") {
         discount = Math.round((subtotal * rVal) / 100);
+      } else if (rType === "free_product") {
+        discount = 0;
       } else {
         discount = Math.min(subtotal, rVal);
       }
@@ -1492,6 +1581,7 @@
         promo: rawPromo,
         eligible: true,
         isFreeOngkirException: false,
+        freeProductLabel,
         reason: evalRes.reason,
         ongkir: baseOngkir,
         discount,
@@ -1517,6 +1607,7 @@
 
     window.handlePromoSelectionChange = () => {
       selectedPromoId = document.getElementById("promoSelectInput").value;
+      selectedFreeProductChoice = "";
       refreshPromoSelectionUi();
     };
 
@@ -1527,6 +1618,7 @@
 
     window.refreshPromoSelectionUi = () => {
       const calc = computePromoCalculation();
+      syncFreeProductPickerUi(calc);
       const feedbackEl = document.getElementById("promoRuleFeedback");
       if (!feedbackEl) return;
 
@@ -1650,6 +1742,9 @@
       const maps = document.getElementById("buyerMapsLinkInput")?.value.trim() || "";
       const method = document.getElementById("paymentMethodInput")?.value || "COD";
       const calc = computePromoCalculation();
+      const freeProdLine = calc.promo && calc.eligible && calc.freeProductLabel
+        ? `<div class="text-[11px] font-extrabold text-emerald-700">🎁 Produk Gratis Terpilih: ${calc.freeProductLabel} (Gratis)</div>`
+        : "";
 
       box.innerHTML = `
         <div class="font-extrabold text-slate-900">Penerima: ${name} (${phone})</div>
@@ -1666,6 +1761,7 @@
             `;
           }).join("")}
         </div>
+        ${freeProdLine}
         <div class="border-t border-slate-200 pt-1.5 flex justify-between text-[11px]">
           <span>Pembayaran: <b>${method}</b></span>
           <span>Promo: <b>${calc.promo && calc.eligible ? (calc.promo.title || "Aktif") : "Tidak ada"}</b></span>
@@ -1784,6 +1880,11 @@
         switchCheckoutStep(2);
         return;
       }
+      if (calc.promo && calc.eligible && hasFreeProductOption(calc.promo) && !calc.freeProductLabel) {
+        alert("Silakan pilih produk gratis terlebih dahulu sebelum mengirim pesanan!");
+        switchCheckoutStep(2);
+        return;
+      }
 
       const nowTs = Date.now();
       const orderCode = "BN-" + String(nowTs).slice(-6);
@@ -1792,6 +1893,46 @@
       const isFreeOngkirApplied = Boolean(calc.promo && calc.eligible && calc.isFreeOngkirException);
       const isRegularVoucherApplied = Boolean(calc.promo && calc.eligible && !calc.isFreeOngkirException);
       const subtotalVal = getCartSubtotal();
+      const freeProductLabel = calc.promo && calc.eligible ? (calc.freeProductLabel || "") : "";
+
+      const orderItemsPayload = cart.map((i) => {
+        const optDesc = formatItemOptionsSummary(i);
+        return {
+          id: i.id,
+          menuId: i.menuId,
+          category: i.category || "Makanan",
+          name: i.name,
+          price: Number(i.price || 0),
+          qty: Number(i.qty || 0),
+          topings: i.topings || [],
+          spicinessLevels: i.spicinessLevels || [],
+          brothOptions: i.brothOptions || [],
+          sweetnessLevels: i.sweetnessLevels || [],
+          iceHotChoice: i.iceHotChoice || null,
+          otherOptions: i.otherOptions || [],
+          optionsSummary: optDesc,
+          note: i.note || "-"
+        };
+      });
+
+      if (freeProductLabel) {
+        orderItemsPayload.push({
+          id: "free_promo_item",
+          menuId: "free_promo_item",
+          category: "Promo Gratis",
+          name: `${freeProductLabel} (Gratis Promo)`,
+          price: 0,
+          qty: 1,
+          topings: [],
+          spicinessLevels: [],
+          brothOptions: [],
+          sweetnessLevels: [],
+          iceHotChoice: null,
+          otherOptions: [],
+          optionsSummary: "Item gratis pilihan promo",
+          note: "-"
+        });
+      }
 
       await set(orderRef, {
         orderCode,
@@ -1803,25 +1944,8 @@
         gpsLng: buyerCoords ? buyerCoords.lng : "",
         paymentMethod,
         paymentProof: paymentProofBase64 || "",
-        items: cart.map((i) => {
-          const optDesc = formatItemOptionsSummary(i);
-          return {
-            id: i.id,
-            menuId: i.menuId,
-            category: i.category || "Makanan",
-            name: i.name,
-            price: Number(i.price || 0),
-            qty: Number(i.qty || 0),
-            topings: i.topings || [],
-            spicinessLevels: i.spicinessLevels || [],
-            brothOptions: i.brothOptions || [],
-            sweetnessLevels: i.sweetnessLevels || [],
-            iceHotChoice: i.iceHotChoice || null,
-            otherOptions: i.otherOptions || [],
-            optionsSummary: optDesc,
-            note: i.note || "-"
-          };
-        }),
+        items: orderItemsPayload,
+        freeProductChoice: freeProductLabel,
         subtotal: subtotalVal,
         ongkir: calc.ongkir,
         discount: calc.discount,
@@ -1840,6 +1964,7 @@
           buyerKey,
           promoId: selectedPromoId,
           promoTitle: calc.promo?.title || "",
+          freeProductChoice: freeProductLabel,
           isFreeOngkirException: false,
           orderId,
           orderCode,
@@ -1850,7 +1975,7 @@
       saveOrderIdLocal(orderId);
 
       const storeWa = String(settingsMap.storeWhatsapp || DEFAULT_STORE_WHATSAPP).replace(/\D/g, "") || DEFAULT_STORE_WHATSAPP;
-      const itemsText = cart.map((i) => {
+      const itemsText = orderItemsPayload.map((i) => {
         const optDesc = formatItemOptionsSummary(i);
         return `- ${i.qty}x ${i.name}${optDesc ? ` [${optDesc}]` : ""} = ${formatRp(i.price * i.qty)}`;
       }).join("\n");
@@ -1869,6 +1994,7 @@ Pembayaran: ${paymentMethod}`;
 
       cart = [];
       selectedPromoId = "";
+      selectedFreeProductChoice = "";
       paymentProofBase64 = "";
       document.getElementById("paymentProofFile").value = "";
       document.getElementById("paymentProofPreview").classList.add("hidden");
@@ -1998,6 +2124,7 @@ Pembayaran: ${paymentMethod}`;
     onValue(ref(db, "menus"), (snap) => {
       menusMap = snap.val() || {};
       renderMenus();
+      refreshPromoSelectionUi();
       if (currentView === "options") {
         renderOptionEditorPage();
       }
