@@ -410,6 +410,18 @@
     </section>
   </main>
 
+  <!-- Floating Total Harga Saat Memilih Toping / Opsi di Halaman Opsi -->
+  <div id="floatingOptionPriceBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-orange-600 text-white px-4 py-3 rounded-2xl shadow-xl z-40 flex items-center justify-between gap-3 border border-amber-200">
+    <div class="min-w-0">
+      <div id="floatingOptionMenuName" class="text-[10px] font-bold text-amber-100 truncate">Total Item</div>
+      <div id="floatingOptionPriceValue" class="text-sm font-extrabold">Rp 0</div>
+    </div>
+    <button type="button" onclick="addConfiguredItemToCart()" class="bg-slate-950 hover:bg-slate-900 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shrink-0">
+      + Masukkan
+    </button>
+  </div>
+
+  <!-- Floating Bottom Cart Bar -->
   <div id="floatingCartBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl z-40 flex items-center justify-between gap-3">
     <div>
       <div id="floatingCartMeta" class="text-[10px] font-bold text-amber-300">0 item • Subtotal Rp 0</div>
@@ -675,8 +687,14 @@
     function updateOptionDraftPriceLabel() {
       const m = menusMap[activeOptionMenuId];
       if (!m) return;
-      const unitPrice = getConfiguredUnitPrice(m);
-      document.getElementById("activeOptionItemPreviewPrice").textContent = formatRp(unitPrice * draftOptionQty);
+      const totalItemPrice = getConfiguredUnitPrice(m) * draftOptionQty;
+      const formatted = formatRp(totalItemPrice);
+      const topEl = document.getElementById("activeOptionItemPreviewPrice");
+      if (topEl) topEl.textContent = formatted;
+      const floatMenuEl = document.getElementById("floatingOptionMenuName");
+      if (floatMenuEl) floatMenuEl.textContent = `${m.name} (${draftOptionQty}x)`;
+      const floatValEl = document.getElementById("floatingOptionPriceValue");
+      if (floatValEl) floatValEl.textContent = formatted;
     }
 
     function renderOptionEditorPage() {
@@ -1778,6 +1796,16 @@
       document.getElementById("summaryOngkir").textContent = formatRp(calc.ongkir);
       document.getElementById("summaryDiscount").textContent = `- ${formatRp(calc.discount)}`;
       document.getElementById("summaryGrandTotal").textContent = formatRp(calc.grandTotal);
+
+      const optBar = document.getElementById("floatingOptionPriceBar");
+      if (optBar) {
+        if (currentView === "options" && activeOptionMenuId && menusMap[activeOptionMenuId]) {
+          optBar.classList.remove("hidden");
+          updateOptionDraftPriceLabel();
+        } else {
+          optBar.classList.add("hidden");
+        }
+      }
 
       const floatBar = document.getElementById("floatingCartBar");
       if (floatBar) {
