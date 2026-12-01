@@ -83,9 +83,12 @@
     <div class="flex items-center justify-between gap-2">
       <div>
         <h1 class="font-extrabold text-base leading-tight">🛵 Kurir BIKIN NAGIH</h1>
-        <p class="text-[11px] text-slate-300">Tugas pengiriman, chat WA, bukti kirim & setoran COD</p>
+        <p id="courierHeaderSubtitle" class="text-[11px] text-slate-300">Tugas pengiriman, chat WA, bukti kirim & setoran COD</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="refreshCourierData()" class="text-[10px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 px-2.5 py-1 rounded-full">
+          <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
+        </button>
         <span class="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full">
           Online
         </span>
@@ -111,13 +114,19 @@
   <main class="p-4 space-y-4">
     <!-- HALAMAN 1: DAFTAR PENGIRIMAN KURIR -->
     <section id="courierView-deliveries" class="space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-extrabold text-xs text-slate-900">📦 Daftar Pesanan Pengiriman</h2>
-        <select id="courierStatusFilter" onchange="renderCourierDeliveries()" class="px-2.5 py-1 text-[11px] border rounded-xl bg-white font-bold">
-          <option value="aktif">Perlu Diantar / Proses</option>
-          <option value="Selesai">Selesai</option>
-          <option value="Semua">Semua</option>
-        </select>
+        <div class="flex items-center gap-1.5">
+          <input type="date" id="courierSpecificDateInput" onchange="renderCourierDeliveries()" class="px-2 py-1 text-[11px] border rounded-xl bg-white font-bold" />
+          <button type="button" onclick="clearCourierSpecificDate()" class="px-2 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">
+            Semua Tgl
+          </button>
+          <select id="courierStatusFilter" onchange="renderCourierDeliveries()" class="px-2.5 py-1 text-[11px] border rounded-xl bg-white font-bold">
+            <option value="aktif">Perlu Diantar / Proses</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Semua">Semua</option>
+          </select>
+        </div>
       </div>
       <div id="courierOrdersList" class="space-y-2.5">
         <p class="text-xs text-slate-400 text-center py-6">Memuat tugas pengiriman...</p>
@@ -301,6 +310,22 @@
     window.lockCourierSession = () => {
       sessionStorage.removeItem(COURIER_AUTH_SESSION_KEY);
       document.getElementById("courierPinGate")?.classList.remove("hidden");
+    };
+
+    window.refreshCourierData = () => {
+      const subEl = document.getElementById("courierHeaderSubtitle");
+      if (subEl) subEl.textContent = "Memperbarui data...";
+      renderCourierDeliveries();
+      renderCodDepositSection();
+      setTimeout(() => {
+        if (subEl) subEl.textContent = "Tugas pengiriman, chat WA, bukti kirim & setoran COD";
+      }, 300);
+    };
+
+    window.clearCourierSpecificDate = () => {
+      const inp = document.getElementById("courierSpecificDateInput");
+      if (inp) inp.value = "";
+      renderCourierDeliveries();
     };
 
     window.changeCourierPin = async () => {
@@ -512,9 +537,11 @@ Mohon ditunggu ya Kak, terima kasih!`;
     function renderCourierDeliveries() {
       const box = document.getElementById("courierOrdersList");
       const filterVal = document.getElementById("courierStatusFilter")?.value || "aktif";
+      const specificDate = document.getElementById("courierSpecificDateInput")?.value || "";
       const list = Object.entries(ordersMap || {})
         .map(([id, o]) => ({ id, ...o }))
         .filter(o => o && o.status !== "Dibatalkan")
+        .filter(o => !specificDate || getDateParts(o.createdAt).isoDate === specificDate)
         .filter(o => {
           const st = o.status || "Menunggu Konfirmasi";
           if (filterVal === "aktif") return st !== "Selesai";
