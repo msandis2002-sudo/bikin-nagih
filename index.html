@@ -15,6 +15,68 @@
 </head>
 <body class="bg-gradient-to-b from-amber-500 via-orange-500 to-amber-100 min-h-screen max-w-md mx-auto pb-28 shadow-2xl">
 
+  <!-- Modal Akun Pembeli (Daftar / Login No. WA + PIN Sendiri) -->
+  <div id="buyerAccountModal" onclick="closeBuyerAccountModal()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-sm text-slate-900">🎯 Akun &amp; Poin BIKIN NAGIH</h3>
+          <p id="buyerAccountBonusBanner" class="text-[10px] font-bold text-orange-600">Daftar baru dapat bonus poin Rp 5.000!</p>
+        </div>
+        <button type="button" onclick="closeBuyerAccountModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+        <button type="button" onclick="switchBuyerAuthTab('login')" id="buyerAuthTab-login" class="py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white">
+          Masuk
+        </button>
+        <button type="button" onclick="switchBuyerAuthTab('register')" id="buyerAuthTab-register" class="py-2 rounded-xl text-xs font-bold text-slate-700">
+          Daftar Akun
+        </button>
+      </div>
+
+      <form id="buyerLoginAccountForm" onsubmit="submitBuyerAccountLogin(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">No. WhatsApp *</label>
+          <input type="tel" id="buyerLoginWaInput" required placeholder="081234567890" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">PIN / Kata Sandi Anda *</label>
+          <input type="password" id="buyerLoginPinInput" required placeholder="Masukkan PIN / kata sandi" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
+        </div>
+        <p id="buyerLoginAccountError" class="hidden text-[11px] font-bold text-red-600"></p>
+        <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 rounded-2xl text-xs shadow">
+          Masuk ke Akun
+        </button>
+      </form>
+
+      <form id="buyerRegisterAccountForm" onsubmit="submitBuyerAccountRegister(event)" class="hidden space-y-2.5">
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Nama Lengkap *</label>
+          <input type="text" id="buyerRegNameInput" required placeholder="Nama Anda" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">No. WhatsApp *</label>
+          <input type="tel" id="buyerRegWaInput" required placeholder="081234567890" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Buat PIN / Kata Sandi Sendiri (Min. 4 karakter) *</label>
+          <input type="password" id="buyerRegPinInput" minlength="4" required placeholder="Buat PIN / kata sandi" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-700 block mb-1">Ulangi PIN / Kata Sandi *</label>
+          <input type="password" id="buyerRegPinConfirmInput" minlength="4" required placeholder="Ulangi PIN / kata sandi" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
+        </div>
+        <p id="buyerRegisterAccountError" class="hidden text-[11px] font-bold text-red-600"></p>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-2xl text-xs shadow">
+          Daftar &amp; Klaim Bonus Poin
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Pop-up Selamat Datang Saat Pertama Kali Buka Aplikasi -->
   <div id="welcomePopupModal" onclick="closeWelcomePopup()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl text-center">
@@ -100,13 +162,29 @@
   <!-- Header -->
   <header class="bg-gradient-to-r from-orange-600 via-red-500 to-amber-500 text-white px-4 pt-4 pb-4 sticky top-0 z-30 shadow-lg rounded-b-3xl space-y-2.5">
     <div class="flex items-center justify-between gap-2">
-      <div>
+      <div class="min-w-0">
         <h1 class="font-extrabold text-lg tracking-tight leading-tight">🔥 BIKIN NAGIH</h1>
-        <p id="storeBannerText" class="text-[11px] text-amber-100 font-medium">Pesan cepat &amp; fresh langsung dari dapur</p>
+        <p id="storeBannerText" class="text-[11px] text-amber-100 font-medium truncate">Pesan cepat &amp; fresh langsung dari dapur</p>
       </div>
-      <span id="storeStatusBadge" class="bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px] shrink-0">
-        Memuat...
-      </span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="buyerHeaderAuthAction">
+          <button type="button" onclick="openBuyerAccountModal('login')" class="bg-white/20 hover:bg-white/30 text-white font-extrabold px-2.5 py-1 rounded-full text-[10px]">
+            Masuk / Daftar
+          </button>
+        </div>
+        <span id="storeStatusBadge" class="bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px]">
+          Memuat...
+        </span>
+      </div>
+    </div>
+
+    <!-- Bar Info Poin Akun Pembeli -->
+    <div class="bg-white/15 border border-white/20 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+      <div class="truncate">
+        <span class="text-amber-100">Poin Akun:</span>
+        <b id="buyerHeaderPointsValue" class="text-amber-300">Belum masuk</b>
+      </div>
+      <span id="buyerHeaderPointRate" class="text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full shrink-0">+Rp 500 / order</span>
     </div>
 
     <div id="announcementSliderWrap" class="hidden bg-black/20 border border-white/20 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
@@ -277,7 +355,22 @@
 
         <!-- LANGKAH 2 -->
         <div id="checkoutStep-2" class="hidden space-y-3">
-          <h2 class="font-extrabold text-sm text-slate-900">🎁 Langkah 2: Voucher Promo &amp; Pembayaran</h2>
+          <h2 class="font-extrabold text-sm text-slate-900">🎁 Langkah 2: Voucher Promo, Poin &amp; Pembayaran</h2>
+
+          <!-- Penukaran Poin Akun -->
+          <div class="bg-purple-50/80 border border-purple-200 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-purple-950">🎯 Tukar Poin Akun</span>
+              <span id="checkoutPointMinHint" class="text-[10px] font-bold text-purple-800">Min. tukar Rp 5.000</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                <input type="checkbox" id="redeemAccountPointsCheckbox" onchange="renderSummary()" class="w-4 h-4 rounded text-purple-600" />
+                <span>Pakai saldo poin untuk potongan bayar</span>
+              </label>
+              <span id="checkoutAvailablePointsText" class="font-extrabold text-purple-700">Rp 0</span>
+            </div>
+          </div>
 
           <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2.5">
             <label class="text-[11px] font-extrabold text-amber-950 block">Pilih Promo / Voucher</label>
@@ -361,6 +454,7 @@
             <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="summarySubtotal" class="font-bold">Rp 0</span></div>
             <div class="flex justify-between text-slate-600"><span>Ongkir</span><span id="summaryOngkir" class="font-bold">Rp 0</span></div>
             <div class="flex justify-between text-emerald-700"><span>Diskon Promo</span><span id="summaryDiscount" class="font-bold">- Rp 0</span></div>
+            <div class="flex justify-between text-purple-700"><span>Potongan Poin</span><span id="summaryPointsDiscount" class="font-bold">- Rp 0</span></div>
             <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t">
               <span>Total Bayar</span><span id="summaryGrandTotal" class="text-orange-600">Rp 0</span>
             </div>
@@ -434,7 +528,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, push, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxxXHVBAIw0UkhEoeeW-9aJRUaF1W5tgY",
@@ -453,11 +547,13 @@
     const DEFAULT_STORE_WHATSAPP = "6283820880530";
     const PROMO_USAGE_LOCAL_KEY = "bikin_nagih_used_vouchers_v1";
     const MY_ORDER_IDS_KEY = "bikin_nagih_my_order_ids_v1";
+    const BUYER_SESSION_WA_KEY = "bikin_nagih_buyer_session_wakey_v1";
 
     let settingsMap = {};
     let menusMap = {};
     let promoBannersMap = {};
     let ordersMap = {};
+    let buyersMap = {};
     let promoUsageMap = {};
     let cart = [];
     let currentView = "shop";
@@ -468,6 +564,7 @@
     let paymentProofBase64 = "";
     let buyerCoords = null;
     let autoGpsRequested = false;
+    let activeBuyerWaKey = localStorage.getItem(BUYER_SESSION_WA_KEY) || "";
 
     let activeOptionMenuId = "";
     let draftTopingQtyMap = {};
@@ -487,6 +584,206 @@
     let promoEntriesList = [];
     let promoAutoIndex = 0;
     let promoAutoTimer = null;
+
+    async function hashBuyerPin(waKey, pin) {
+      const data = new TextEncoder().encode(`${waKey}::BIKIN_NAGIH_PIN_HASH::${pin}`);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getPointRules() {
+      return {
+        enabled: settingsMap?.pointSystemEnabled !== false,
+        signupBonus: Math.max(0, Number(settingsMap?.pointSignupBonus ?? 5000)),
+        perOrder: Math.max(0, Number(settingsMap?.pointPerOrder ?? 500)),
+        minRedeem: Math.max(0, Number(settingsMap?.pointMinRedeem ?? 5000))
+      };
+    }
+
+    function getLoggedInBuyer() {
+      if (!activeBuyerWaKey) return null;
+      const b = buyersMap?.[activeBuyerWaKey];
+      return b ? { waKey: activeBuyerWaKey, ...b } : null;
+    }
+
+    window.openBuyerAccountModal = (mode = "login") => {
+      switchBuyerAuthTab(mode);
+      document.getElementById("buyerLoginAccountError")?.classList.add("hidden");
+      document.getElementById("buyerRegisterAccountError")?.classList.add("hidden");
+      document.getElementById("buyerAccountModal")?.classList.remove("hidden");
+    };
+
+    window.closeBuyerAccountModal = () => {
+      document.getElementById("buyerAccountModal")?.classList.add("hidden");
+    };
+
+    window.switchBuyerAuthTab = (mode) => {
+      const isLogin = mode === "login";
+      document.getElementById("buyerLoginAccountForm")?.classList.toggle("hidden", !isLogin);
+      document.getElementById("buyerRegisterAccountForm")?.classList.toggle("hidden", isLogin);
+      document.getElementById("buyerAuthTab-login").className = isLogin
+        ? "py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white"
+        : "py-2 rounded-xl text-xs font-bold text-slate-700";
+      document.getElementById("buyerAuthTab-register").className = !isLogin
+        ? "py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white"
+        : "py-2 rounded-xl text-xs font-bold text-slate-700";
+    };
+
+    window.submitBuyerAccountRegister = async (ev) => {
+      ev.preventDefault();
+      const errEl = document.getElementById("buyerRegisterAccountError");
+      const name = document.getElementById("buyerRegNameInput").value.trim();
+      const rawWa = document.getElementById("buyerRegWaInput").value.trim();
+      const pin = document.getElementById("buyerRegPinInput").value;
+      const pinConfirm = document.getElementById("buyerRegPinConfirmInput").value;
+      const waKey = normalizeBuyerKey(rawWa);
+
+      if (!waKey || waKey.length < 9) {
+        errEl.textContent = "No. WhatsApp tidak valid.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (pin.length < 4) {
+        errEl.textContent = "PIN / kata sandi minimal 4 karakter.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (pin !== pinConfirm) {
+        errEl.textContent = "Konfirmasi PIN / kata sandi tidak cocok.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (buyersMap[waKey]) {
+        errEl.textContent = "No. WhatsApp ini sudah terdaftar. Silakan masuk.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const rules = getPointRules();
+      const bonus = rules.enabled ? rules.signupBonus : 0;
+      const pinHash = await hashBuyerPin(waKey, pin);
+
+      await set(ref(db, "buyers/" + waKey), {
+        name,
+        phone: rawWa,
+        waKey,
+        pinHash,
+        pointsBalance: bonus,
+        totalEarnedPoints: bonus,
+        createdAt: Date.now()
+      });
+
+      activeBuyerWaKey = waKey;
+      localStorage.setItem(BUYER_SESSION_WA_KEY, waKey);
+      const nameInp = document.getElementById("buyerNameInput");
+      const phoneInp = document.getElementById("buyerPhoneInput");
+      if (nameInp && !nameInp.value) nameInp.value = name;
+      if (phoneInp && !phoneInp.value) phoneInp.value = rawWa;
+
+      closeBuyerAccountModal();
+      renderBuyerAccountAndPointsUi();
+      renderBuyerHistory();
+      alert(`Akun berhasil dibuat!${bonus > 0 ? ` Kamu dapat poin awal ${formatRp(bonus)}.` : ""}`);
+    };
+
+    window.submitBuyerAccountLogin = async (ev) => {
+      ev.preventDefault();
+      const errEl = document.getElementById("buyerLoginAccountError");
+      const rawWa = document.getElementById("buyerLoginWaInput").value.trim();
+      const pin = document.getElementById("buyerLoginPinInput").value;
+      const waKey = normalizeBuyerKey(rawWa);
+
+      const buyer = buyersMap[waKey];
+      if (!buyer || !buyer.pinHash) {
+        errEl.textContent = "Akun belum terdaftar. Silakan daftar terlebih dahulu.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const candidateHash = await hashBuyerPin(waKey, pin);
+      if (candidateHash !== buyer.pinHash) {
+        errEl.textContent = "PIN / kata sandi salah.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      activeBuyerWaKey = waKey;
+      localStorage.setItem(BUYER_SESSION_WA_KEY, waKey);
+      const nameInp = document.getElementById("buyerNameInput");
+      const phoneInp = document.getElementById("buyerPhoneInput");
+      if (nameInp && !nameInp.value) nameInp.value = buyer.name || "";
+      if (phoneInp && !phoneInp.value) phoneInp.value = buyer.phone || rawWa;
+
+      closeBuyerAccountModal();
+      renderBuyerAccountAndPointsUi();
+      renderBuyerHistory();
+    };
+
+    window.logoutBuyerAccount = () => {
+      activeBuyerWaKey = "";
+      localStorage.removeItem(BUYER_SESSION_WA_KEY);
+      const cb = document.getElementById("redeemAccountPointsCheckbox");
+      if (cb) cb.checked = false;
+      renderBuyerAccountAndPointsUi();
+      renderSummary();
+      renderBuyerHistory();
+    };
+
+    function renderBuyerAccountAndPointsUi() {
+      const rules = getPointRules();
+      const buyer = getLoggedInBuyer();
+      const actionBox = document.getElementById("buyerHeaderAuthAction");
+      const ptsEl = document.getElementById("buyerHeaderPointsValue");
+      const rateEl = document.getElementById("buyerHeaderPointRate");
+      const bonusBanner = document.getElementById("buyerAccountBonusBanner");
+
+      if (bonusBanner) {
+        bonusBanner.textContent = rules.enabled
+          ? `Daftar baru dapat bonus poin ${formatRp(rules.signupBonus)}!`
+          : "Masuk atau daftar akun pembeli";
+      }
+      if (rateEl) {
+        rateEl.textContent = rules.enabled ? `+${formatRp(rules.perOrder)} / order` : "Poin nonaktif";
+      }
+
+      if (buyer) {
+        if (actionBox) {
+          actionBox.innerHTML = `
+            <div class="flex items-center gap-1">
+              <span class="bg-white/20 text-white font-extrabold px-2 py-1 rounded-full text-[10px] max-w-[76px] truncate">${buyer.name || buyer.waKey}</span>
+              <button type="button" onclick="logoutBuyerAccount()" class="bg-black/25 hover:bg-black/35 text-white font-bold px-2 py-1 rounded-full text-[10px]">Keluar</button>
+            </div>
+          `;
+        }
+        if (ptsEl) ptsEl.textContent = formatRp(buyer.pointsBalance || 0);
+        const nameInp = document.getElementById("buyerNameInput");
+        const phoneInp = document.getElementById("buyerPhoneInput");
+        if (nameInp && !nameInp.value) nameInp.value = buyer.name || "";
+        if (phoneInp && !phoneInp.value) phoneInp.value = buyer.phone || buyer.waKey;
+      } else {
+        if (actionBox) {
+          actionBox.innerHTML = `
+            <button type="button" onclick="openBuyerAccountModal('login')" class="bg-white/20 hover:bg-white/30 text-white font-extrabold px-2.5 py-1 rounded-full text-[10px]">
+              Masuk / Daftar
+            </button>
+          `;
+        }
+        if (ptsEl) ptsEl.textContent = "Belum masuk";
+      }
+
+      const availText = document.getElementById("checkoutAvailablePointsText");
+      const minHint = document.getElementById("checkoutPointMinHint");
+      const redeemCb = document.getElementById("redeemAccountPointsCheckbox");
+      const bal = buyer ? Number(buyer.pointsBalance || 0) : 0;
+
+      if (availText) availText.textContent = `Saldo: ${formatRp(bal)}`;
+      if (minHint) minHint.textContent = `Min. tukar ${formatRp(rules.minRedeem)}`;
+      if (redeemCb) {
+        const eligible = rules.enabled && Boolean(buyer) && bal >= rules.minRedeem && bal > 0;
+        redeemCb.disabled = !eligible;
+        if (!eligible) redeemCb.checked = false;
+      }
+    }
 
     setTimeout(() => {
       document.getElementById("welcomePopupModal")?.classList.remove("hidden");
@@ -1607,6 +1904,17 @@
       };
     }
 
+    function computePointsDiscount(afterPromoTotal) {
+      const rules = getPointRules();
+      const buyer = getLoggedInBuyer();
+      const checked = Boolean(document.getElementById("redeemAccountPointsCheckbox")?.checked);
+      const balance = buyer ? Number(buyer.pointsBalance || 0) : 0;
+      if (!rules.enabled || !buyer || !checked || balance < rules.minRedeem || afterPromoTotal <= 0) {
+        return 0;
+      }
+      return Math.min(balance, afterPromoTotal);
+    }
+
     function renderPromoDropdown() {
       const selectEl = document.getElementById("promoSelectInput");
       if (!selectEl) return;
@@ -1760,8 +2068,12 @@
       const maps = document.getElementById("buyerMapsLinkInput")?.value.trim() || "";
       const method = document.getElementById("paymentMethodInput")?.value || "COD";
       const calc = computePromoCalculation();
+      const pointsDiscount = computePointsDiscount(calc.grandTotal);
       const freeProdLine = calc.promo && calc.eligible && calc.freeProductLabel
         ? `<div class="text-[11px] font-extrabold text-emerald-700">🎁 Produk Gratis Terpilih: ${calc.freeProductLabel} (Gratis)</div>`
+        : "";
+      const ptsLine = pointsDiscount > 0
+        ? `<div class="text-[11px] font-extrabold text-purple-700">🎯 Potongan Poin Akun: -${formatRp(pointsDiscount)}</div>`
         : "";
 
       box.innerHTML = `
@@ -1780,6 +2092,7 @@
           }).join("")}
         </div>
         ${freeProdLine}
+        ${ptsLine}
         <div class="border-t border-slate-200 pt-1.5 flex justify-between text-[11px]">
           <span>Pembayaran: <b>${method}</b></span>
           <span>Promo: <b>${calc.promo && calc.eligible ? (calc.promo.title || "Aktif") : "Tidak ada"}</b></span>
@@ -1790,12 +2103,15 @@
     function renderSummary() {
       const subtotal = getCartSubtotal();
       const calc = computePromoCalculation();
+      const pointsDiscount = computePointsDiscount(calc.grandTotal);
+      const finalPayable = Math.max(0, calc.grandTotal - pointsDiscount);
       const totalQty = cart.reduce((s, i) => s + Number(i.qty || 0), 0);
 
       document.getElementById("summarySubtotal").textContent = formatRp(subtotal);
       document.getElementById("summaryOngkir").textContent = formatRp(calc.ongkir);
       document.getElementById("summaryDiscount").textContent = `- ${formatRp(calc.discount)}`;
-      document.getElementById("summaryGrandTotal").textContent = formatRp(calc.grandTotal);
+      document.getElementById("summaryPointsDiscount").textContent = `- ${formatRp(pointsDiscount)}`;
+      document.getElementById("summaryGrandTotal").textContent = formatRp(finalPayable);
 
       const optBar = document.getElementById("floatingOptionPriceBar");
       if (optBar) {
@@ -1812,7 +2128,7 @@
         if (totalQty > 0 && currentView === "shop") {
           floatBar.classList.remove("hidden");
           document.getElementById("floatingCartMeta").textContent = `${totalQty} item • Subtotal ${formatRp(subtotal)}`;
-          document.getElementById("floatingCartTotal").textContent = `Total: ${formatRp(calc.grandTotal)}`;
+          document.getElementById("floatingCartTotal").textContent = `Total: ${formatRp(finalPayable)}`;
         } else {
           floatBar.classList.add("hidden");
         }
@@ -1914,6 +2230,26 @@
         return;
       }
 
+      const pointsDiscount = computePointsDiscount(calc.grandTotal);
+      const finalPayable = Math.max(0, calc.grandTotal - pointsDiscount);
+      const buyerWaKey = activeBuyerWaKey || normalizeBuyerKey(customerPhone);
+
+      if (pointsDiscount > 0 && activeBuyerWaKey) {
+        const buyerRef = ref(db, "buyers/" + activeBuyerWaKey);
+        const tx = await runTransaction(buyerRef, (curr) => {
+          if (!curr || typeof curr !== "object") return curr;
+          const bal = Number(curr.pointsBalance || 0);
+          if (bal < pointsDiscount) return;
+          curr.pointsBalance = bal - pointsDiscount;
+          curr.updatedAt = Date.now();
+          return curr;
+        });
+        if (!tx.committed) {
+          alert("Saldo poin akun tidak mencukupi untuk ditukarkan.");
+          return;
+        }
+      }
+
       const nowTs = Date.now();
       const orderCode = "BN-" + String(nowTs).slice(-6);
       const orderRef = push(ref(db, "orders"));
@@ -1966,6 +2302,7 @@
         orderCode,
         customerName,
         customerPhone,
+        buyerWaKey,
         address,
         mapsLink,
         gpsLat: buyerCoords ? buyerCoords.lat : "",
@@ -1977,11 +2314,13 @@
         subtotal: subtotalVal,
         ongkir: calc.ongkir,
         discount: calc.discount,
-        grandTotal: calc.grandTotal,
+        pointsRedeemed: pointsDiscount,
+        grandTotal: finalPayable,
         promoId: calc.promo && calc.eligible ? selectedPromoId : "",
         promoTitle: calc.promo && calc.eligible ? (calc.promo.title || "") : "",
         isFreeOngkirPromo: isFreeOngkirApplied,
         status: "Menunggu Konfirmasi",
+        pointsAwarded: false,
         createdAt: nowTs
       });
 
@@ -2017,13 +2356,16 @@ ${mapsLink ? `GPS: ${mapsLink}\n` : ""}${itemsText}
 Subtotal: ${formatRp(subtotalVal)}
 Ongkir: ${formatRp(calc.ongkir)}
 Diskon Promo: -${formatRp(calc.discount)}
-Total Bayar: ${formatRp(calc.grandTotal)}
+Potongan Poin: -${formatRp(pointsDiscount)}
+Total Bayar: ${formatRp(finalPayable)}
 Pembayaran: ${paymentMethod}`;
 
       cart = [];
       selectedPromoId = "";
       selectedFreeProductChoice = "";
       paymentProofBase64 = "";
+      const redeemCb = document.getElementById("redeemAccountPointsCheckbox");
+      if (redeemCb) redeemCb.checked = false;
       document.getElementById("paymentProofFile").value = "";
       document.getElementById("paymentProofPreview").classList.add("hidden");
       updatePaymentProofStatusUi();
@@ -2037,7 +2379,7 @@ Pembayaran: ${paymentMethod}`;
 
       document.getElementById("thankYouOrderCode").textContent = orderCode;
       document.getElementById("thankYouOrderDesc").textContent =
-        `Terima kasih ${customerName}! Pesanan ${orderCode} sebesar ${formatRp(calc.grandTotal)} sudah masuk.`;
+        `Terima kasih ${customerName}! Pesanan ${orderCode} sebesar ${formatRp(finalPayable)} sudah masuk.`;
       document.getElementById("thankYouWaLink").href =
         `https://wa.me/${storeWa}?text=${encodeURIComponent(waMsg)}`;
       document.getElementById("thankYouOrderModal")?.classList.remove("hidden");
@@ -2070,8 +2412,9 @@ Pembayaran: ${paymentMethod}`;
         .filter((o) => {
           if (!o) return false;
           const matchLocal = localIds.includes(o.id);
+          const matchAccount = activeBuyerWaKey && (o.buyerWaKey === activeBuyerWaKey || normalizeBuyerKey(o.customerPhone) === activeBuyerWaKey);
           const matchPhone = typedPhoneKey && normalizeBuyerKey(o.customerPhone) === typedPhoneKey;
-          return matchLocal || matchPhone;
+          return matchLocal || matchAccount || matchPhone;
         })
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -2116,6 +2459,7 @@ Pembayaran: ${paymentMethod}`;
             <div class="text-[11px] text-slate-700 space-y-0.5">
               ${items.map(i => `<div>• ${i.qty}x ${i.name}${i.optionsSummary ? ` <span class="text-[10px] text-slate-500">(${i.optionsSummary})</span>` : ""}</div>`).join("")}
             </div>
+            ${o.pointsAwarded ? `<div class="text-[10px] font-bold text-emerald-700">+${formatRp(o.pointsEarnedAmount || getPointRules().perOrder)} poin masuk ke akun</div>` : ""}
             <div class="flex items-center justify-between pt-1 border-t border-slate-200/70">
               <span class="text-[11px] text-slate-500 truncate max-w-[60%]">${o.address || ""}</span>
               <span class="font-extrabold text-orange-600">${formatRp(o.grandTotal)}</span>
@@ -2131,8 +2475,8 @@ Pembayaran: ${paymentMethod}`;
       const badge = document.getElementById("storeStatusBadge");
       badge.textContent = isOpen ? "Buka" : "Tutup";
       badge.className = isOpen
-        ? "bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px] shrink-0"
-        : "bg-red-100 text-red-700 font-extrabold px-2.5 py-1 rounded-full text-[10px] shrink-0";
+        ? "bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px]"
+        : "bg-red-100 text-red-700 font-extrabold px-2.5 py-1 rounded-full text-[10px]";
 
       if (settingsMap.bannerText) {
         document.getElementById("storeBannerText").textContent = settingsMap.bannerText;
@@ -2146,6 +2490,7 @@ Pembayaran: ${paymentMethod}`;
       syncQrisAdminPreviewUi();
       togglePaymentProofBox();
       renderBuyerGpsSummary();
+      renderBuyerAccountAndPointsUi();
       renderSummary();
     });
 
@@ -2174,7 +2519,15 @@ Pembayaran: ${paymentMethod}`;
       refreshPromoSelectionUi();
     });
 
+    onValue(ref(db, "buyers"), (snap) => {
+      buyersMap = snap.val() || {};
+      renderBuyerAccountAndPointsUi();
+      renderBuyerHistory();
+      renderSummary();
+    });
+
     renderCart();
+    renderBuyerAccountAndPointsUi();
   </script>
 </body>
 </html>
