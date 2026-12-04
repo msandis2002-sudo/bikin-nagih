@@ -20,7 +20,7 @@
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b pb-2.5">
         <div>
-          <h3 class="font-extrabold text-sm text-slate-900">🎯 Akun &amp; Poin BIKIN NAGIH</h3>
+          <h3 id="buyerAccountModalTitle" class="font-extrabold text-sm text-slate-900">🎯 Daftar Akun &amp; Poin BIKIN NAGIH</h3>
           <p id="buyerAccountBonusBanner" class="text-[10px] font-bold text-orange-600">Daftar baru dapat bonus poin Rp 5.000!</p>
         </div>
         <button type="button" onclick="closeBuyerAccountModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-xs">
@@ -29,15 +29,15 @@
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
-        <button type="button" onclick="switchBuyerAuthTab('login')" id="buyerAuthTab-login" class="py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white">
-          Masuk
-        </button>
-        <button type="button" onclick="switchBuyerAuthTab('register')" id="buyerAuthTab-register" class="py-2 rounded-xl text-xs font-bold text-slate-700">
+        <button type="button" onclick="switchBuyerAuthTab('register')" id="buyerAuthTab-register" class="py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white">
           Daftar Akun
+        </button>
+        <button type="button" onclick="switchBuyerAuthTab('login')" id="buyerAuthTab-login" class="py-2 rounded-xl text-xs font-bold text-slate-700">
+          Sudah Punya Akun
         </button>
       </div>
 
-      <form id="buyerLoginAccountForm" onsubmit="submitBuyerAccountLogin(event)" class="space-y-3">
+      <form id="buyerLoginAccountForm" onsubmit="submitBuyerAccountLogin(event)" class="hidden space-y-3">
         <div>
           <label class="text-[11px] font-bold text-slate-700 block mb-1">No. WhatsApp *</label>
           <input type="tel" id="buyerLoginWaInput" required placeholder="081234567890" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
@@ -52,7 +52,7 @@
         </button>
       </form>
 
-      <form id="buyerRegisterAccountForm" onsubmit="submitBuyerAccountRegister(event)" class="hidden space-y-2.5">
+      <form id="buyerRegisterAccountForm" onsubmit="submitBuyerAccountRegister(event)" class="space-y-2.5">
         <div>
           <label class="text-[11px] font-bold text-slate-700 block mb-1">Nama Lengkap *</label>
           <input type="text" id="buyerRegNameInput" required placeholder="Nama Anda" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold" />
@@ -74,6 +74,25 @@
           Daftar &amp; Klaim Bonus Poin
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- Pop-up Selamat Mendapatkan Poin Setelah Sukses Daftar -->
+  <div id="signupPointsCongratsModal" onclick="closeSignupPointsCongratsModal()" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-gift"></i>
+      </div>
+      <div class="space-y-1">
+        <span class="inline-block text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">BONUS PENDAFTARAN</span>
+        <h2 class="font-extrabold text-base text-slate-900">Selamat!</h2>
+        <p id="signupPointsCongratsText" class="text-xs text-slate-600 leading-relaxed">
+          Selamat kamu mendapatkan poin Rp 5.000 dari pendaftaran!
+        </p>
+      </div>
+      <button type="button" onclick="closeSignupPointsCongratsModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-2xl text-xs shadow">
+        Lanjut Jajan
+      </button>
     </div>
   </div>
 
@@ -168,8 +187,8 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <div id="buyerHeaderAuthAction">
-          <button type="button" onclick="openBuyerAccountModal('login')" class="bg-white/20 hover:bg-white/30 text-white font-extrabold px-2.5 py-1 rounded-full text-[10px]">
-            Masuk / Daftar
+          <button type="button" onclick="openBuyerAccountModal('register')" class="bg-white/20 hover:bg-white/30 text-white font-extrabold px-2.5 py-1 rounded-full text-[10px]">
+            Daftar / Masuk
           </button>
         </div>
         <span id="storeStatusBadge" class="bg-white/95 text-emerald-700 font-extrabold px-2.5 py-1 rounded-full text-[10px]">
@@ -565,6 +584,7 @@
     let buyerCoords = null;
     let autoGpsRequested = false;
     let activeBuyerWaKey = localStorage.getItem(BUYER_SESSION_WA_KEY) || "";
+    let initialSignupPromptShown = false;
 
     let activeOptionMenuId = "";
     let draftTopingQtyMap = {};
@@ -606,7 +626,17 @@
       return b ? { waKey: activeBuyerWaKey, ...b } : null;
     }
 
-    window.openBuyerAccountModal = (mode = "login") => {
+    function maybeShowInitialRegisterPopup() {
+      if (initialSignupPromptShown) return;
+      if (activeBuyerWaKey) {
+        initialSignupPromptShown = true;
+        return;
+      }
+      initialSignupPromptShown = true;
+      openBuyerAccountModal("register");
+    }
+
+    window.openBuyerAccountModal = (mode = "register") => {
       switchBuyerAuthTab(mode);
       document.getElementById("buyerLoginAccountError")?.classList.add("hidden");
       document.getElementById("buyerRegisterAccountError")?.classList.add("hidden");
@@ -617,15 +647,31 @@
       document.getElementById("buyerAccountModal")?.classList.add("hidden");
     };
 
+    window.openSignupPointsCongratsModal = (bonusAmount) => {
+      const txtEl = document.getElementById("signupPointsCongratsText");
+      if (txtEl) {
+        txtEl.textContent = `Selamat kamu mendapatkan poin ${formatRp(bonusAmount)} dari pendaftaran!`;
+      }
+      document.getElementById("signupPointsCongratsModal")?.classList.remove("hidden");
+    };
+
+    window.closeSignupPointsCongratsModal = () => {
+      document.getElementById("signupPointsCongratsModal")?.classList.add("hidden");
+    };
+
     window.switchBuyerAuthTab = (mode) => {
       const isLogin = mode === "login";
+      const titleEl = document.getElementById("buyerAccountModalTitle");
+      if (titleEl) {
+        titleEl.textContent = isLogin ? "🎯 Masuk Akun BIKIN NAGIH" : "🎯 Daftar Akun & Poin BIKIN NAGIH";
+      }
       document.getElementById("buyerLoginAccountForm")?.classList.toggle("hidden", !isLogin);
       document.getElementById("buyerRegisterAccountForm")?.classList.toggle("hidden", isLogin);
-      document.getElementById("buyerAuthTab-login").className = isLogin
-        ? "py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white"
-        : "py-2 rounded-xl text-xs font-bold text-slate-700";
       document.getElementById("buyerAuthTab-register").className = !isLogin
         ? "py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white"
+        : "py-2 rounded-xl text-xs font-bold text-slate-700";
+      document.getElementById("buyerAuthTab-login").className = isLogin
+        ? "py-2 rounded-xl text-xs font-extrabold bg-orange-600 text-white"
         : "py-2 rounded-xl text-xs font-bold text-slate-700";
     };
 
@@ -683,7 +729,7 @@
       closeBuyerAccountModal();
       renderBuyerAccountAndPointsUi();
       renderBuyerHistory();
-      alert(`Akun berhasil dibuat!${bonus > 0 ? ` Kamu dapat poin awal ${formatRp(bonus)}.` : ""}`);
+      openSignupPointsCongratsModal(bonus);
     };
 
     window.submitBuyerAccountLogin = async (ev) => {
@@ -763,8 +809,8 @@
       } else {
         if (actionBox) {
           actionBox.innerHTML = `
-            <button type="button" onclick="openBuyerAccountModal('login')" class="bg-white/20 hover:bg-white/30 text-white font-extrabold px-2.5 py-1 rounded-full text-[10px]">
-              Masuk / Daftar
+            <button type="button" onclick="openBuyerAccountModal('register')" class="bg-white/20 hover:bg-white/30 text-white font-extrabold px-2.5 py-1 rounded-full text-[10px]">
+              Daftar / Masuk
             </button>
           `;
         }
@@ -786,7 +832,11 @@
     }
 
     setTimeout(() => {
-      document.getElementById("welcomePopupModal")?.classList.remove("hidden");
+      if (!activeBuyerWaKey) {
+        maybeShowInitialRegisterPopup();
+      } else {
+        document.getElementById("welcomePopupModal")?.classList.remove("hidden");
+      }
     }, 250);
 
     window.closeWelcomePopup = () => {
