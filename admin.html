@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Admin Bikin Nagih - Dashboard & Pengaturan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
@@ -82,7 +83,7 @@
     <div class="flex items-center justify-between gap-2">
       <div>
         <h1 class="font-extrabold text-base leading-tight">🛠️ Admin BIKIN NAGIH</h1>
-        <p id="adminHeaderSubtitle" class="text-[11px] text-slate-300">Kelola pesanan, menu, promo, setoran COD & pengaturan toko</p>
+        <p id="adminHeaderSubtitle" class="text-[11px] text-slate-300">Kelola pesanan, menu, promo, poin, setoran COD & pengaturan toko</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" onclick="refreshAdminData()" class="text-[11px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 px-3 py-1.5 rounded-xl">
@@ -94,7 +95,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-5 gap-1 bg-white/10 p-1 rounded-2xl">
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-white/10 p-1 rounded-2xl">
       <button type="button" onclick="switchAdminTab('orders')" id="adminTab-orders" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-orange-600 text-white">
         📦 Pesanan
       </button>
@@ -103,6 +104,9 @@
       </button>
       <button type="button" onclick="switchAdminTab('promos')" id="adminTab-promos" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10">
         🎁 Promo
+      </button>
+      <button type="button" onclick="switchAdminTab('points')" id="adminTab-points" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10">
+        🎯 Poin
       </button>
       <button type="button" onclick="switchAdminTab('cod')" id="adminTab-cod" class="py-2 px-2 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10">
         💵 COD
@@ -418,7 +422,75 @@
       </div>
     </section>
 
-    <!-- TAB 4: VERIFIKASI SETORAN COD KURIR -->
+    <!-- TAB 4: KELOLA POIN, LEADERBOARD & ADJUSTMENT MANUAL -->
+    <section id="adminSection-points" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
+        <div class="border-b border-slate-100 pb-2.5">
+          <h2 class="font-extrabold text-sm text-slate-900">🎯 Aturan Poin Pembeli (Manual oleh Admin)</h2>
+          <p class="text-[10px] text-slate-500">Atur bonus poin saat daftar, pendapatan poin per transaksi selesai, dan minimal tukar poin</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-700 block mb-1">Poin Awal Saat Daftar (Rp)</label>
+            <input type="number" id="pointSignupBonusInput" min="0" step="100" value="5000" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-700 block mb-1">Pendapatan Poin / Transaksi Selesai (Rp)</label>
+            <input type="number" id="pointPerOrderInput" min="0" step="100" value="500" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-700 block mb-1">Minimal Tukar Poin Saat Checkout (Rp)</label>
+            <input type="number" id="pointMinRedeemInput" min="0" step="100" value="5000" class="w-full px-3 py-2 text-xs border rounded-xl font-bold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" id="pointSystemEnabledInput" checked class="w-4 h-4 rounded text-orange-600" />
+            <span>Aktifkan sistem poin akun pembeli</span>
+          </label>
+          <button type="button" onclick="savePointRules()" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow">
+            Simpan Aturan Poin
+          </button>
+        </div>
+      </div>
+
+      <!-- Adjust Poin Manual Per Akun Pembeli -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
+        <h3 class="font-extrabold text-xs text-slate-900">✏️ Tambah / Kurangi Poin Manual Akun Pembeli</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-[10px] font-bold text-slate-600 block mb-1">Pilih Akun Pembeli</label>
+            <select id="manualPointBuyerSelect" class="w-full px-2.5 py-2 text-xs border rounded-xl bg-white font-bold">
+              <option value="">-- Pilih Pembeli --</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-600 block mb-1">Selisih Poin (Bisa Minus, misal -1000 / +2000)</label>
+            <input type="number" id="manualPointDeltaInput" step="100" placeholder="Contoh: 1000 atau -500" class="w-full px-2.5 py-2 text-xs border rounded-xl font-bold" />
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="applyManualBuyerPoints()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2 rounded-xl text-xs">
+              Update Saldo Poin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard Poin Terbanyak -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-2.5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-xs text-slate-900">🏆 Peringkat Poin Terbanyak Pembeli</h3>
+          <span id="pointsBuyerCountBadge" class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">0 Akun</span>
+        </div>
+        <div id="adminPointsLeaderboardList" class="space-y-2">
+          <p class="text-xs text-slate-400 text-center py-4">Belum ada akun pembeli terdaftar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: VERIFIKASI SETORAN COD KURIR -->
     <section id="adminSection-cod" class="hidden bg-white border border-slate-200 rounded-3xl p-4 space-y-3 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div>
@@ -441,7 +513,7 @@
       <div id="adminCodDepositList" class="space-y-2.5"></div>
     </section>
 
-    <!-- TAB 5: PENGATURAN TOKO & GANTI PIN ADMIN -->
+    <!-- TAB 6: PENGATURAN TOKO & GANTI PIN ADMIN -->
     <section id="adminSection-settings" class="hidden space-y-4">
       <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3.5 shadow-sm">
         <h2 class="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-2.5">🛠️ Pengaturan Toko & Pembayaran</h2>
@@ -527,7 +599,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set, remove, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, push, set, remove, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxxXHVBAIw0UkhEoeeW-9aJRUaF1W5tgY",
@@ -548,6 +620,7 @@
     let menusMap = {};
     let ordersMap = {};
     let promosMap = {};
+    let buyersMap = {};
     let settingsMap = {};
     let editingMenuId = null;
     let qrisBase64Temp = "";
@@ -607,9 +680,10 @@
       renderAdminOrders();
       renderAdminMenus();
       renderAdminPromos();
+      renderAdminPointsTab();
       renderAdminCodDeposits();
       setTimeout(() => {
-        if (subEl) subEl.textContent = "Kelola pesanan, menu, promo, setoran COD & pengaturan toko";
+        if (subEl) subEl.textContent = "Kelola pesanan, menu, promo, poin, setoran COD & pengaturan toko";
       }, 300);
     };
 
@@ -639,7 +713,7 @@
     };
 
     window.switchAdminTab = (tab) => {
-      ["orders", "menus", "promos", "cod", "settings"].forEach((t) => {
+      ["orders", "menus", "promos", "points", "cod", "settings"].forEach((t) => {
         document.getElementById("adminSection-" + t)?.classList.toggle("hidden", t !== tab);
         const btn = document.getElementById("adminTab-" + t);
         if (btn) {
@@ -650,6 +724,7 @@
       });
       if (tab === "cod") renderAdminCodDeposits();
       if (tab === "promos") renderPromoActiveMenusSelector();
+      if (tab === "points") renderAdminPointsTab();
     };
 
     window.setOrderStageTab = (stage) => {
@@ -997,8 +1072,45 @@
       }).join("");
     }
 
+    function normalizeBuyerWaKey(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) return "62" + digits.slice(1);
+      if (digits.startsWith("8")) return "62" + digits;
+      return digits;
+    }
+
+    async function awardPointsForCompletedOrder(orderId, orderData) {
+      const waKey = orderData.buyerWaKey || normalizeBuyerWaKey(orderData.customerPhone);
+      if (!waKey || orderData.pointsAwarded) return;
+      const pointsEnabled = settingsMap?.pointSystemEnabled !== false;
+      const perOrderPoints = Math.max(0, Number(settingsMap?.pointPerOrder ?? 500));
+      if (!pointsEnabled || perOrderPoints <= 0) return;
+
+      const buyerRef = ref(db, "buyers/" + waKey);
+      const txRes = await runTransaction(buyerRef, (curr) => {
+        if (!curr || typeof curr !== "object") return curr;
+        curr.pointsBalance = Math.max(0, Number(curr.pointsBalance || 0) + perOrderPoints);
+        curr.totalEarnedPoints = Math.max(0, Number(curr.totalEarnedPoints || 0) + perOrderPoints);
+        curr.updatedAt = Date.now();
+        return curr;
+      });
+
+      if (txRes.committed && txRes.snapshot.exists()) {
+        await update(ref(db, "orders/" + orderId), {
+          pointsAwarded: true,
+          pointsEarnedAmount: perOrderPoints,
+          pointsAwardedAt: Date.now()
+        });
+      }
+    }
+
     window.updateOrderStatus = async (orderId, status) => {
       await update(ref(db, "orders/" + orderId), { status, updatedAt: Date.now() });
+      const latestOrder = { id: orderId, ...(ordersMap[orderId] || {}), status };
+      if (status === "Selesai") {
+        await awardPointsForCompletedOrder(orderId, latestOrder);
+      }
     };
 
     window.toggleCodSettled = async (orderId, nextSettled) => {
@@ -1023,6 +1135,9 @@
       const giftBadge = o.freeProductChoice
         ? `<div class="text-[11px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1">🎁 Produk Gratis Dipilih: ${o.freeProductChoice}</div>`
         : "";
+      const pointsRedeemedBadge = Number(o.pointsRedeemed || 0) > 0
+        ? `<span class="ml-1 text-[10px] font-extrabold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">Tukar Poin: ${formatRp(o.pointsRedeemed)}</span>`
+        : "";
 
       return `
         <div class="${isFullscreen ? "bg-white" : ""} border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
@@ -1030,6 +1145,7 @@
             <div>
               <span class="font-extrabold text-slate-900">${o.orderCode || o.id}</span>
               <span class="text-[11px] font-bold text-slate-700 ml-1.5">${o.customerName || "-"} (${o.customerPhone || "-"})</span>
+              ${pointsRedeemedBadge}
             </div>
             <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1 text-[11px] border rounded-xl bg-slate-50 font-extrabold">
               ${["Menunggu Konfirmasi", "Diproses", "Dikirim Kurir", "Selesai", "Dibatalkan"].map(st =>
@@ -1126,6 +1242,104 @@
       if (!document.getElementById("fullscreenIncomingOrdersModal")?.classList.contains("hidden")) {
         renderFullscreenIncomingOrders();
       }
+    }
+
+    window.savePointRules = async () => {
+      const pointSignupBonus = Math.max(0, Number(document.getElementById("pointSignupBonusInput").value || 0));
+      const pointPerOrder = Math.max(0, Number(document.getElementById("pointPerOrderInput").value || 0));
+      const pointMinRedeem = Math.max(0, Number(document.getElementById("pointMinRedeemInput").value || 0));
+      const pointSystemEnabled = Boolean(document.getElementById("pointSystemEnabledInput").checked);
+
+      await update(ref(db, "settings"), {
+        pointSignupBonus,
+        pointPerOrder,
+        pointMinRedeem,
+        pointSystemEnabled
+      });
+      alert("Aturan poin pembeli berhasil disimpan!");
+    };
+
+    window.applyManualBuyerPoints = async () => {
+      const waKey = document.getElementById("manualPointBuyerSelect").value;
+      const delta = Number(document.getElementById("manualPointDeltaInput").value || 0);
+      if (!waKey) {
+        alert("Pilih akun pembeli terlebih dahulu!");
+        return;
+      }
+      if (!delta) {
+        alert("Masukkan nominal perubahan poin (tidak boleh 0)!");
+        return;
+      }
+
+      const buyerRef = ref(db, "buyers/" + waKey);
+      let finalBalance = 0;
+      await runTransaction(buyerRef, (curr) => {
+        if (!curr || typeof curr !== "object") return curr;
+        const nextBal = Math.max(0, Number(curr.pointsBalance || 0) + delta);
+        finalBalance = nextBal;
+        curr.pointsBalance = nextBal;
+        if (delta > 0) {
+          curr.totalEarnedPoints = Math.max(0, Number(curr.totalEarnedPoints || 0) + delta);
+        }
+        curr.updatedAt = Date.now();
+        return curr;
+      });
+
+      document.getElementById("manualPointDeltaInput").value = "";
+      alert(`Saldo poin diperbarui menjadi ${formatRp(finalBalance)}!`);
+    };
+
+    function renderAdminPointsTab() {
+      const signupEl = document.getElementById("pointSignupBonusInput");
+      const perOrderEl = document.getElementById("pointPerOrderInput");
+      const minRedeemEl = document.getElementById("pointMinRedeemInput");
+      const enabledEl = document.getElementById("pointSystemEnabledInput");
+
+      if (signupEl && document.activeElement !== signupEl) signupEl.value = settingsMap?.pointSignupBonus ?? 5000;
+      if (perOrderEl && document.activeElement !== perOrderEl) perOrderEl.value = settingsMap?.pointPerOrder ?? 500;
+      if (minRedeemEl && document.activeElement !== minRedeemEl) minRedeemEl.value = settingsMap?.pointMinRedeem ?? 5000;
+      if (enabledEl && document.activeElement !== enabledEl) enabledEl.checked = settingsMap?.pointSystemEnabled !== false;
+
+      const sortedBuyers = Object.entries(buyersMap || {})
+        .map(([waKey, b]) => ({ waKey, ...b }))
+        .sort((a, b) => Number(b.pointsBalance || 0) - Number(a.pointsBalance || 0));
+
+      const badge = document.getElementById("pointsBuyerCountBadge");
+      if (badge) badge.textContent = `${sortedBuyers.length} Akun`;
+
+      const selectEl = document.getElementById("manualPointBuyerSelect");
+      if (selectEl) {
+        const prevVal = selectEl.value;
+        selectEl.innerHTML = `<option value="">-- Pilih Pembeli --</option>` + sortedBuyers.map(b =>
+          `<option value="${b.waKey}">${b.name || b.waKey} (${b.phone || b.waKey}) • ${formatRp(b.pointsBalance || 0)}</option>`
+        ).join("");
+        if (prevVal && buyersMap[prevVal]) selectEl.value = prevVal;
+      }
+
+      const listEl = document.getElementById("adminPointsLeaderboardList");
+      if (!listEl) return;
+      if (!sortedBuyers.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada akun pembeli terdaftar.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = sortedBuyers.map((b, idx) => `
+        <div class="border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center font-extrabold text-[11px] shrink-0 ${idx === 0 ? "bg-amber-400 text-slate-950" : (idx === 1 ? "bg-slate-300 text-slate-900" : (idx === 2 ? "bg-orange-200 text-orange-950" : "bg-slate-100 text-slate-600"))}">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 truncate">${b.name || "Pembeli"}</div>
+              <div class="text-[10px] text-slate-500">WA: ${b.phone || b.waKey} • Total Terkumpul: ${formatRp(b.totalEarnedPoints || 0)}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-extrabold text-sm text-orange-600">${formatRp(b.pointsBalance || 0)}</div>
+            <div class="text-[10px] text-slate-400">Saldo Aktif</div>
+          </div>
+        </div>
+      `).join("");
     }
 
     window.resetAdminCodFilter = () => {
@@ -1348,6 +1562,7 @@
       document.getElementById("setBannerText").value = settingsMap.bannerText || "";
       document.getElementById("setAnnouncementText").value = settingsMap.announcementText || "";
       document.getElementById("setWelcomeText").value = settingsMap.welcomeText || "";
+      renderAdminPointsTab();
     });
 
     onValue(ref(db, "menus"), (snap) => {
@@ -1365,6 +1580,11 @@
     onValue(ref(db, "promoBanners"), (snap) => {
       promosMap = snap.val() || {};
       renderAdminPromos();
+    });
+
+    onValue(ref(db, "buyers"), (snap) => {
+      buyersMap = snap.val() || {};
+      renderAdminPointsTab();
     });
 
     handleCategoryOptionVisibility();
