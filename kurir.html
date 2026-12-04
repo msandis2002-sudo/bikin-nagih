@@ -253,7 +253,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxxXHVBAIw0UkhEoeeW-9aJRUaF1W5tgY",
@@ -283,6 +283,69 @@
       "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
       "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
     };
+
+    function normalizeBuyerKey(phoneOrId) {
+      const digits = String(phoneOrId || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) return "62" + digits.slice(1);
+      if (digits.startsWith("8")) return "62" + digits;
+      return digits;
+    }
+
+    function getPointRules() {
+      return {
+        enabled: settingsMap?.pointSystemEnabled !== false,
+        signupBonus: Math.max(0, Number(settingsMap?.pointSignupBonus ?? 5000)),
+        perOrder: Math.max(0, Number(settingsMap?.pointPerOrder ?? 500)),
+        minRedeem: Math.max(0, Number(settingsMap?.pointMinRedeem ?? 5000))
+      };
+    }
+
+    async function awardPointsForOrder(orderId, orderData) {
+      if (!orderId || !orderData) return { awarded: false, amount: 0 };
+      if (orderData.pointsAwarded === true) {
+        return { awarded: false, amount: Number(orderData.pointsEarnedAmount || 0) };
+      }
+
+      const rules = getPointRules();
+      if (!rules.enabled || rules.perOrder <= 0) {
+        return { awarded: false, amount: 0 };
+      }
+
+      const buyerWaKey = orderData.buyerWaKey || normalizeBuyerKey(orderData.customerPhone);
+      if (!buyerWaKey) {
+        return { awarded: false, amount: 0 };
+      }
+
+      const claimTx = await runTransaction(ref(db, `orders/${orderId}/pointsAwarded`), (curr) => {
+        if (curr === true) return;
+        return true;
+      });
+      if (!claimTx.committed) {
+        return { awarded: false, amount: 0 };
+      }
+
+      const ptsTx = await runTransaction(ref(db, `buyers/${buyerWaKey}`), (curr) => {
+        if (!curr || typeof curr !== "object") return curr;
+        curr.pointsBalance = Number(curr.pointsBalance || 0) + rules.perOrder;
+        curr.totalEarnedPoints = Number(curr.totalEarnedPoints || 0) + rules.perOrder;
+        curr.updatedAt = Date.now();
+        return curr;
+      });
+
+      if (!ptsTx.committed || !ptsTx.snapshot.exists()) {
+        await update(ref(db, `orders/${orderId}`), { pointsAwarded: false });
+        return { awarded: false, amount: 0 };
+      }
+
+      await update(ref(db, `orders/${orderId}`), {
+        pointsAwarded: true,
+        pointsEarnedAmount: rules.perOrder,
+        pointsAwardedAt: Date.now()
+      });
+
+      return { awarded: true, amount: rules.perOrder };
+    }
 
     function getActiveCourierPin() {
       const saved = String(settingsMap?.courierPin || "").trim();
@@ -499,14 +562,24 @@ Mohon ditunggu ya Kak, terima kasih!`;
         alert("Wajib unggah foto bukti pengiriman terlebih dahulu!");
         return;
       }
-      await update(ref(db, "orders/" + completingOrderId), {
+      const targetId = completingOrderId;
+      const targetOrder = ordersMap[targetId] || {};
+
+      await update(ref(db, "orders/" + targetId), {
         status: "Selesai",
         deliveryProof: deliveryProofBase64,
         deliveredAt: Date.now(),
         updatedAt: Date.now()
       });
+
+      const ptsRes = await awardPointsForOrder(targetId, targetOrder);
       closeCompleteDeliveryModal();
-      alert("Pengiriman selesai! Bukti pengiriman tersimpan dan siap disetorkan ke admin.");
+
+      if (ptsRes.awarded && ptsRes.amount > 0) {
+        alert(`Pengiriman selesai! Bukti pengiriman tersimpan dan poin ${formatRp(ptsRes.amount)} langsung masuk ke akun pembeli.`);
+      } else {
+        alert("Pengiriman selesai! Bukti pengiriman tersimpan dan siap disetorkan ke admin.");
+      }
     };
 
     function getDateParts(ts) {
@@ -531,7 +604,12 @@ Mohon ditunggu ya Kak, terima kasih!`;
     };
 
     window.courierSetDeliveryStatus = async (orderId, status) => {
-      await update(ref(db, "orders/" + orderId), { status, updatedAt: Date.now() });
+      const updates = { status, updatedAt: Date.now() };
+      if (status === "Selesai") updates.deliveredAt = Date.now();
+      await update(ref(db, "orders/" + orderId), updates);
+      if (status === "Selesai") {
+        await awardPointsForOrder(orderId, ordersMap[orderId] || {});
+      }
     };
 
     function renderCourierDeliveries() {
